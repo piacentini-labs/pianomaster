@@ -1,0 +1,42 @@
+# Constructions et distributions (publiées dans les Releases, jamais versionnées)
+/build/
+/distributions/
+/dist/
+*.exe
+*.msi
+*.AppImage
+*.asar
+
+# Archives d'Electron à télécharger soi-même (voir BUILD.md)
+/outils/Electron/
+
+# Essais locaux et données
+/.dev/
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.tmp
+*.bak
+
+# Secrets et clés : jamais dans le dépôt
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*signature
+credentials*.json
+secrets*.json
+
+# Dépendances, caches, système, éditeurs
+node_modules/
+__pycache__/
+.cache/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.claude/

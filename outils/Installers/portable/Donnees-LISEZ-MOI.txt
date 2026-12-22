@@ -1,0 +1,2 @@
+Dossier des données de PianoMaster (progression, bibliothèque, réglages, sauvegardes, enregistrements, journaux).
+Copiez-le pour faire une sauvegarde. Ne le partagez pas après usage : il contient votre progression.

@@ -1,0 +1,37 @@
+PianoMaster {{VERSION}} pour Windows 10 et 11 (64 bits) — VERSION À INSTALLER
+=====================================================================
+Logiciel libre d'apprentissage du piano assisté par MIDI, édité par Piacentini Labs.
+
+INSTALLER
+  1. Clic droit sur le fichier .zip téléchargé › « Extraire tout… » (ne lancez rien depuis l'intérieur du zip).
+  2. Ouvrez le dossier extrait et double-cliquez « Installer.bat ».
+  Le programme est copié dans %LOCALAPPDATA%\Programs\PianoMaster, sans droits administrateur, avec un raccourci
+  sur le Bureau et dans le menu Démarrer. Vous pouvez ensuite supprimer le dossier extrait et le zip.
+
+METTRE À JOUR
+  Installez la nouvelle version de la même façon : l'ancien programme est remplacé, vos données sont conservées.
+
+DÉSINSTALLER
+  Paramètres › Applications › Applications installées › PianoMaster › Désinstaller
+  (ou menu Démarrer › PianoMaster › Désinstaller PianoMaster).
+  Vos données (bibliothèque, progression, réglages, sauvegardes) restent dans %APPDATA%\PianoMaster.
+  Pour les effacer aussi, supprimez ce dossier.
+
+AVERTISSEMENT DE WINDOWS (SmartScreen)
+  PianoMaster n'a pas de signature d'éditeur (certificat payant). Windows peut afficher « Windows a protégé votre
+  ordinateur » : vérifiez d'abord l'empreinte du fichier (ci-dessous), puis « Informations complémentaires » ›
+  « Exécuter quand même ». Ne désactivez jamais une protection de Windows pour PianoMaster : si elle bloque le
+  programme, signalez-le.
+  PianoMaster.exe est l'exécutable officiel d'Electron {{ELECTRON}}, non modifié, seulement renommé.
+
+VÉRIFIER LE FICHIER TÉLÉCHARGÉ
+  PowerShell :  Get-FileHash .\PianoMaster-{{VERSION}}-Windows-Installation.zip
+  Comparez avec SHA256SUMS.txt, publié avec la version.
+
+AIDE
+  Manuel : dossier Documentation. Aide intégrée : menu Aide de PianoMaster.
+  Problèmes et suggestions : https://github.com/piacentini-labs/pianomaster/issues
+
+LICENCE
+  GPL-3.0-only (LICENSE.txt). Composants tiers : dossier LICENCES et LICENSES.chromium.html.
+  Code source : https://github.com/piacentini-labs/pianomaster

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PianoMaster</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand" id="brand" title="À propos de PianoMaster">
+        <span class="brand-logo" id="brand-logo"></span>
+        <div class="brand-text"><strong>PianoMaster</strong><span class="by" id="brand-by">Édité par Piacentini Labs</span></div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-foot">
+        <button class="midi-status" id="midi-status" title="Périphériques MIDI"></button>
+        <button class="profile-chip" id="profile-chip" title="Changer de profil"></button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="titlebar">
+        <button class="icon-btn collapse-btn" id="collapse-btn" title="Réduire le menu" aria-label="Réduire le menu"></button>
+        <button class="icon-btn nav-back hidden" id="nav-back" title="Retour (Alt+←)" aria-label="Retour"></button>
+        <h1 class="page-title" id="page-title">Accueil</h1>
+        <div class="titlebar-search" id="global-search-wrap">
+          <span class="search-ic" id="search-ic"></span>
+          <input id="global-search" type="search" placeholder="Rechercher un morceau, un compositeur…" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="titlebar-actions" id="titlebar-actions"></div>
+      </header>
+      <section class="view" id="view"></section>
+    </main>
+  </div>
+  <!-- Commandes de fenêtre affichées en plein écran (Windows y masque les siennes) et sortie du mode immersif -->
+  <div class="win-controls" id="win-controls" role="toolbar" aria-label="Fenêtre"></div>
+  <div class="immersive-bar" id="immersive-bar" role="toolbar" aria-label="Mode immersif"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="modal-root" id="modal-root"></div>
+  <div class="drop-overlay" id="drop-overlay"><div><div class="drop-ic" id="drop-ic"></div><strong>Déposez vos fichiers MIDI</strong><span>Fichiers ou dossiers complets : ils seront analysés et classés automatiquement.</span></div></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

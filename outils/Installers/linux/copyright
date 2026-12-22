@@ -1,0 +1,11 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: PianoMaster
+Upstream-Contact: https://github.com/piacentini-labs/pianomaster/issues
+Source: https://github.com/piacentini-labs/pianomaster
+
+Files: *
+Copyright: 2026 Piacentini Labs
+License: GPL-3.0-only
+ Le texte complet se trouve dans /usr/share/common-licenses/GPL-3 et /opt/pianomaster/LICENSE.txt.
+Comment: Composants tiers (Electron, Chromium, Node.js, FFmpeg, police Noto Music, fichiers MIDI du projet Mutopia) :
+ voir /opt/pianomaster/LICENCES et /opt/pianomaster/LICENSES.chromium.html.

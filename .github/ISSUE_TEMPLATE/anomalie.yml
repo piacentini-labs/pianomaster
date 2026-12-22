@@ -1,0 +1,32 @@
+name: Signaler une anomalie
+description: Quelque chose ne fonctionne pas comme prévu.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: { label: Version de PianoMaster, description: "Menu Aide, en bas de la page.", placeholder: "2.1.0" }
+    validations: { required: true }
+  - type: dropdown
+    id: distribution
+    attributes:
+      label: Distribution
+      options: [Windows à installer, Windows portable, Linux .deb, Linux portable, Sources]
+    validations: { required: true }
+  - type: input
+    id: systeme
+    attributes: { label: Système, placeholder: "Windows 11, Ubuntu 24.04…" }
+    validations: { required: true }
+  - type: input
+    id: clavier
+    attributes: { label: Clavier MIDI, description: "Modèle, si le problème concerne le clavier ou le son." }
+  - type: textarea
+    id: etapes
+    attributes: { label: Étapes pour reproduire, placeholder: "1. Ouvrir…\n2. Cliquer…" }
+    validations: { required: true }
+  - type: textarea
+    id: resultat
+    attributes: { label: Résultat attendu et résultat obtenu }
+    validations: { required: true }
+  - type: textarea
+    id: complement
+    attributes: { label: Compléments, description: "Capture ou rapport de diagnostic. Relisez-les : ce ticket est public." }

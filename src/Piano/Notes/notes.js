@@ -1,0 +1,94 @@
+// PianoMaster — Piano › Notes
+// Noms de notes, octaves, touches noires. Référence unique de la notation dans tout le logiciel :
+// numéro MIDI 60 = Do central = C4 en notation internationale (Do3 dans l'usage français traditionnel).
+
+const SHARP_FR = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
+const FLAT_FR = ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+const SHARP_EN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const FLAT_EN = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const BLACK = new Set([1, 3, 6, 8, 10]);
+
+export const PIANO_LOW = 21;
+export const PIANO_HIGH = 108;
+export const MIDDLE_C = 60;
+
+/**
+ * Systèmes de notation proposés (Paramètres › Affichage du piano).
+ * « none » masque les noms sur le clavier, les notes qui tombent et les consignes de jeu ; les textes qui doivent
+ * désigner une note (leçons, statistiques, diagnostic) emploient alors le solfège.
+ */
+export const NOTATIONS = [
+  ['en', 'Internationale : C, D, E…'],
+  ['fr', 'Solfège : Do, Ré, Mi…'],
+  ['both', 'Combinée : C/Do, D/Ré…'],
+  ['none', 'Aucun nom de note'],
+];
+
+/** Numérotation des octaves : internationale (scientifique, C4 = Do central) ou usage français (Do3 = Do central). */
+export const OCTAVE_STYLES = [
+  ['intl', 'Internationale : C4 / Do4 = Do central'],
+  ['fr', 'Française : Do3 = Do central'],
+];
+
+const mod12 = (n) => ((n % 12) + 12) % 12;
+
+export function isBlack(pitch) {
+  return BLACK.has(mod12(pitch));
+}
+
+/**
+ * Notation des TOUCHES d'un clavier affiché (grand clavier du lecteur et petits claviers des leçons, jeux, gammes,
+ * mode libre, diagnostic) : réglage « Notation sur les touches » s'il est choisi, sinon la notation générale.
+ * Un seul réglage, appliqué partout (1.4 : les petits claviers l'ignoraient).
+ */
+export function keyboardNotation(settings = {}) {
+  const k = settings.display?.keyNoteNames;
+  return k && k !== 'same' ? k : settings.general?.noteNames || 'fr';
+}
+
+/** Les noms doivent-ils apparaître sur les éléments visuels (clavier, notes qui tombent, consignes de jeu) ? */
+export function namesShown(lang) {
+  return lang !== 'none';
+}
+
+export function pitchClassName(pc, { lang = 'fr', flats = false } = {}) {
+  const i = mod12(pc);
+  if (lang === 'en') return (flats ? FLAT_EN : SHARP_EN)[i];
+  if (lang === 'both') return `${(flats ? FLAT_EN : SHARP_EN)[i]}/${(flats ? FLAT_FR : SHARP_FR)[i]}`;
+  return (flats ? FLAT_FR : SHARP_FR)[i]; // 'fr' et, pour les textes, 'none'
+}
+
+/** Numéro d'octave d'une note MIDI : 'intl' → 60 = 4 ; 'fr' → 60 = 3. */
+export function octaveNumber(pitch, octaveStyle = 'intl') {
+  return Math.floor(pitch / 12) - (octaveStyle === 'fr' ? 2 : 1);
+}
+
+/**
+ * Nom complet d'une note MIDI (ex. 60 → « Do4 », « C4 », « C/Do4 » en numérotation internationale).
+ * octaveStyle 'intl' : C4 / Do4 = Do central ; 'fr' : Do3 = Do central (usage français).
+ */
+export function noteName(pitch, { lang = 'fr', octave = true, octaveStyle = 'intl', flats = false } = {}) {
+  const name = pitchClassName(pitch, { lang, flats });
+  if (!octave) return name;
+  return `${name}${octaveNumber(pitch, octaveStyle)}`;
+}
+
+export function frequency(pitch) {
+  return 440 * 2 ** ((pitch - 69) / 12);
+}
+
+/** Nombre de touches blanches entre deux hauteurs incluses. */
+export function whiteKeyCount(low, high) {
+  let n = 0;
+  for (let p = low; p <= high; p++) if (!isBlack(p)) n++;
+  return n;
+}
+
+export function formatDuration(seconds) {
+  if (!Number.isFinite(seconds)) return '—';
+  const s = Math.max(0, Math.round(seconds));
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  if (h) return `${h} h ${String(m % 60).padStart(2, '0')}`;
+  return `${m}:${String(s % 60).padStart(2, '0')}`;
+}

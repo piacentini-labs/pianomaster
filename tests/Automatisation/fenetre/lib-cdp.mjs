@@ -1,0 +1,145 @@
+// Outils de test de l'application réelle (Electron) : lancement avec des données isolées, pilotage par le protocole
+// de débogage Chromium (CDP). Les données réelles (%APPDATA%\PianoMaster) ne sont jamais utilisées.
+// Exécutable : variable PIANOMASTER_EXE (Electron dont resources\app pointe vers src), sinon la dernière
+// version construite dans distributions.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export function findExe() {
+  if (process.env.PIANOMASTER_EXE && fs.existsSync(process.env.PIANOMASTER_EXE)) return process.env.PIANOMASTER_EXE;
+  const build = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..', '..', '..', 'distributions');
+  for (const v of (fs.existsSync(build) ? fs.readdirSync(build) : []).sort().reverse()) {
+    const exe = path.join(build, v, 'decompresse', 'windows', `PianoMaster-${v}-portable`, 'PianoMaster.exe');
+    if (fs.existsSync(exe)) return exe;
+  }
+  throw new Error('Exécutable introuvable : indiquez PIANOMASTER_EXE.');
+}
+
+/** Lance PianoMaster avec un dossier de données temporaire neuf et retourne une session CDP. */
+export async function launch({ port = 9461, home = null, env = {}, keepWelcome = false } = {}) {
+  const dataDir = home || fs.mkdtempSync(path.join(os.tmpdir(), 'pianomaster-essai-'));
+  const child = spawn(findExe(), [], {
+    env: { ...process.env, PIANOMASTER_HOME: dataDir, PIANOMASTER_CDP_PORT: String(port), PIANOMASTER_ALLOW_REMOTE_DEBUG: '1', PIANOMASTER_MAXIMIZE: '0', ...env },
+    stdio: 'ignore',
+  });
+  const exited = new Promise((r) => child.on('exit', (code) => r(code)));
+  const cdp = await connect(port);
+  cdp.child = child;
+  cdp.exited = exited;
+  cdp.dataDir = dataDir;
+  await cdp.waitFor('!!(window.pianomaster && window.pianomaster.route)', 30000);
+  // premier lancement : l'accueil progressif s'ouvre ; les scénarios le passent (sauf keepWelcome)
+  if (!keepWelcome) {
+    await cdp.waitFor("!!document.querySelector('[data-skipall]')", 3000);
+    await cdp.ev("document.querySelector('[data-skipall]')?.click(); true");
+    await cdp.waitFor("!document.querySelector('.modal-back')", 3000);
+  }
+  return cdp;
+}
+
+/** Session CDP sur la fenêtre principale (par défaut) ou sur la fenêtre « affichage élève » (which = 'student'). */
+export async function connect(port, timeout = 30000, which = 'main') {
+  const end = Date.now() + timeout;
+  let page = null;
+  while (Date.now() < end) {
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+      page = list.find((t) => t.type === 'page' && t.url.startsWith('file:') && (which === 'student') === t.url.includes('view=student'));
+      if (page) break;
+    } catch { /* pas encore prêt */ }
+    await sleep(300);
+  }
+  if (!page) throw new Error('Page PianoMaster introuvable (CDP).');
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((r, j) => { ws.addEventListener('open', r); ws.addEventListener('error', j); });
+  let id = 0;
+  const pending = new Map();
+  const consoleErrors = [];
+  ws.addEventListener('message', (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+    if (msg.method === 'Runtime.exceptionThrown') consoleErrors.push(msg.params.exceptionDetails?.exception?.description || msg.params.exceptionDetails?.text);
+    if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') consoleErrors.push(msg.params.args.map((a) => a.value ?? a.description).join(' '));
+  });
+  const send = (method, params = {}) => new Promise((res) => { const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
+  await send('Runtime.enable');
+  const cdp = {
+    send,
+    consoleErrors,
+    close: () => ws.close(),
+    async ev(expression) {
+      const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+      if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text);
+      return r.result?.result?.value;
+    },
+    async waitFor(expr, timeout2 = 8000) {
+      const end2 = Date.now() + timeout2;
+      while (Date.now() < end2) {
+        try { if (await cdp.ev(expr)) return true; } catch { /* page en transition */ }
+        await sleep(120);
+      }
+      return false;
+    },
+    async rect(sel) {
+      return cdp.ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return null; const r=e.getBoundingClientRect(); const cs=getComputedStyle(e); return {x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,h:r.height,visible:cs.display!=='none'&&cs.visibility!=='hidden'&&r.width>0&&r.height>0}})()`);
+    },
+    async click(x, y) {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
+    },
+    async clickSel(sel) {
+      let r = await cdp.rect(sel);
+      if (!r || !r.visible) throw new Error(`Élément absent ou invisible : ${sel}`);
+      // un clic réel hors de la fenêtre ne touche rien : on fait d'abord défiler l'élément, comme le ferait l'utilisateur
+      // (constaté le 30/10/2026 : le bouton du défi de l'accueil était passé 2 px sous le bas de la fenêtre d'essai)
+      if (await cdp.ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)}); const r=e.getBoundingClientRect(); if(r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth) return false; e.scrollIntoView({block:'center',inline:'center'}); return true;})()`)) {
+        await sleep(150);
+        r = await cdp.rect(sel);
+      }
+      await cdp.click(r.x, r.y);
+      return r;
+    },
+    /** Touche réelle (passe par le processus principal, donc par before-input-event). */
+    async key(code, key, vk) {
+      await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', code, key, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', code, key, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+    },
+    async shot(file) {
+      const r = await send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(file, Buffer.from(r.result.data, 'base64'));
+      return file;
+    },
+    winState: () => cdp.ev("window.pm.call('win:state')"),
+  };
+  return cdp;
+}
+
+/** Supprime le dossier de données temporaire créé par launch() (uniquement celui-là : nom et emplacement vérifiés). */
+export function removeTempData(dataDir) {
+  const tmp = path.resolve(os.tmpdir());
+  if (dataDir && path.dirname(path.resolve(dataDir)) === tmp && path.basename(dataDir).startsWith('pianomaster-essai-')) {
+    try { fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* fichier encore verrouillé : laissé dans %TEMP% */ }
+  }
+}
+
+/** Résultats : une ligne par vérification, échec = code de sortie 1. */
+export function reporter(title) {
+  const rows = [];
+  return {
+    check(label, ok, detail = '') {
+      rows.push({ label, ok: Boolean(ok), detail });
+      console.log(`${ok ? 'OK  ' : 'ÉCHEC'} ${label}${detail ? ` — ${typeof detail === 'string' ? detail : JSON.stringify(detail)}` : ''}`);
+    },
+    done() {
+      const failed = rows.filter((r) => !r.ok).length;
+      console.log(`\n${title} : ${rows.length - failed} / ${rows.length} vérifications réussies`);
+      process.exitCode = failed ? 1 : 0;
+      return rows;
+    },
+  };
+}

@@ -1,0 +1,3 @@
+Ce fichier active le MODE PORTABLE de PianoMaster : les données (progression, bibliothèque, réglages, sauvegardes,
+enregistrements, journaux) sont rangées dans le dossier « Donnees », à côté du programme.
+Ne le supprimez pas : sans lui, PianoMaster utiliserait le dossier de données habituel de votre compte.

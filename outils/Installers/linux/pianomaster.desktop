@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PianoMaster
+GenericName=Apprentissage du piano
+Comment=Apprendre le piano avec un clavier MIDI : leçons, exercices, jeux, défis
+Exec=/opt/pianomaster/pianomaster %U
+Icon=pianomaster
+Terminal=false
+Categories=Education;Music;
+Keywords=piano;MIDI;musique;solfège;apprentissage;
+StartupWMClass=PianoMaster

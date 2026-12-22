@@ -1,0 +1,39 @@
+PianoMaster {{VERSION}} pour Linux (x86-64) — VERSION PORTABLE
+=======================================================
+Logiciel libre d'apprentissage du piano assisté par MIDI, édité par Piacentini Labs.
+
+LANCER
+  tar xzf PianoMaster-{{VERSION}}-Linux-portable.tar.gz
+  ./PianoMaster-{{VERSION}}-portable/lancer-pianomaster.sh
+
+  Sous Ubuntu 24.04 et versions proches, le bac à sable de sécurité de Chromium demande une autorisation unique
+  (sudo) : le lanceur affiche alors la commande exacte. PianoMaster ne désactive jamais ce bac à sable.
+  Placez le dossier sur un disque au format Linux (ext4, btrfs…) : une clé USB en FAT ou exFAT ne conserve pas les
+  droits nécessaires.
+
+BIBLIOTHÈQUES NÉCESSAIRES (déjà présentes sur la plupart des bureaux)
+  Ubuntu 24.04 : sudo apt install libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libxss1 libxtst6 libnotify4 libsecret-1-0
+  Ubuntu 22.04, Debian 12 : mêmes noms sans « t64 ».
+
+VOS DONNÉES
+  Tout est dans le dossier « Donnees », à côté du programme : progression, bibliothèque, réglages, sauvegardes,
+  enregistrements, journaux.
+  Déplacer : fermez PianoMaster, puis déplacez TOUT le dossier. Votre progression et vos morceaux suivent.
+  Sauvegarder : copiez le dossier « Donnees ».
+  Mettre à jour : extrayez la nouvelle version ailleurs, puis copiez-y votre dossier « Donnees ».
+  Ne partagez pas un dossier « Donnees » qui a servi : il contient votre progression.
+
+CLAVIER MIDI
+  Branchez-le avant de lancer PianoMaster. S'il n'apparaît pas, vérifiez que votre compte fait partie du groupe
+  « audio » (commande : groups).
+
+VÉRIFIER LE FICHIER TÉLÉCHARGÉ
+  sha256sum -c SHA256SUMS.txt --ignore-missing
+
+AIDE
+  Manuel : dossier Documentation. Problèmes et suggestions :
+  https://github.com/piacentini-labs/pianomaster/issues
+
+LICENCE
+  GPL-3.0-only (LICENSE.txt). Composants tiers : dossier LICENCES et LICENSES.chromium.html.
+  Code source : https://github.com/piacentini-labs/pianomaster

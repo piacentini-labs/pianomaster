@@ -1,0 +1,37 @@
+PianoMaster {{VERSION}} pour Windows 10 et 11 (64 bits) — VERSION PORTABLE
+==================================================================
+Logiciel libre d'apprentissage du piano assisté par MIDI, édité par Piacentini Labs.
+
+LANCER
+  1. Clic droit sur le fichier .zip › « Extraire tout… » dans un dossier au chemin court (par exemple D:\Piano).
+     Ne lancez pas PianoMaster depuis l'intérieur du zip.
+  2. Double-cliquez « PianoMaster.exe ».
+  Aucune installation, aucun droit administrateur, aucune connexion Internet.
+
+VOS DONNÉES
+  Tout est dans le dossier « Donnees », à côté de PianoMaster.exe : progression, bibliothèque, réglages,
+  sauvegardes, enregistrements, journaux. Windows peut garder ses propres traces d'un programme lancé (historique).
+  Déplacer : fermez PianoMaster, puis déplacez TOUT le dossier. Votre progression et vos morceaux suivent.
+  Sauvegarder : copiez le dossier « Donnees ».
+  Mettre à jour : extrayez la nouvelle version ailleurs, puis copiez-y votre dossier « Donnees ».
+  Supprimer : supprimez le dossier de PianoMaster (vos données partent avec lui).
+  Un support en lecture seule ne convient pas : PianoMaster doit pouvoir écrire dans « Donnees ».
+  Ne partagez pas un dossier « Donnees » qui a servi : il contient votre progression.
+
+AVERTISSEMENT DE WINDOWS (SmartScreen)
+  PianoMaster n'a pas de signature d'éditeur (certificat payant). Windows peut afficher « Windows a protégé votre
+  ordinateur » : vérifiez d'abord l'empreinte du fichier (ci-dessous), puis « Informations complémentaires » ›
+  « Exécuter quand même ». Ne désactivez jamais une protection de Windows pour PianoMaster.
+  PianoMaster.exe est l'exécutable officiel d'Electron {{ELECTRON}}, non modifié, seulement renommé.
+
+VÉRIFIER LE FICHIER TÉLÉCHARGÉ
+  PowerShell :  Get-FileHash .\PianoMaster-{{VERSION}}-Windows-portable.zip
+  Comparez avec SHA256SUMS.txt, publié avec la version.
+
+AIDE
+  Manuel : dossier Documentation. Aide intégrée : menu Aide de PianoMaster.
+  Problèmes et suggestions : https://github.com/piacentini-labs/pianomaster/issues
+
+LICENCE
+  GPL-3.0-only (LICENSE.txt). Composants tiers : dossier LICENCES et LICENSES.chromium.html.
+  Code source : https://github.com/piacentini-labs/pianomaster

@@ -1,0 +1,18 @@
+PianoMaster {{VERSION}} pour Linux (amd64) — PAQUET .deb
+=================================================
+Logiciel libre d'apprentissage du piano assisté par MIDI, édité par Piacentini Labs.
+
+INSTALLER
+  sudo apt install ./PianoMaster-{{VERSION}}-Linux-installation.deb
+  PianoMaster apparaît dans le menu des applications ; commande : pianomaster
+
+DÉSINSTALLER
+  sudo apt remove pianomaster
+  Vos données (~/.config/PianoMaster) ne sont pas supprimées.
+
+CLAVIER MIDI
+  Branchez-le avant de lancer PianoMaster. S'il n'apparaît pas, vérifiez que votre compte fait partie du groupe
+  « audio » (commande : groups).
+
+Manuel : /opt/pianomaster/Documentation. Licence : GPL-3.0-only (/opt/pianomaster/LICENSE.txt).
+Problèmes et suggestions : https://github.com/piacentini-labs/pianomaster/issues

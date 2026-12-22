@@ -1,0 +1,11 @@
+name: Proposer une amélioration
+description: Une fonction utile à l'apprentissage ou à l'usage.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: besoin
+    attributes: { label: Besoin, description: "Quelle difficulté rencontrez-vous aujourd'hui ?" }
+    validations: { required: true }
+  - type: textarea
+    id: proposition
+    attributes: { label: Proposition }

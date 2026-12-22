@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Poser une question
+    url: https://github.com/piacentini-labs/pianomaster/discussions
+    about: Aide à l'utilisation, échanges sur la pratique du piano avec PianoMaster.
+  - name: Signaler une faille de sécurité
+    url: https://github.com/piacentini-labs/pianomaster/security/advisories/new
+    about: Signalement privé ; ne publiez pas une faille dans un ticket.
