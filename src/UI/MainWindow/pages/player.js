@@ -3,6 +3,7 @@
 // plage de notes réglable, panneaux masquables, boucle intelligente et boucle A–B, répétition, retour intelligent,
 // métronome, décompte, enregistrement audio / vidéo, coach (tempo adaptatif, analyse des erreurs) et bilan.
 
+import { i18n } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { motionAllowed } from '../../Themes/themes.js';
 import { esc, el, modal, toast, ring, levelBadge, promptDialog } from '../../Components/ui.js';
@@ -1222,7 +1223,7 @@ export default {
 
     // ——— Enregistrement ———
     const recorder = ctx.recorder;
-    const recName = () => `${(st.title || 'Séance').slice(0, 60)} - ${new Date().toLocaleString('fr-FR').replace(/[/:]/g, '-').replace(',', '')}`;
+    const recName = () => `${(st.title || 'Séance').slice(0, 60)} - ${new Date().toLocaleString(i18n.locale).replace(/[/:]/g, '-').replace(',', '')}`;
     async function startRecording(opts) {
       const meta = {
         morceau: st.title, piece_id: st.piece?.id ?? null, fichier_source: st.piece?.path ?? null, mode: MODES.find((m) => m.id === st.mode)?.label,

@@ -3,6 +3,7 @@
 // (hauteur, début, durée, main), ajouter silences et accords, régler le tempo, écouter, sauvegarder par profil,
 // importer et exporter un véritable fichier MIDI, ou envoyer la composition à la bibliothèque pour l'apprendre.
 
+import { i18n } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast, modal, confirmDialog } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
@@ -89,7 +90,7 @@ export default {
 
     function renderSide() {
       $('[data-side]').innerHTML = `<h2 style="font-size:1em">${icon('music', 18)}Mes compositions</h2>
-        ${list.length ? list.map((c) => `<div class="track-row ${c.id === comp.id ? 'note-now' : ''}"><span class="name" data-open="${c.id}" style="cursor:pointer" title="Ouvrir">${esc(c.title)}<br><span class="faint" style="font-size:.8em">${c.note_count} notes · ${Math.round(c.bpm)} bpm · ${new Date(c.updated_at).toLocaleDateString('fr-FR')}</span></span><button class="icon-btn sm" data-del="${c.id}" title="Supprimer" aria-label="Supprimer">${icon('trash', 13)}</button></div>`).join('')
+        ${list.length ? list.map((c) => `<div class="track-row ${c.id === comp.id ? 'note-now' : ''}"><span class="name" data-open="${c.id}" style="cursor:pointer" title="Ouvrir">${esc(c.title)}<br><span class="faint" style="font-size:.8em">${c.note_count} notes · ${Math.round(c.bpm)} bpm · ${new Date(c.updated_at).toLocaleDateString(i18n.locale)}</span></span><button class="icon-btn sm" data-del="${c.id}" title="Supprimer" aria-label="Supprimer">${icon('trash', 13)}</button></div>`).join('')
           : '<p class="muted" style="font-size:.9em">Aucune composition enregistrée pour ce profil.</p>'}`;
     }
 

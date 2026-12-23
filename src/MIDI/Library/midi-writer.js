@@ -4,6 +4,8 @@
 import { parseMidi } from '../Parser/midi-parser.js';
 
 const PPQ = 480;
+/** Noms de pistes écrits dans les fichiers MIDI : ils identifient la main à la relecture, à ne jamais traduire. */
+const HAND_TRACKS = { R: 'Main droite', L: 'Main gauche' };
 
 function vlq(value) {
   const out = [value & 0x7f];
@@ -86,15 +88,15 @@ export function songFromBeats(spec) {
   const byHand = { R: [], L: [] };
   for (const n of spec.notes) (n.hand === 'L' ? byHand.L : byHand.R).push(n);
   const tracks = [];
-  if (byHand.R.length) tracks.push({ name: 'Main droite', channel: 0, program: 0, notes: byHand.R });
-  if (byHand.L.length) tracks.push({ name: 'Main gauche', channel: 1, program: 0, notes: byHand.L });
+  if (byHand.R.length) tracks.push({ name: HAND_TRACKS.R, channel: 0, program: 0, notes: byHand.R });
+  if (byHand.L.length) tracks.push({ name: HAND_TRACKS.L, channel: 1, program: 0, notes: byHand.L });
   const bytes = writeMidi({ ...spec, tracks });
   const song = parseMidi(bytes);
   // Report des doigtés et des mains (le format MIDI standard ne les transporte pas).
   const lookup = new Map();
   for (const n of spec.notes) lookup.set(`${Math.round(n.beat * PPQ)}:${n.pitch}:${n.hand === 'L' ? 'L' : 'R'}`, n);
   for (const n of song.notes) {
-    const hand = song.tracks.find((t) => t.index === n.track)?.name === 'Main gauche' ? 'L' : 'R';
+    const hand = song.tracks.find((t) => t.index === n.track)?.name === HAND_TRACKS.L ? 'L' : 'R';
     const src = lookup.get(`${n.tick}:${n.pitch}:${hand}`);
     n.hand = hand;
     if (src?.finger) n.finger = src.finger;

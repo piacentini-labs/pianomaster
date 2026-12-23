@@ -52,7 +52,8 @@ export function keySignature(letter, acc, minor = false) {
   return { count, kind: sharps.length ? 'dièse' : flats.length ? 'bémol' : null, list, text: count ? `${count} ${sharps.length ? 'dièse' : 'bémol'}${count > 1 ? 's' : ''} : ${list.join(', ')}` : 'aucune altération' };
 }
 
-const QUALITY = (third, fifth) => (third === 4 && fifth === 7 ? 'majeur' : third === 3 && fifth === 7 ? 'mineur' : third === 3 && fifth === 6 ? 'diminué' : third === 4 && fifth === 8 ? 'augmenté' : '?');
+const QUALITY = (third, fifth) => (third === 4 && fifth === 7 ? 'maj' : third === 3 && fifth === 7 ? 'min' : third === 3 && fifth === 6 ? 'dim' : third === 4 && fifth === 8 ? 'aug' : '?');
+const QUALITY_FR = { maj: 'majeur', min: 'mineur', dim: 'diminué', aug: 'augmenté', '?': '?' };
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
 /** Accords de trois sons construits sur chaque degré de la gamme. */
@@ -63,10 +64,10 @@ export function degreeChords(letter, acc, type = 'major') {
     const fifth = n[(i + 4) % 7];
     const q = QUALITY((third.pc - root.pc + 12) % 12, (fifth.pc - root.pc + 12) % 12);
     let roman = ROMAN[i];
-    if (q === 'mineur' || q === 'diminué') roman = roman.toLowerCase();
-    if (q === 'diminué') roman += '°';
-    if (q === 'augmenté') roman += '+';
-    return { degree: i + 1, roman, quality: q, notes: [root, third, fifth], fr: `${root.fr} ${q}`, en: `${root.en}${q === 'mineur' ? 'm' : q === 'diminué' ? 'dim' : q === 'augmenté' ? 'aug' : ''}` };
+    if (q === 'min' || q === 'dim') roman = roman.toLowerCase();
+    if (q === 'dim') roman += '°';
+    if (q === 'aug') roman += '+';
+    return { degree: i + 1, roman, quality: q, notes: [root, third, fifth], fr: `${root.fr} ${QUALITY_FR[q]}`, en: `${root.en}${q === 'min' ? 'm' : q === 'dim' ? 'dim' : q === 'aug' ? 'aug' : ''}` };
   });
 }
 

@@ -2,7 +2,7 @@
 // Progression du plus simple au plus exigeant. Chaque étape mesure la précision, la régularité (dispersion rythmique)
 // et, à deux mains, la synchronisation — pas seulement la vitesse. Aucune douleur n'est « normale » : le programme le dit.
 
-const step = (id, title, focus, spec, mode, goal) => ({ id, title, focus, spec: { ...spec, title: `Dextérité — ${title}` }, mode, goal });
+const step = (id, title, focus, spec, mode, goal) => ({ id, title, focus, spec: { ...spec, dexterityId: id, title: `Dextérité — ${title}` }, mode, goal });
 
 export const DEXTERITY = [
   step('dx-01', 'Position des mains', 'Main posée, doigts arrondis, un doigt par touche', { type: 'fiveFinger', key: 0, hands: 'R', bpm: 52, level: 0 }, 'wait', 90),
@@ -21,11 +21,11 @@ export const DEXTERITY = [
 
 export const HEALTH_NOTE = 'Travaillez détendu : épaules basses, poignets souples. Une gêne ou une douleur n\'est jamais une étape normale de l\'apprentissage : arrêtez-vous, reposez-vous, et consultez un professionnel si elle persiste.';
 
-/** Dernier résultat d'une étape (séance la plus récente portant le même titre d'exercice). */
+/** Dernier résultat d'une étape (séance la plus récente de l'étape ; avant la 2.2, les séances ne portaient que le titre). */
 export function dexterityResults(sessions) {
   const out = {};
   for (const d of DEXTERITY) {
-    const s = sessions.find((x) => x.exercise?.title === d.spec.title);
+    const s = sessions.find((x) => (x.exercise?.dexterityId ? x.exercise.dexterityId === d.id : x.exercise?.title === d.spec.title));
     if (s) out[d.id] = { accuracy: s.accuracy, regularity: s.timing_sd_ms ?? null, sync: s.hands_sync_ms ?? null, passed: s.mode === d.mode && (s.accuracy ?? 0) >= d.goal && (s.coverage ?? 0) >= 0.95, at: s.started_at };
   }
   return out;

@@ -1,6 +1,7 @@
 // PianoMaster — Diagnostic complet (lecture seule) : base de données, sauvegardes, MIDI, audio.
 // Rapport lisible, copiable dans le presse-papiers pour une demande d'aide. Aucune donnée n'est modifiée.
 
+import { i18n } from '../../Core/I18n/i18n.js';
 import { esc, modal, toast } from './ui.js';
 
 const ok = (cond) => `<span class="chip ${cond ? 'on' : 'bad'}">${cond ? 'OK' : 'À vérifier'}</span>`;
@@ -15,7 +16,7 @@ export async function diagnosticDialog(ctx) {
   const rows = [
     ['Base de données', `${ok(db.integrity === 'ok' && db.schema === db.expected)} intégrité « ${esc(db.integrity)} », schéma v${db.schema} (attendu v${db.expected}), ${ko(db.size)}`],
     ['Contenu', `${db.pieces} morceau(x) dont ${db.missing} introuvable(s) · ${db.profiles} profil(s) · ${db.sessions} séance(s) · ${db.compositions} composition(s) · ${db.examRuns} passage(s) d'examen`],
-    ['Sauvegardes', `${ok(d.backups.count > 0 && lastOk !== false)} ${d.backups.count} sauvegarde(s)${d.backups.last ? `, dernière le ${esc(new Date(d.backups.last.created_at).toLocaleString('fr-FR'))} (${lastOk ? 'valide' : 'à vérifier'})` : ''} · automatique : ${d.backups.auto ? 'oui' : 'non'}`],
+    ['Sauvegardes', `${ok(d.backups.count > 0 && lastOk !== false)} ${d.backups.count} sauvegarde(s)${d.backups.last ? `, dernière le ${esc(new Date(d.backups.last.created_at).toLocaleString(i18n.locale))} (${lastOk ? 'valide' : 'à vérifier'})` : ''} · automatique : ${d.backups.auto ? 'oui' : 'non'}`],
     ['Entrée MIDI', `${ok(midi.available && midi.status !== 'denied')} accès ${esc({ ready: 'autorisé', init: 'en cours', denied: 'refusé', unavailable: 'indisponible' }[midi.status] || midi.status)} · ${midi.connected.length} clavier(s) branché(s), ${midi.listening.length} écouté(s)${midi.listening.length ? ` : ${esc(midi.listening.map((i) => i.name).join(', '))}` : ''}${midi.error ? ` · ${esc(midi.error)}` : ''}`],
     ['Sortie MIDI', `${midi.outputs.length} sortie(s) disponible(s) · choisie : ${esc(ctx.settings.midi.output === 'none' ? 'aucune' : (midi.outputs.find((o) => o.id === ctx.settings.midi.output)?.name || 'non branchée'))}`],
     ['Audio', `${ok(!audio.lastError)} moteur ${esc({ running: 'en marche', suspended: 'en veille (démarre au premier son)', closed: 'fermé' }[audio.state] || audio.state)}${audio.sampleRate ? `, ${audio.sampleRate} Hz` : ''}${audio.outputLatency != null ? `, latence ${Math.round((audio.baseLatency + audio.outputLatency) * 1000)} ms` : ''} · instrument ${esc(audio.instrument)} · son ${audio.muted ? 'coupé' : 'actif'}${audio.lastError ? ` · ${esc(audio.lastError)}` : ''}`],

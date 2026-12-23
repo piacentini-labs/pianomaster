@@ -2,6 +2,7 @@
 // Les critères des examens sont fixés par le programme (Learning/Progression/levels.js) : aucun réglage personnel ne
 // les modifie. Chaque passage est conservé ; un échec n'efface rien et l'examen peut être repassé à tout moment.
 
+import { i18n } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, el, modal, toast } from '../../Components/ui.js';
 import { staffSvg } from '../../Components/staff.js';
@@ -46,7 +47,7 @@ function theoryBox(t) {
 // 2.0 : un niveau est validé quand chacune de ses épreuves a été réussie (passages différents admis) ; un niveau
 // seulement « positionné » par l'évaluation de départ reste ouvert, avec ses épreuves restantes affichées
 const STATUS = (l) => (l.validated ? { cls: 'on', text: 'Validé' } : l.placed ? { cls: 'warn', text: `Positionné · ${l.partsPassed} / ${l.partsTotal} épreuves` } : l.unlocked ? { cls: 'warn', text: `En cours · ${l.partsPassed} / ${l.partsTotal} épreuves` } : { cls: '', text: 'Verrouillé' });
-const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '');
+const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString(i18n.locale, { dateStyle: 'short', timeStyle: 'short' }) : '');
 const PART_TEXT = { passed: 'réussie', failed: 'non réussie', 'in-progress': 'en cours', 'not-started': 'non commencée', revalidate: 'à revalider' };
 /** État d'une épreuve, lisible : « réussie le 13/10 avec 100 % », « non réussie (2 essais, meilleur 62 %) »… */
 const partStateText = (p) => (p.state === 'passed' ? `réussie le ${fmtDate(p.passedAt)} avec ${Math.round(p.passedAccuracy ?? p.best ?? 0)} %`

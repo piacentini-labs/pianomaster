@@ -1,11 +1,12 @@
 // PianoMaster — Bibliothèque : recherche instantanée, filtres, tri, collections, favoris, doublons, fiche morceau
 
+import { i18n } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, el, levelBadge, coverStyle, initials, modal, confirmDialog, promptDialog, toast, debounce, friendlyError } from '../../Components/ui.js';
 import { formatDuration, noteName } from '../../../Piano/Notes/notes.js';
 import { LEVELS, levelLabel } from '../../../MIDI/Library/analysis.js';
 import { parseMidi } from '../../../MIDI/Parser/midi-parser.js';
-import { SORTS, sortPieces, nextSort, sortLabel, handsOf } from '../../../MIDI/Library/sorting.js';
+import { SORTS, UNSORTED, sortPieces, nextSort, sortLabel, handsOf } from '../../../MIDI/Library/sorting.js';
 
 const ROW_H = 58;
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -26,7 +27,7 @@ const SMART = [
   { id: 'recent', label: 'Récemment joués', icon: 'clock', test: (p) => Boolean(p.last_opened_at) },
   { id: 'learning', label: 'En cours', icon: 'target', test: (p) => p.progress > 0 && p.progress < 90 },
   { id: 'mastered', label: 'Maîtrisés', icon: 'trophy', test: (p) => p.progress >= 90 },
-  { id: 'todo', label: 'À trier', icon: 'filter', test: (p) => !p.genre || p.genre === 'À trier' },
+  { id: 'todo', label: 'À trier', icon: 'filter', test: (p) => !p.genre || p.genre === UNSORTED },
   { id: 'demo', label: 'Démonstration', icon: 'sparkles', test: (p) => String(p.source).startsWith('demo') },
   { id: 'exercise', label: 'Exercices enregistrés', icon: 'dumbbell', test: (p) => p.source === 'exercise' },
   { id: 'kb', label: 'Knowledge Base', icon: 'database', test: (p) => p.source === 'kb' },
@@ -277,7 +278,7 @@ export default {
           ${full.license || full.provenance ? `<div class="card flat" style="padding:12px"><strong>${icon('shield', 14)} Provenance et licence</strong>
             ${full.skills ? `<p style="margin:6px 0 0"><span class="faint">Compétences travaillées :</span> ${esc(full.skills)}</p>` : ''}${full.hands_info ? `<p style="margin:4px 0 0"><span class="faint">Mains :</span> ${esc(full.hands_info)}</p>` : ''}
             ${full.provenance ? `<p style="margin:4px 0 0"><span class="faint">Provenance :</span> ${esc(full.provenance)}</p>` : ''}${full.license ? `<p style="margin:4px 0 0"><span class="faint">Licence :</span> ${esc(full.license)}</p>` : ''}</div>` : ''}
-          <div class="faint" style="font-size:.85em;word-break:break-all">${esc(full.path)}<br>Importé le ${new Date(full.imported_at).toLocaleString('fr-FR')} · ${full.play_count || 0} ouverture(s)</div>
+          <div class="faint" style="font-size:.85em;word-break:break-all">${esc(full.path)}<br>Importé le ${new Date(full.imported_at).toLocaleString(i18n.locale)} · ${full.play_count || 0} ouverture(s)</div>
           <div class="col" data-extras style="gap:12px"></div>
         </div>
         <div class="drawer-foot">

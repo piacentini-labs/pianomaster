@@ -10,24 +10,24 @@
 <body>
   <div id="app" class="app">
     <aside class="sidebar" id="sidebar">
-      <div class="brand" id="brand" title="À propos de PianoMaster">
+      <div class="brand" id="brand" title="À propos de PianoMaster" data-i18n-title="shell.about">
         <span class="brand-logo" id="brand-logo"></span>
         <div class="brand-text"><strong>PianoMaster</strong><span class="by" id="brand-by">Créé par Jessy Piacentini</span></div>
       </div>
       <nav class="nav" id="nav"></nav>
       <div class="sidebar-foot">
-        <button class="midi-status" id="midi-status" title="Périphériques MIDI"></button>
-        <button class="profile-chip" id="profile-chip" title="Changer de profil"></button>
+        <button class="midi-status" id="midi-status" title="Périphériques MIDI" data-i18n-title="shell.midiDevices"></button>
+        <button class="profile-chip" id="profile-chip" title="Changer de profil" data-i18n-title="shell.changeProfile"></button>
       </div>
     </aside>
     <main class="main">
       <header class="titlebar">
-        <button class="icon-btn collapse-btn" id="collapse-btn" title="Réduire le menu" aria-label="Réduire le menu"></button>
-        <button class="icon-btn nav-back hidden" id="nav-back" title="Retour (Alt+←)" aria-label="Retour"></button>
+        <button class="icon-btn collapse-btn" id="collapse-btn" title="Réduire le menu" data-i18n-title="shell.collapseMenu" aria-label="Réduire le menu" data-i18n-aria-label="shell.collapseMenu"></button>
+        <button class="icon-btn nav-back hidden" id="nav-back" title="Retour (Alt+←)" data-i18n-title="shell.backTitle" aria-label="Retour" data-i18n-aria-label="shell.back"></button>
         <h1 class="page-title" id="page-title">Accueil</h1>
         <div class="titlebar-search" id="global-search-wrap">
           <span class="search-ic" id="search-ic"></span>
-          <input id="global-search" type="search" placeholder="Rechercher un morceau, un compositeur…" autocomplete="off" spellcheck="false">
+          <input id="global-search" type="search" placeholder="Rechercher un morceau, un compositeur…" data-i18n-placeholder="shell.search" autocomplete="off" spellcheck="false">
         </div>
         <div class="titlebar-actions" id="titlebar-actions"></div>
       </header>
@@ -35,11 +35,11 @@
     </main>
   </div>
   <!-- Commandes de fenêtre affichées en plein écran (Windows y masque les siennes) et sortie du mode immersif -->
-  <div class="win-controls" id="win-controls" role="toolbar" aria-label="Fenêtre"></div>
-  <div class="immersive-bar" id="immersive-bar" role="toolbar" aria-label="Mode immersif"></div>
+  <div class="win-controls" id="win-controls" role="toolbar" aria-label="Fenêtre" data-i18n-aria-label="shell.window"></div>
+  <div class="immersive-bar" id="immersive-bar" role="toolbar" aria-label="Mode immersif" data-i18n-aria-label="shell.immersive"></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
   <div class="modal-root" id="modal-root"></div>
-  <div class="drop-overlay" id="drop-overlay"><div><div class="drop-ic" id="drop-ic"></div><strong>Déposez vos fichiers MIDI</strong><span>Fichiers ou dossiers complets : ils seront analysés et classés automatiquement.</span></div></div>
+  <div class="drop-overlay" id="drop-overlay"><div><div class="drop-ic" id="drop-ic"></div><strong data-i18n="shell.dropTitle">Déposez vos fichiers MIDI</strong><span data-i18n="shell.dropText">Fichiers ou dossiers complets : ils seront analysés et classés automatiquement.</span></div></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>

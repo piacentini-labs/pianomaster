@@ -3,6 +3,9 @@
 // nombre de mains inconnu…) sont TOUJOURS placées à la fin, quel que soit le sens : elles ne se mêlent jamais aux
 // premières lignes. À égalité, l'ordre alphabétique du titre départage (ordre stable et prévisible).
 
+/** Valeur enregistrée pour un style inconnu : donnée interne, à ne jamais traduire (seul son libellé l'est). */
+export const UNSORTED = 'À trier';
+
 const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
 const text = (v) => (v == null || String(v).trim() === '' ? null : String(v).trim());
 const num = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
@@ -26,7 +29,7 @@ export const SORTS = {
   level: { label: 'Niveau', type: 'num', value: (p) => (num(p.level) == null ? null : num(p.level) * 100 + (num(p.difficulty) ?? 0)), dirs: ['du plus facile au plus difficile', 'du plus difficile au plus facile'], defaultDir: 'asc' },
   duration: { label: 'Durée', type: 'num', value: (p) => num(p.duration), dirs: ['courte → longue', 'longue → courte'], defaultDir: 'asc' },
   tempo: { label: 'Tempo', type: 'num', value: (p) => num(p.tempo), dirs: ['lent → rapide', 'rapide → lent'], defaultDir: 'asc' },
-  genre: { label: 'Style', type: 'text', value: (p) => (text(p.genre) === 'À trier' ? null : text(p.genre)), dirs: ['A → Z', 'Z → A'], defaultDir: 'asc' },
+  genre: { label: 'Style', type: 'text', value: (p) => (text(p.genre) === UNSORTED ? null : text(p.genre)), dirs: ['A → Z', 'Z → A'], defaultDir: 'asc' },
   hands: { label: 'Nombre de mains', type: 'num', value: handsOf, dirs: ['une main d\'abord', 'deux mains d\'abord'], defaultDir: 'asc' },
   imported: { label: 'Date d\'ajout', type: 'text', value: (p) => text(p.imported_at), dirs: ['plus ancien d\'abord', 'plus récent d\'abord'], defaultDir: 'desc' },
   opened: { label: 'Dernière ouverture', type: 'text', value: (p) => text(p.last_opened_at), dirs: ['plus ancienne d\'abord', 'plus récente d\'abord'], defaultDir: 'desc' },

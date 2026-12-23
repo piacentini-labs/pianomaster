@@ -2,6 +2,7 @@
 // Chaque défi affiche son objectif, sa durée estimée, les compétences mobilisées, le niveau, la leçon qui l'enseigne,
 // les tentatives et le meilleur résultat. Les résultats viennent des séances réellement enregistrées.
 
+import { i18n } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc } from '../../Components/ui.js';
 import { allLessons } from '../../../Learning/Progression/path.js';
@@ -87,7 +88,7 @@ export default {
       <div class="grid g-2" style="margin-top:18px">
         <div class="card"><h2>${icon('clock', 20)}Défis des jours précédents</h2>
           ${past.length ? `<table class="table-mini"><thead><tr><th>Jour</th><th>Défi</th><th>Essais</th><th>Meilleur</th><th>Résultat</th></tr></thead><tbody>
-            ${past.map((c) => `<tr><td>${esc(new Date(`${c.day}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }))}</td><td>${esc(c.title)}</td><td>${c.attempts ?? '—'}</td><td>${c.best != null ? `${Math.round(c.best)} %` : '—'}</td><td>${c.completed ? '<span class="chip on">✓ réussi</span>' : '<span class="chip">non réussi</span>'}</td></tr>`).join('')}
+            ${past.map((c) => `<tr><td>${esc(new Date(`${c.day}T12:00:00`).toLocaleDateString(i18n.locale, { weekday: 'short', day: 'numeric', month: 'short' }))}</td><td>${esc(c.title)}</td><td>${c.attempts ?? '—'}</td><td>${c.best != null ? `${Math.round(c.best)} %` : '—'}</td><td>${c.completed ? '<span class="chip on">✓ réussi</span>' : '<span class="chip">non réussi</span>'}</td></tr>`).join('')}
             </tbody></table>` : '<p class="muted">Aucun défi précédent pour l\'instant.</p>'}
         </div>
         <div class="card"><h2>${icon('layers', 20)}Semaines précédentes</h2>

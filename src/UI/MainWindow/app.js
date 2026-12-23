@@ -9,6 +9,7 @@ import { MidiDevices, SoundRouter } from '../../MIDI/Devices/devices.js';
 import { Emitter } from '../../Core/Events/emitter.js';
 import { SessionRecorder } from '../../Recording/recorder.js';
 import { setNotation as setCourseNotation } from '../../Learning/Course/course.js';
+import { i18n, t, resolveLanguage } from '../../Core/I18n/i18n.js';
 import { PRODUCT } from '../../Core/Configuration/product.js';
 import { aboutDialog } from '../Components/about.js';
 import { onboardingDialog } from '../Components/onboarding.js';
@@ -44,37 +45,47 @@ const PAGES = { home, library, player, exercises, path: learningPath, stats, kb,
 // 2.0 : menu regroupé par OBJECTIF (apprendre, s'entraîner, jouer, faire de la musique, suivre sa progression) ; aucune
 // page n'est retirée. Chaque section porte une aide (infobulle) qui dit à quoi elle sert.
 const NAV = [
-  { id: 'home', label: 'Accueil', icon: 'home' },
-  { section: 'Apprendre', hint: 'Découvrir une notion nouvelle : leçons guidées, dans l\'ordre du programme.' },
-  { id: 'modules', label: 'Programme', icon: 'grid' },
-  { id: 'lessons', label: 'Cours', icon: 'book' },
-  { id: 'solfege', label: 'Solfège et clés', icon: 'note' },
-  { id: 'doigtes', label: 'Doigtés', icon: 'hand' },
-  { id: 'path', label: 'Parcours', icon: 'path' },
-  { id: 'lexique', label: 'Lexique', icon: 'list' },
-  { section: 'S\'entraîner', hint: 'Consolider ce qui a déjà été appris : défis, révisions, exercices.' },
-  { id: 'challenges', label: 'Défis', icon: 'target' },
-  { id: 'revision', label: 'Révision', icon: 'refresh' },
-  { id: 'exercises', label: 'Exercices', icon: 'dumbbell' },
-  { id: 'scales', label: 'Gammes', icon: 'scale' },
-  { id: 'accords', label: 'Accords', icon: 'chord' },
-  { section: 'Jouer', hint: 'S\'entraîner autrement : vingt jeux musicaux et des missions courtes (idéales pour les enfants).' },
-  { id: 'missions', label: 'Missions', icon: 'star' },
-  { id: 'games', label: 'Jeux musicaux', icon: 'sparkles' },
-  { section: 'Musique', hint: 'Jouer des morceaux, composer, improviser.' },
-  { id: 'library', label: 'Bibliothèque', icon: 'library' },
-  { id: 'player', label: 'Lecture', icon: 'piano' },
-  { id: 'compose', label: 'Mode libre', icon: 'edit' },
-  { section: 'Ma progression', hint: 'Où j\'en suis : niveau, examens, compétences, statistiques.' },
-  { id: 'levels', label: 'Niveaux et examens', icon: 'stairs' },
-  { id: 'competences', label: 'Compétences', icon: 'target' },
-  { id: 'stats', label: 'Statistiques', icon: 'chart' },
-  { section: 'Application' },
-  { id: 'kb', label: 'Knowledge Base', icon: 'database' },
-  { id: 'devices', label: 'Clavier et son', icon: 'usb' },
-  { id: 'settings', label: 'Paramètres', icon: 'settings' },
-  { id: 'help', label: 'Aide', icon: 'help' },
+  { id: 'home', icon: 'home' },
+  { section: 'learn' },
+  { id: 'modules', icon: 'grid' },
+  { id: 'lessons', icon: 'book' },
+  { id: 'solfege', icon: 'note' },
+  { id: 'doigtes', icon: 'hand' },
+  { id: 'path', icon: 'path' },
+  { id: 'lexique', icon: 'list' },
+  { section: 'practice' },
+  { id: 'challenges', icon: 'target' },
+  { id: 'revision', icon: 'refresh' },
+  { id: 'exercises', icon: 'dumbbell' },
+  { id: 'scales', icon: 'scale' },
+  { id: 'accords', icon: 'chord' },
+  { section: 'play' },
+  { id: 'missions', icon: 'star' },
+  { id: 'games', icon: 'sparkles' },
+  { section: 'music' },
+  { id: 'library', icon: 'library' },
+  { id: 'player', icon: 'piano' },
+  { id: 'compose', icon: 'edit' },
+  { section: 'progress' },
+  { id: 'levels', icon: 'stairs' },
+  { id: 'competences', icon: 'target' },
+  { id: 'stats', icon: 'chart' },
+  { section: 'application' },
+  { id: 'kb', icon: 'database' },
+  { id: 'devices', icon: 'usb' },
+  { id: 'settings', icon: 'settings' },
+  { id: 'help', icon: 'help' },
 ];
+
+const navLabel = (id) => t(`nav.pages.${id}`);
+
+/** Textes fixes de la page (index.html) : data-i18n (texte), data-i18n-title, -aria-label, -placeholder (attributs). */
+function applyLanguage(setting) {
+  document.documentElement.lang = i18n.setLanguage(resolveLanguage(setting, navigator.language));
+  for (const e of document.querySelectorAll('[data-i18n]')) e.textContent = t(e.dataset.i18n);
+  for (const a of ['title', 'aria-label', 'placeholder']) for (const e of document.querySelectorAll(`[data-i18n-${a}]`)) e.setAttribute(a, t(e.getAttribute(`data-i18n-${a}`)));
+  document.getElementById('brand-by').textContent = t('about.createdBy', { name: PRODUCT.creator });
+}
 
 const api = (channel, ...args) => window.pm.call(channel, ...args);
 // système : la barre de titre réserve la place des boutons de fenêtre (à droite sous Windows, à gauche sous macOS)
@@ -125,8 +136,9 @@ class AppContext extends Emitter {
 
   applySettings() {
     const s = this.settings;
-    const t = applyTheme(s);
-    api('app:titlebar', { symbolColor: t.mode === 'light' ? '#3a3f55' : '#c9cde4' }).catch(() => {});
+    if (this.language !== s.general.language) { applyLanguage(s.general.language); this.navRendered = false; this.language = s.general.language; }
+    const theme = applyTheme(s);
+    api('app:titlebar', { symbolColor: theme.mode === 'light' ? '#3a3f55' : '#c9cde4' }).catch(() => {});
     document.getElementById('app').classList.toggle('collapsed', s.interface.sidebarCollapsed);
     // mode enfant : présentation simplifiée dans toute l'application (styles + navigation réduite)
     const child = Boolean(s.interface.childMode);
@@ -304,8 +316,8 @@ function renderNav() {
   const items = NAV.filter((n) => n.section || !child || CHILD_NAV.includes(n.id)).filter((n) => !(kbHidden && n.id === 'kb'))
     .filter((n, i, all) => !n.section || (all[i + 1] && !all[i + 1].section));
   nav.innerHTML = items.map((n) => (n.section
-    ? `<div class="nav-section"${n.hint ? ` title="${esc(n.hint)}"` : ''}>${esc(n.section)}</div>`
-    : `<button class="nav-item" data-route="${n.id}" title="${esc(n.label)}">${icon(n.icon, 19)}<span class="nav-label">${esc(n.label)}</span>${n.id === 'library' ? '<span class="nav-badge nav-label" data-count></span>' : ''}${n.id === 'challenges' ? '<span class="nav-badge nav-label hidden" data-challenge-dot title="Défi du jour à relever">1</span>' : ''}</button>`)).join('');
+    ? `<div class="nav-section"${n.section === 'application' ? '' : ` title="${esc(t(`nav.hints.${n.section}`))}"`}>${esc(t(`nav.sections.${n.section}`))}</div>`
+    : `<button class="nav-item" data-route="${n.id}" title="${esc(navLabel(n.id))}">${icon(n.icon, 19)}<span class="nav-label">${esc(navLabel(n.id))}</span>${n.id === 'library' ? '<span class="nav-badge nav-label" data-count></span>' : ''}${n.id === 'challenges' ? '<span class="nav-badge nav-label hidden" data-challenge-dot title="Défi du jour à relever">1</span>' : ''}</button>`)).join('');
   nav.onscroll = updateNavFade;
   nav.onclick = (e) => {
     const b = e.target.closest('[data-route]');
@@ -369,7 +381,7 @@ function syncBackButton() {
   if (!b) return;
   const prev = navHistory.peek();
   b.classList.toggle('hidden', !prev);
-  const label = prev ? (NAV.find((n) => n.id === prev.route)?.label || PAGES[prev.route]?.title || prev.route) : '';
+  const label = prev ? (NAV.some((n) => n.id === prev.route) ? navLabel(prev.route) : PAGES[prev.route]?.title || prev.route) : '';
   b.title = prev ? `Retour : ${label} (Alt+←)` : 'Retour';
   b.setAttribute('aria-label', b.title);
 }
@@ -589,7 +601,6 @@ function welcome() {
 async function start() {
   window.addEventListener('resize', updateNavFade);
   document.getElementById('brand-logo').innerHTML = LOGO;
-  document.getElementById('brand-by').textContent = `Créé par ${PRODUCT.creator}`;
   document.getElementById('brand').onclick = () => aboutDialog(ctx);
   document.getElementById('search-ic').innerHTML = icon('search', 17);
   const collapse = document.getElementById('collapse-btn');

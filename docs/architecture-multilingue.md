@@ -1,6 +1,7 @@
 # Architecture multilingue — proposition
 
-État : **étude**. Rien de ce qui suit n'est disponible dans la version 2.1.0, qui est en français uniquement.
+État : **étape 1 faite** sur la branche `developpement` ; première extraction commencée (menus, fenêtre principale,
+« À propos », menu macOS, dates). PianoMaster reste en français uniquement : aucune traduction n'est disponible.
 
 Langue de référence : français. Langues envisagées : anglais, néerlandais, allemand, espagnol, italien, portugais.
 
@@ -22,7 +23,7 @@ Déjà en place : noms des notes en Do-Ré-Mi ou C-D-E, numérotation des octave
 
 ## 2. Principes
 
-1. **Le français reste dans le code et sert de repli.** Un texte non traduit s'affiche en français, jamais vide.
+1. **Le français est la référence et le repli.** Un texte non traduit s'affiche en français, jamais vide.
 2. **Des identifiants, pas des phrases.** Aucune logique ne dépend d'un texte affiché.
 3. **Aucune dépendance npm**, fonctionnement hors ligne, fichiers JSON lisibles par un traducteur.
 4. **Langue de l'interface et noms des notes sont deux réglages distincts.**
@@ -43,18 +44,19 @@ src/Resources/Langues/en/      mêmes fichiers, mêmes clés
 
 ## 4. Points à corriger avant de traduire
 
-Ces passages comparent des textes affichés. Traduits tels quels, ils casseraient des fonctions :
+Ces passages comparent des textes. Traduits tels quels, ils casseraient des fonctions :
 
-| Endroit | Problème | Correction |
+| Endroit | Risque | État |
 |---|---|---|
-| `Learning/Progression/challenges.js`, `Learning/Exercises/dexterity.js` | un exercice est reconnu par son titre | ajouter un identifiant ; garder le titre pour l'historique existant |
-| `Learning/Progression/daily-adaptive.js` | une activité est retrouvée par son titre | utiliser son `id` |
-| `Piano/Scales/theory.js` | qualité d'accord comparée à « mineur », « diminué » | codes internes (`min`, `dim`, `aug`) |
-| `UI/MainWindow/pages/library.js`, `MIDI/Library/sorting.js` | genre « À trier » enregistré comme donnée | valeur interne neutre, affichage traduit |
-| `MIDI/Library/midi-writer.js` | piste nommée « Main gauche » dans les fichiers MIDI | reconnaître les noms de toutes les langues |
-| Questions à choix | la réponse juste est un texte | comparer un indice ou un identifiant |
-| `Learning/Glossary` | repérage des termes par expressions régulières françaises | une expression par langue |
-| `UI/Components/voice.js` | seules les voix françaises sont proposées en premier | voix de la langue choisie |
+| `Learning/Exercises/dexterity.js` | étape reconnue par son titre | fait : `dexterityId` ; titre gardé pour les anciennes séances |
+| `Learning/Progression/challenges.js`, `daily-adaptive.js` | défi ou activité retrouvé par son titre | déjà réglé : identifiants ; le titre ne sert qu'aux données d'avant la 1.3 et la 2.1, en français |
+| `Piano/Scales/theory.js` | qualité d'accord comparée à « mineur », « diminué » | fait : codes `maj`, `min`, `dim`, `aug` |
+| `MIDI/Library/sorting.js`, `analysis.js`, `pages/library.js` | style « À trier » enregistré comme donnée | fait : constante `UNSORTED`, valeur enregistrée inchangée |
+| `MIDI/Library/midi-writer.js` | main reconnue par le nom de la piste | fait : constante interne `HAND_TRACKS` |
+| Questions à choix | la réponse juste est un texte | à faire à l'extraction des leçons : réponse et choix issus du même catalogue, contrôlés par un test |
+| `Learning/Glossary` | termes repérés par des expressions françaises | à faire : une expression par langue |
+| `UI/Components/voice.js` | seules les voix françaises sont proposées en premier | à faire avec la deuxième langue |
+| `MIDI/Library/sorting.js` | tri alphabétique français, nombre de mains lu dans un texte | à faire avec la deuxième langue |
 
 ## 5. Particularités musicales
 

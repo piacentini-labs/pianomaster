@@ -2,11 +2,14 @@
 // Le logiciel fonctionne immédiatement : aucun réglage n'est obligatoire. Toute valeur invalide est refusée
 // et remplacée par sa valeur par défaut (une configuration corrompue n'empêche jamais le démarrage).
 
+import { availableLanguages } from '../I18n/i18n.js';
+
 export const SETTINGS_VERSION = 1;
 
 export const DEFAULT_SETTINGS = {
   // octaveStyle : 'intl' = Do central (MIDI 60) noté C4 / Do4 (convention internationale, choisie par défaut depuis la 1.2)
-  general: { noteNames: 'fr', octaveStyle: 'intl', openLastPiece: true, welcomeDone: false, confirmDelete: true },
+  // language : langue de l'interface ('auto' = langue du système) ; indépendante du nom des notes (noteNames)
+  general: { language: 'auto', noteNames: 'fr', octaveStyle: 'intl', openLastPiece: true, welcomeDone: false, confirmDelete: true },
   interface: {
     theme: 'nuit', customColors: {}, fontScale: 1, animations: true, sidebarCollapsed: false, radius: 14, density: 'comfortable',
     navHidden: false, panelHidden: false, immersive: false, rememberLayout: true,
@@ -59,6 +62,7 @@ export const DEFAULT_SETTINGS = {
 };
 
 export const CHOICES = {
+  'general.language': ['auto', ...availableLanguages()],
   'general.noteNames': ['fr', 'en', 'both', 'none'],
   'general.octaveStyle': ['fr', 'intl'],
   'interface.density': ['comfortable', 'compact'],

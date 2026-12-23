@@ -4,6 +4,7 @@
 
 import { estimateKey, keyName } from '../../Piano/Scales/scales.js';
 import { isBlack } from '../../Piano/Notes/notes.js';
+import { UNSORTED } from './sorting.js';
 
 export const LEVELS = [
   { level: 0, label: 'Découverte' },
@@ -254,7 +255,7 @@ export function guessGenre(composer, ...texts) {
   if (PEDAGOGY.has(composer)) return 'Exercices';
   if (composer === 'Scott Joplin') return 'Ragtime';
   if (composer) return 'Classique';
-  return 'À trier';
+  return UNSORTED;
 }
 
 /** Métadonnées proposées automatiquement (toujours modifiables par l'utilisateur). */

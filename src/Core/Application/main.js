@@ -1,6 +1,7 @@
 // PianoMaster — Application (processus principal Electron)
 // Démarrage, fenêtre, sécurité, accès MIDI, services (base, bibliothèque, sauvegardes, Knowledge Base) et canal IPC.
 
+import { i18n, t, resolveLanguage } from '../I18n/i18n.js';
 import { app, BrowserWindow, ipcMain, dialog, shell, session, Menu, nativeTheme, screen } from 'electron';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -1333,10 +1334,10 @@ function openPdfWindow(file, title) {
 /** Menu de l'application sous macOS (rôles standard : libellés et raccourcis fournis par le système). */
 function macMenuTemplate() {
   return [
-    { label: 'PianoMaster', submenu: [{ role: 'about', label: 'À propos de PianoMaster' }, { type: 'separator' }, { role: 'hide', label: 'Masquer PianoMaster' }, { role: 'hideOthers', label: 'Masquer les autres' }, { role: 'unhide', label: 'Tout afficher' }, { type: 'separator' }, { role: 'quit', label: 'Quitter PianoMaster' }] },
-    { label: 'Édition', submenu: [{ role: 'undo', label: 'Annuler' }, { role: 'redo', label: 'Rétablir' }, { type: 'separator' }, { role: 'cut', label: 'Couper' }, { role: 'copy', label: 'Copier' }, { role: 'paste', label: 'Coller' }, { role: 'selectAll', label: 'Tout sélectionner' }] },
-    { label: 'Présentation', submenu: [{ role: 'togglefullscreen', label: 'Plein écran' }, { role: 'resetZoom', label: 'Taille réelle' }, { role: 'zoomIn', label: 'Agrandir' }, { role: 'zoomOut', label: 'Réduire' }] },
-    { label: 'Fenêtre', role: 'windowMenu' },
+    { label: 'PianoMaster', submenu: [{ role: 'about', label: t('macMenu.about') }, { type: 'separator' }, { role: 'hide', label: t('macMenu.hide') }, { role: 'hideOthers', label: t('macMenu.hideOthers') }, { role: 'unhide', label: t('macMenu.unhide') }, { type: 'separator' }, { role: 'quit', label: t('macMenu.quit') }] },
+    { label: t('macMenu.edit'), submenu: [{ role: 'undo', label: t('macMenu.undo') }, { role: 'redo', label: t('macMenu.redo') }, { type: 'separator' }, { role: 'cut', label: t('macMenu.cut') }, { role: 'copy', label: t('macMenu.copy') }, { role: 'paste', label: t('macMenu.paste') }, { role: 'selectAll', label: t('macMenu.selectAll') }] },
+    { label: t('macMenu.view'), submenu: [{ role: 'togglefullscreen', label: t('macMenu.togglefullscreen') }, { role: 'resetZoom', label: t('macMenu.resetZoom') }, { role: 'zoomIn', label: t('macMenu.zoomIn') }, { role: 'zoomOut', label: t('macMenu.zoomOut') }] },
+    { label: t('macMenu.window'), role: 'windowMenu' },
   ];
 }
 
@@ -1354,8 +1355,9 @@ app.whenReady().then(async () => {
   // Windows et Linux : pas de barre de menus (les raccourcis d'édition des champs restent assurés par Chromium).
   // macOS : un menu natif minimal est indispensable — sans lui, Cmd+Q, Cmd+C / Cmd+V / Cmd+X / Cmd+A et Cmd+W ne
   // fonctionnent pas (1.5).
-  Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(macMenuTemplate()) : null);
   initServices();
+  i18n.setLanguage(resolveLanguage(settings.get().general.language, app.getLocale()));
+  Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(macMenuTemplate()) : null);
   nativeTheme.themeSource = themeSourceOf(settings.get().interface.theme);
   const allowed = new Set(['midi', 'midiSysex', 'fullscreen', 'clipboard-sanitized-write']);
   // Micro : uniquement l'audio (jamais la caméra ni l'écran), et uniquement quand l'utilisateur coche

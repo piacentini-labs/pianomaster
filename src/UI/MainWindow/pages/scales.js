@@ -1,5 +1,6 @@
 // PianoMaster — Gammes : notes, armure, doigtés, démonstration, exercices, accords des degrés, morceaux associés.
 
+import { i18n } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
@@ -162,7 +163,7 @@ export default {
         </section>
         <section class="card"><h2>${icon('dumbbell', 20)}S'exercer dans le lecteur</h2>
           <p class="muted" style="margin-top:0">Exercice complet avec les notes qui tombent, le métronome et un bilan enregistré dans vos statistiques.</p>${exerciseButtons(sh.tonicPc, type)}
-          ${r ? `<p class="muted" style="margin-bottom:0">Dernier essai : ${Math.round(r.last.accuracy)} % le ${new Date(r.last.started_at).toLocaleDateString('fr-FR')} (${r.last.mode === 'play' ? 'en mesure' : 'mode Attente'}, vitesse ${Math.round((r.last.speed || 1) * 100)} %).</p>` : ''}</section>
+          ${r ? `<p class="muted" style="margin-bottom:0">Dernier essai : ${Math.round(r.last.accuracy)} % le ${new Date(r.last.started_at).toLocaleDateString(i18n.locale)} (${r.last.mode === 'play' ? 'en mesure' : 'mode Attente'}, vitesse ${Math.round((r.last.speed || 1) * 100)} %).</p>` : ''}</section>
         <details class="card more"><summary>${icon('chord', 18)}Pour aller plus loin : armure, accords et morceaux de cette gamme</summary>
           <div class="kv" style="margin:6px 0 12px"><div><span>Armure (altérations écrites au début de la partition)</span><strong>${esc(sh.signature.text)}</strong></div><div><span>${minor ? 'Relative majeure' : 'Relative mineure'} (mêmes touches, autre point de départ)</span><strong>${esc(sh.relative.fr)} ${minor ? 'majeur' : 'mineur'}</strong></div></div>
           ${sh.fingering ? `<p class="faint" style="font-size:.86em;margin-top:0">Main gauche, en montant : ${sh.fingering.L.map((f) => esc(String(f))).join(' – ')}.</p>` : ''}
