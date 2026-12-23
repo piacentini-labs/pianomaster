@@ -2,8 +2,13 @@
 
 Les versions suivent la [gestion sémantique](https://semver.org/lang/fr/).
 
-## À venir
+## À venir (2.2.0, en préparation)
 
+- Socle multilingue : catalogue de textes, repli sur le français, réglage de langue affiché seulement quand une deuxième
+  langue sera prête. Menus, fenêtre principale et « À propos » lisent déjà le catalogue. Aucune traduction disponible.
+- Programme de dextérité : étapes reconnues par un identifiant, et non plus par leur titre ; les séances déjà
+  enregistrées restent reconnues.
+- Construction : cible macOS d'essai, réservée aux vérifications. macOS n'est pas une plateforme prise en charge.
 - Attribution rétablie dans le logiciel et dans les crédits de ses 27 pièces et arrangements : créé et conçu par Jessy
   Piacentini, édité par Piacentini Labs.
 - Version multilingue, en préparation. Langue de référence : français ; langues envisagées : anglais, néerlandais,

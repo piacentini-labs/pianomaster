@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), SRC = path.join(ROOT, 'sources'), HTML = path.join(ROOT, 'html'), PDF = path.join(ROOT, 'pdf');
 const pkg = JSON.parse(fs.readFileSync(path.resolve(ROOT, '..', 'src', 'package.json'), 'utf8'));
 const VERSION = pkg.version;
-const DATES = { '01-presentation': '23/12/2026', '10-licences-et-credits': '23/12/2026' }, dateDe = (id) => DATES[id] || '22/12/2026';
+const DATES = {}, dateDe = (id) => DATES[id] || '23/12/2026';
 const SEULS = (process.env.SEULS || '').split(',').filter(Boolean), voulu = (id) => !SEULS.length || SEULS.includes(id);
 const DOCS = [
   ["01-presentation", "Présentation", "Presentation"],

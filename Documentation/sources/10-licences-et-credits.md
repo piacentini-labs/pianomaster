@@ -1,6 +1,6 @@
 # Licences et crédits
 
-*Version 2.1.0*
+*Version 2.2.0-dev*
 
 ## 1. PianoMaster
 
@@ -30,7 +30,7 @@ Les textes complets se trouvent dans `LICENSES.chromium.html` et dans le dossier
 
 ## 3. Musique
 
-**27 pièces et arrangements** ont été écrits pour PianoMaster, d'après des œuvres du domaine public ou comme compositions originales. Ils sont sous licence GPL-3.0-only.
+**27 pièces et arrangements** ont été écrits pour PianoMaster par Jessy Piacentini (2026), d'après des œuvres du domaine public ou comme compositions originales. Ils sont sous licence GPL-3.0-only.
 
 **33 fichiers MIDI** viennent du [projet Mutopia](https://www.mutopiaproject.org/) et sont distribués sans modification :
 

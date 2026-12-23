@@ -1,17 +1,17 @@
 # Installation sous Windows
 
-*Version 2.1.0 · fichier PianoMaster-2.1.0-Windows-Installation.zip*
+*Version 2.2.0-dev · fichier PianoMaster-2.2.0-dev-Windows-Installation.zip*
 
 Windows 10 ou 11, 64 bits. Aucun droit administrateur n'est nécessaire.
 
 ## 1. Télécharger et vérifier
 
 1. Ouvrez <https://github.com/piacentini-labs/pianomaster/releases/latest>.
-2. Téléchargez `PianoMaster-2.1.0-Windows-Installation.zip`.
+2. Téléchargez `PianoMaster-2.2.0-dev-Windows-Installation.zip`.
 3. Comparez l'empreinte avec celle de `SHA256SUMS.txt` :
 
 ```powershell
-Get-FileHash .\PianoMaster-2.1.0-Windows-Installation.zip
+Get-FileHash .\PianoMaster-2.2.0-dev-Windows-Installation.zip
 ```
 
 ## 2. Installer

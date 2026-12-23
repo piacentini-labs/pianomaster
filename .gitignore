@@ -7,6 +7,9 @@
 *.AppImage
 *.asar
 
+# PDF d'une version en préparation (les PDF définitifs sont versionnés à la publication)
+/Documentation/pdf/*-dev-*.pdf
+
 # Archives d'Electron à télécharger soi-même (voir BUILD.md)
 /outils/Electron/
 

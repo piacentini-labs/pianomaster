@@ -1,6 +1,6 @@
 # Présentation de PianoMaster
 
-*Version 2.1.0*
+*Version 2.2.0-dev — document préparatoire de la prochaine version. La version publiée est la 2.1.0.*
 
 PianoMaster est un logiciel libre d'apprentissage et de pratique du piano, créé et conçu par **Jessy Piacentini** et édité par **Piacentini Labs**. Il s'adresse aux débutants comme aux personnes qui reprennent le piano ou travaillent un morceau précis.
 
@@ -30,8 +30,8 @@ Le principe est simple : le logiciel montre les notes, écoute votre clavier MID
 
 | Système | À installer | Portable |
 |---|---|---|
-| Windows | `PianoMaster-2.1.0-Windows-Installation.zip` | `PianoMaster-2.1.0-Windows-portable.zip` |
-| Linux | `PianoMaster-2.1.0-Linux-installation.deb` | `PianoMaster-2.1.0-Linux-portable.tar.gz` |
+| Windows | `PianoMaster-2.2.0-dev-Windows-Installation.zip` | `PianoMaster-2.2.0-dev-Windows-portable.zip` |
+| Linux | `PianoMaster-2.2.0-dev-Linux-installation.deb` | `PianoMaster-2.2.0-dev-Linux-portable.tar.gz` |
 
 Les quatre contiennent la même application. La version **portable** garde vos données à côté du programme : on peut déplacer le dossier entier.
 
@@ -61,11 +61,11 @@ PianoMaster est le résultat d'une réflexion de longue durée. Jessy Piacentini
 - **La conception** l'occupe sérieusement depuis environ deux ans. Il a étudié des applications d'apprentissage du piano, gratuites et payantes : leurs fonctionnalités, leurs possibilités, leurs limites et ce qui lui semblait manquer.
 - **La construction** progresse depuis environ un an et demi, fonction après fonction, avec des essais personnels à chaque étape.
 
-En comparant l'existant à ses propres besoins, il a défini peu à peu les fonctions qu'il voulait trouver dans son logiciel. L'objectif : réunir dans un seul environnement les outils qu'il juge importants pour apprendre, pratiquer et progresser au piano. La version 2.1.0 est l'aboutissement de ce travail.
+En comparant l'existant à ses propres besoins, il a défini peu à peu les fonctions qu'il voulait trouver dans son logiciel. L'objectif : réunir dans un seul environnement les outils qu'il juge importants pour apprendre, pratiquer et progresser au piano. La version 2.1.0, première version publique, est l'aboutissement de ce travail.
 
 ## 7. Prochaine étape : une version multilingue
 
-La prochaine évolution importante de PianoMaster sera une version multilingue. Elle est en préparation et **ne fait pas partie de la version 2.1.0**. Aucune date n'est annoncée.
+La prochaine évolution importante de PianoMaster sera une version multilingue. Elle est en préparation : aucune traduction n'est disponible. Aucune date n'est annoncée.
 
 Le français reste la langue de référence. Langues envisagées : anglais, néerlandais, allemand, espagnol, italien et portugais.
 

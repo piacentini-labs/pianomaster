@@ -1,6 +1,6 @@
 # Configuration
 
-*Version 2.1.0*
+*Version 2.2.0-dev*
 
 Les réglages se trouvent dans **Paramètres**. Ils sont enregistrés aussitôt, séparément pour chaque profil.
 

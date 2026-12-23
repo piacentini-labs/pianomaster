@@ -58,6 +58,9 @@ HOME=$(mktemp -d) node --test "tests/Unitaires/*.test.mjs"
 
 Voir [BUILD.md](../BUILD.md).
 
+La branche `developpement` porte le numéro `2.2.0-dev`. À la publication : retirer `-dev` dans `src/package.json` et
+`Documentation/sources`, régénérer les PDF, puis mettre à jour les fichiers et liens du `README.md`.
+
 ## 7. Variables d'environnement
 
 | Variable | Usage | Précaution |
