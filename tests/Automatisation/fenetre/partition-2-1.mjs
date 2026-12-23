@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { launch, reporter, sleep, removeTempData } from './lib-cdp.mjs';
+const VERSION = JSON.parse(fs.readFileSync('src/package.json', 'utf8')).version;
 
 const out = process.argv[2] || null;
 const R = reporter('Version 2.1 : lancement et partition défilante');
@@ -35,12 +36,12 @@ try {
   // ——— A. Lancement et protection des données ———
   R.check('Interface principale atteinte (accueil)', await cdp.waitFor("window.pianomaster.route === 'home' && !!document.querySelector('#view')", 10000));
   const info = await ev("window.pm.call('app:info')");
-  R.check('Version stable 2.1 annoncée par l\'application', info.candidate === false && /^2\.1\./.test(info.version), info.version);
+  R.check('Version du projet annoncée par l\'application', info.candidate === false && info.version === VERSION, info.version);
   R.check('Données dans le dossier d\'essai isolé (jamais %APPDATA%\\PianoMaster)', path.resolve(info.dataDir) === path.resolve(cdp.dataDir), info.dataDir);
   const badge = await ev("document.querySelector('.candidate-badge')?.textContent || ''");
   R.check('Aucune mention « Version d\'essai »', badge === '', badge);
   const logs = fs.readdirSync(path.join(cdp.dataDir, 'Journaux')).map((f) => fs.readFileSync(path.join(cdp.dataDir, 'Journaux', f), 'utf8')).join('\n');
-  R.check('Journal de démarrage écrit (version, dossier, données personnelles non utilisées)', /Démarrage de PianoMaster 2\.1\./.test(logs) && /"personalData":false/.test(logs), logs.split('\n').find((l) => /Démarrage/.test(l))?.slice(0, 160));
+  R.check('Journal de démarrage écrit (version, dossier, données personnelles non utilisées)', logs.includes(`Démarrage de PianoMaster ${VERSION} `) && /"personalData":false/.test(logs), logs.split('\n').find((l) => /Démarrage/.test(l))?.slice(0, 160));
   const res = await ev("(async () => { await document.fonts.ready; await document.fonts.load('20px \"Noto Music\"'); const icon = await fetch(document.querySelector('link[rel~=icon]')?.href || 'about:blank').then((r) => r.ok).catch(() => null); return { font: document.fonts.check('20px \"Noto Music\"'), css: [...document.styleSheets].length, icon }; })()");
   R.check('Ressources chargées : police musicale Noto Music, feuille de style', res.font === true && res.css > 0, res);
   await shot('01-accueil');
