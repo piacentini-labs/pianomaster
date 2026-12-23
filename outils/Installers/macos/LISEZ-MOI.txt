@@ -1,0 +1,20 @@
+PianoMaster {{VERSION}} pour macOS — PAQUET D'ESSAI
+===================================================
+Créé et conçu par Jessy Piacentini, édité par Piacentini Labs.
+
+Ce paquet sert à vérifier PianoMaster sur un Mac. PianoMaster n'est pas encore annoncé comme compatible avec macOS :
+ne le diffusez pas.
+
+SYSTÈME
+  macOS 13 ou plus récent (exigence d'Electron {{ELECTRON}}).
+  Fichier « arm64 » : Mac à puce Apple. Fichier « x64 » : Mac à processeur Intel.
+
+SIGNATURE
+  Ce paquet n'est ni signé avec un certificat Apple, ni notarié : macOS bloque son ouverture après un téléchargement.
+  La personne qui réalise l'essai doit d'abord le signer sur son Mac avec « signer.sh » (voir docs/etude-macos.md).
+
+DONNÉES
+  ~/Library/Application Support/PianoMaster (conservées si vous supprimez l'application).
+
+DÉSINSTALLER
+  Glissez PianoMaster.app dans la Corbeille.

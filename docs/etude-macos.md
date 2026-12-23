@@ -9,16 +9,17 @@
 - Une ancienne chaîne de construction, non publiée, assemblait `PianoMaster.app` pour puces Apple (arm64) et Intel (x64).
 - Version minimale : macOS 13, d'après le fichier `Info.plist` d'Electron 44.7.0.
 
-## 2. Ce qu'il faut adapter
+## 2. Adaptations
 
-| Point | Travail |
+| Point | État |
 |---|---|
-| Script de construction | reporter la cible macOS dans `construire-multiplateforme.mjs`, avec les fichiers de licence actuels |
-| Icône | l'ancien paquet affichait l'icône d'Electron : fournir un fichier `.icns` |
-| Message du micro | l'ancien paquet gardait le texte anglais d'Electron : le remplacer |
-| Identifiant | remplacer `fr.musicbuilder.pianomaster` par un identifiant Piacentini Labs, définitif |
-| Version portable | les données se rangeraient à l'intérieur de `PianoMaster.app` : à revoir, ou ne pas proposer de version portable |
-| Tests de distribution | ajouter macOS à `verifier-artefacts.mjs` et `essai-distribution.mjs` |
+| Construction | fait : `--essai-macos --cibles darwin-arm64,darwin-x64` ; refusée sans cette option |
+| Nom de l'exécutable | fait : il s'appelait encore « Electron », et l'application se serait crue en développement |
+| Icône et textes d'autorisation | fait : icône PianoMaster jusqu'à 256 pixels ; 512 et 1024 pixels à ajouter |
+| Identifiant | proposé : `io.github.piacentini-labs.pianomaster` ; à confirmer avant toute diffusion, car il ne doit plus changer |
+| Signature | script `outils/Installers/macos/signer.sh` écrit, **jamais essayé** : il faut un Mac |
+| Version portable | non proposée : les données se rangeraient dans `PianoMaster.app` et casseraient sa signature |
+| Contrôle des fichiers | fait dans `verifier-artefacts.mjs` ; `essai-distribution.mjs` reste à adapter et à lancer sur un Mac |
 
 ## 3. Signature et distribution
 
@@ -42,7 +43,7 @@
 
 ## 5. Recommandation
 
-1. Reporter et corriger la cible macOS sur une branche, sans rien publier.
+1. Fait sur `developpement` : cible macOS reportée et corrigée, sans rien publier.
 2. Exécuter tous les tests sur une machine macOS hébergée.
 3. Faire essayer un paquet à au moins une personne équipée d'un Mac à puce Apple.
 4. Décider ensuite de l'adhésion Apple. Sans elle, ne proposer qu'une version d'essai clairement signalée.

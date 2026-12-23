@@ -59,14 +59,28 @@ function common(label, files, { portable }) {
     if (/^(locales|resources\/(?!app\/))|\.(dll|pak|so|dat|bin|so\.\d+)$|^(PianoMaster\.exe|pianomaster|LICENSES\.chromium\.html|chrome[-_].*|icudtl\.dat)$/.test(f.name)) continue;
     const text = f.data.toString('latin1');
     for (const [re, what] of PERSONAL) { const m = text.match(re); if (m) leaks.push(`${f.name} : ${what} (${m[0]})`); }
-    if (user.length > 3 && text.toLowerCase().includes(user.toLowerCase())) leaks.push(`${f.name} : nom d'utilisateur du poste`);
+    // le nom public du créateur est voulu ; le nom de session de l'ordinateur ne l'est pas
+    if (user.length > 3 && text.replaceAll('Jessy Piacentini', '').toLowerCase().includes(user.toLowerCase())) leaks.push(`${f.name} : nom d'utilisateur du poste`);
   }
   R.check(`${label} : aucune donnée personnelle`, !leaks.length, leaks.slice(0, 5).join(' ; '));
 }
 
 for (const a of meta.artifacts) {
   const file = path.join(dir, a.file);
-  if (a.file.endsWith('.zip')) {
+  if (a.file.includes('-macOS-')) {
+    const R1 = 'Contents/Resources/';
+    const arch = a.file.includes('arm64') ? 'darwin-arm64' : 'darwin-x64';
+    const label = `macOS ${arch.slice(7)} (essai)`;
+    const all = readZip(file).filter((e) => !e.isDir).map((e) => ({ name: e.name.split('/').slice(2).join('/'), top: e.name.split('/')[1], mode: e.mode, isLink: e.isLink, data: e.data() }));
+    const inApp = all.filter((e) => e.top === 'PianoMaster.app');
+    common(label, inApp.filter((e) => e.name.startsWith(R1) && !/\.lproj\//.test(e.name)).map((e) => ({ ...e, name: e.name.slice(R1.length).replace(/^app\//, 'resources/app/') })), { portable: false });
+    const exe = inApp.find((e) => e.name === 'Contents/MacOS/PianoMaster');
+    R.check(`${label} : exécutable identique à celui d'Electron, droits 755`, sha(exe.data) === sha(official(arch, 'Electron.app/Contents/MacOS/Electron')) && (exe.mode & 0o777) === 0o755);
+    const links = readZip(path.join(electronDir, `electron-v${meta.electron}-${arch}.zip`)).filter((e) => e.isLink).length;
+    R.check(`${label} : liens symboliques conservés (${links})`, inApp.filter((e) => e.isLink).length === links);
+    const plist = inApp.find((e) => e.name === 'Contents/Info.plist').data.toString();
+    R.check(`${label} : Info.plist au nom de PianoMaster`, /<string>io\.github\.piacentini-labs\.pianomaster<\/string>/.test(plist) && !/com\.github\.Electron<|This app needs/.test(plist));
+  } else if (a.file.endsWith('.zip')) {
     const portable = a.file.includes('-portable');
     const label = `Windows ${portable ? 'portable' : 'installation'}`;
     const files = readZip(file).filter((e) => !e.isDir).map((e) => ({ name: e.name.split('/').slice(1).join('/'), data: e.data() }));

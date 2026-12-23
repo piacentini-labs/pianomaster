@@ -3,6 +3,7 @@
 // Usage (depuis la racine du dépôt) :
 //   node scripts/Build/construire-multiplateforme.mjs [--electron outils/Electron/v44.7.0] [--sortie <dossier>]
 //        [--cibles win32-x64,linux-x64] [--sans-tests]
+//   node … --essai-macos --cibles darwin-arm64,darwin-x64   paquets macOS d'ESSAI, non signés, à ne pas publier
 //
 // On part des archives OFFICIELLES d'Electron (empreintes contrôlées par SHASUMS256.txt), on y ajoute l'application
 // (src) sans recompiler le moteur, puis on produit :
@@ -20,6 +21,7 @@ import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readZip, treeFromZip, addFolder, writeTree, targz, tarBuffer, zipBuffer, arBuffer } from './archives.mjs';
+import { macApp } from './macos.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -99,13 +101,12 @@ const doc = (...p) => fs.readFileSync(path.join(root, ...p));
 const fill = (s, eol) => eol(s.replaceAll('{{VERSION}}', version).replaceAll('{{ELECTRON}}', electronVersion));
 const MANUAL = `PianoMaster-${version}-Manuel-utilisateur.pdf`;
 /** Licence de PianoMaster à la racine ; licence d'Electron conservée dans LICENCES/ ; notices et manuel. */
-function addDocuments(tree, eol) {
-  tree.set('LICENCES/Electron-LICENSE.txt', tree.get('LICENSE'));
-  tree.delete('LICENSE');
-  tree.set('LICENSE.txt', file(eol(doc('LICENSE').toString('utf8'))));
-  tree.set('LICENCES/THIRD-PARTY-NOTICES.md', file(eol(doc('THIRD-PARTY-NOTICES.md').toString('utf8'))));
-  tree.set('LICENCES/NotoMusic-OFL.txt', file(eol(doc('src', 'UI', 'Fonts', 'OFL.txt').toString('utf8'))));
-  tree.set(`Documentation/${MANUAL}`, file(doc('Documentation', 'pdf', MANUAL)));
+function addDocuments(tree, eol, at = '') {
+  if (!at) { tree.set('LICENCES/Electron-LICENSE.txt', tree.get('LICENSE')); tree.delete('LICENSE'); }
+  tree.set(`${at}LICENSE.txt`, file(eol(doc('LICENSE').toString('utf8'))));
+  tree.set(`${at}LICENCES/THIRD-PARTY-NOTICES.md`, file(eol(doc('THIRD-PARTY-NOTICES.md').toString('utf8'))));
+  tree.set(`${at}LICENCES/NotoMusic-OFL.txt`, file(eol(doc('src', 'UI', 'Fonts', 'OFL.txt').toString('utf8'))));
+  tree.set(`${at}Documentation/${MANUAL}`, file(doc('Documentation', 'pdf', MANUAL)));
 }
 /** Mode portable : ce fichier, à côté de l'exécutable, range les données dans « Donnees ». */
 function addPortable(tree, eol) {
@@ -114,6 +115,10 @@ function addPortable(tree, eol) {
 }
 const crlf = (s) => Buffer.from(s.replace(/\r?\n/g, '\r\n'), 'utf8');
 
+if (targets.some((t) => t.startsWith('darwin-')) && !flag('--essai-macos')) {
+  console.error('Refus : macOS n\'est pas une plateforme publiée. Ajoutez --essai-macos pour un paquet d\'essai (docs/etude-macos.md).');
+  process.exit(2);
+}
 fs.mkdirSync(buildDir, { recursive: true });
 fs.mkdirSync(releaseDir, { recursive: true });
 const artifacts = [];
@@ -199,6 +204,20 @@ for (const t of targets) {
     const gz = (tree2) => zlib.gzipSync(tarBuffer(tree2, { root: './', owner: 0 }), { level: 9 });
     fs.writeFileSync(deb, arBuffer([{ name: 'debian-binary', data: Buffer.from('2.0\n') }, { name: 'control.tar.gz', data: gz(ctl) }, { name: 'data.tar.gz', data: gz(data) }]));
     record(deb, { system: 'Debian, Ubuntu et dérivées (amd64)', format: 'deb (installation par apt, désinstallation propre)' });
+  } else if (t === 'darwin-arm64' || t === 'darwin-x64') {
+    const R = 'Contents/Resources/';
+    const root2 = treeFromZip(z);
+    const tree = macApp(treeFromZip(z, { strip: 'Electron.app/' }), { version, copyright: pkg.copyright, ico: fs.readFileSync(icoFile) });
+    addFolder(tree, path.join(root, 'src'), `${R}app`, { skip: SKIP });
+    addDocuments(tree, text, R);
+    tree.set(`${R}LICENCES/Electron-LICENSE.txt`, root2.get('LICENSE'));
+    tree.set(`${R}LICENSES.chromium.html`, root2.get('LICENSES.chromium.html'));
+    const name = `PianoMaster-${version}-macOS-${t.slice(7)}-ESSAI`;
+    const all = new Map([...tree].map(([k, v]) => [`${name}/PianoMaster.app/${k}`, v]));
+    for (const f of ['LISEZ-MOI.txt', 'signer.sh', 'entitlements.plist']) all.set(`${name}/${f}`, file(fill(fs.readFileSync(inst('macos', f), 'utf8'), text), f.endsWith('.sh') ? 0o755 : 0o644));
+    const zip = path.join(releaseDir, `${name}.zip`);
+    fs.writeFileSync(zip, zipBuffer(all, { unix: true }));
+    record(zip, { system: `macOS 13 ou plus récent (${t.slice(7)})`, format: 'zip d\'essai, non signé, jamais lancé sur un Mac' });
   } else throw new Error(`Cible inconnue : ${t}`);
 }
 
