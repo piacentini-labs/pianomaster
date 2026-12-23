@@ -48,9 +48,9 @@ pratiquer et progresser au piano. La version 2.1.0, première version publique, 
 
 ## Prochaine étape : une version multilingue
 
-La version 2.1.0 est **en français uniquement**. La prochaine évolution importante sera une version multilingue ; ses
-adaptations sont en cours de vérification avant d'être intégrées au logiciel. Langues envisagées : français, anglais,
-néerlandais, allemand et espagnol. Aucune date n'est annoncée.
+La version 2.1.0 est **en français uniquement**. La prochaine évolution importante, en préparation, sera une version
+multilingue. Le français reste la langue de référence ; langues envisagées : anglais, néerlandais, allemand, espagnol,
+italien et portugais. Aucune date n'est annoncée. Voir la [proposition d'architecture](docs/architecture-multilingue.md).
 
 ## Télécharger
 

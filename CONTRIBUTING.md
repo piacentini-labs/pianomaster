@@ -10,13 +10,20 @@ Ouvrez un [ticket](https://github.com/piacentini-labs/pianomaster/issues/new/cho
 ## Proposer du code
 
 1. Pour un changement important, ouvrez d'abord un ticket.
-2. Créez une branche à partir de `main` ; un sujet par demande de fusion.
+2. Créez une branche à partir de `developpement` ; un sujet par demande de fusion.
 3. Travaillez avec un dossier de données d'essai ([guide de développement](docs/guide-developpement.md)).
 4. Ajoutez un test pour chaque correction ou règle nouvelle, puis lancez :
 
 ```bash
 node --test "tests/Unitaires/*.test.mjs" "tests/Integration/*.test.mjs"
 ```
+
+## Branches et versions
+
+- Ce dépôt est la seule base de développement de PianoMaster.
+- `main` : ce qui est publié. `developpement` : prochaine version, fusionnée dans `main` au moment de la publication.
+- Une branche par sujet, créée à partir de `developpement`.
+- Une version publiée ne change plus : une correction donne un nouveau numéro et un nouveau tag.
 
 ## Règles du projet
 

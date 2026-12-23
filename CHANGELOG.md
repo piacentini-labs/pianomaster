@@ -4,8 +4,10 @@ Les versions suivent la [gestion sémantique](https://semver.org/lang/fr/).
 
 ## À venir
 
-- Version multilingue : adaptations en cours de vérification avant intégration. Langues envisagées : français, anglais,
-  néerlandais, allemand et espagnol. La version 2.1.0 reste en français uniquement.
+- Attribution rétablie dans le logiciel et dans les crédits de ses 27 pièces et arrangements : créé et conçu par Jessy
+  Piacentini, édité par Piacentini Labs.
+- Version multilingue, en préparation. Langue de référence : français ; langues envisagées : anglais, néerlandais,
+  allemand, espagnol, italien et portugais. La version 2.1.0 reste en français uniquement.
 
 ## 2.1.0 — 22 décembre 2026
 

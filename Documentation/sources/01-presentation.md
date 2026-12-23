@@ -65,9 +65,9 @@ En comparant l'existant à ses propres besoins, il a défini peu à peu les fonc
 
 ## 7. Prochaine étape : une version multilingue
 
-La prochaine évolution importante de PianoMaster sera une version multilingue. Les adaptations sont en cours de vérification avant d'être intégrées au logiciel : elles **ne font pas partie de la version 2.1.0**. Aucune date n'est annoncée.
+La prochaine évolution importante de PianoMaster sera une version multilingue. Elle est en préparation et **ne fait pas partie de la version 2.1.0**. Aucune date n'est annoncée.
 
-Langues envisagées : français, anglais, néerlandais, allemand et espagnol.
+Le français reste la langue de référence. Langues envisagées : anglais, néerlandais, allemand, espagnol, italien et portugais.
 
 ## 8. Licence
 
