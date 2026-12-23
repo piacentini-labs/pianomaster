@@ -1,6 +1,6 @@
 // PianoMaster — Accueil : reprise, objectifs du jour, coach, récents et favoris
 
-import { tx, PERCENT } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, PERCENT } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, ring, levelBadge, coverStyle, initials, barChart } from '../../Components/ui.js';
 import { recommendations } from '../../../AI/coach.js';
@@ -51,7 +51,7 @@ export default {
     const favorites = pieces.filter((p) => p.favorite).slice(0, 5);
     const resume = recent[0];
     const days = lastDays(summary.days, 14);
-    const dayLabel = (d) => ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(`${d}T12:00:00`).getDay()];
+    const dayLabel = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(i18n.locale, { weekday: 'narrow' });
     const name = ctx.profile?.name && ctx.profile.name !== tx('Moi') ? `, ${ctx.profile.name}` : '';
     const doneLessons = Object.values(lessonProgress).filter((l) => l.completed).length;
     // mode enfant : la prochaine mission en tête de l'accueil (consigne courte, mascotte, étoiles gagnées)

@@ -42,8 +42,8 @@ const MODES = [
   { id: 'play', label: tx('Jeu'), icon: 'bolt', help: tx('Le morceau défile en mesure : chaque note est évaluée (justesse et rythme).') },
 ];
 const HANDS = [
-  { id: 'L', label: tx('Main gauche'), short: tx('Gauche'), abbr: 'G' },
-  { id: 'R', label: tx('Main droite'), short: tx('Droite'), abbr: 'D' },
+  { id: 'L', label: tx('Main gauche'), short: tx('Gauche'), abbr: txc('main', 'G') },
+  { id: 'R', label: tx('Main droite'), short: tx('Droite'), abbr: txc('main', 'D') },
   { id: 'both', label: tx('Deux mains'), short: tx('Deux mains'), abbr: tx('2 mains') },
 ];
 const ROLES = [['R', tx('Main droite')], ['L', tx('Main gauche')], ['S', tx('Partage auto.')], ['A', tx('Accompagnement')], ['M', tx('Muet')]];

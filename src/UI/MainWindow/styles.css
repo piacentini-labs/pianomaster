@@ -383,6 +383,8 @@ input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 6px; }
 .speed input { width: 110px; }
 .speed b { width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
 .p-panel { border-left: 1px solid var(--border); background: var(--bg-elev); overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.p-panel .btn { max-width: 100%; height: auto; min-height: 38px; white-space: normal; text-align: start; }
+.p-panel .btn.sm { min-height: 31px; }
 .p-panel h3 { margin: 0 0 8px; font-size: .78em; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
 .big-note { font-family: var(--font-display); font-size: 2.1em; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 .track-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed color-mix(in srgb, var(--border) 70%, transparent); }

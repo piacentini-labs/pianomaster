@@ -2,7 +2,7 @@
 // Deux lectures distinctes (1.2) : l'historique complet (rien n'est effacé) et la maîtrise actuelle, calculée sur les
 // séances récentes (Learning/Statistics/mastery.js) — une erreur ancienne ne pénalise plus une note désormais acquise.
 
-import { tx, PERCENT } from '../../../Core/I18n/i18n.js';
+import { tx, txc, PERCENT } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, barChart, lineChart, confirmDialog, toast } from '../../Components/ui.js';
 import { lastDays, errorPitchTotals } from '../../../Learning/Statistics/stats.js';
@@ -14,7 +14,7 @@ import { gameTitle } from '../../../Learning/Games/games.js';
 
 const SKILL_CHIP = { mastered: 'on', progress: 'warn', fragile: 'bad', new: '' };
 const MODE_LABEL = { listen: tx('Écoute'), wait: tx('Attente'), play: tx('Jeu') };
-const HAND_LABEL = { R: 'MD', L: 'MG', both: tx('2 mains'), none: '—' };
+const HAND_LABEL = { R: txc('main', 'MD'), L: txc('main', 'MG'), both: tx('2 mains'), none: '—' };
 const STATUS_CHIP = { struggling: 'bad', progress: 'warn', new: '', none: '', mastered: 'on' };
 const pct = (v) => (v == null ? '—' : `${Math.round(v * 100)}${PERCENT}`);
 
