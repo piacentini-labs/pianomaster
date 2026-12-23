@@ -26,7 +26,7 @@ if (-not $SansRaccourcis) {
     $s.TargetPath = $exe
     $s.WorkingDirectory = $Cible
     $s.IconLocation = "$ico,0"
-    $s.Description = 'PianoMaster — Édité par Piacentini Labs. Apprentissage du piano assisté par MIDI.'
+    $s.Description = 'PianoMaster — Créé par Jessy Piacentini, édité par Piacentini Labs. Apprentissage du piano assisté par MIDI.'
     $s.Save()
   }
   $u = $shell.CreateShortcut((Join-Path $menu 'Désinstaller PianoMaster.lnk'))

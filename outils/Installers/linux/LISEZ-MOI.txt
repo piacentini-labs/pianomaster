@@ -1,6 +1,7 @@
 PianoMaster {{VERSION}} pour Linux (amd64) — PAQUET .deb
 =================================================
-Logiciel libre d'apprentissage du piano assisté par MIDI, édité par Piacentini Labs.
+Logiciel libre d'apprentissage du piano assisté par MIDI.
+Créé et conçu par Jessy Piacentini, édité par Piacentini Labs.
 
 INSTALLER
   sudo apt install ./PianoMaster-{{VERSION}}-Linux-installation.deb

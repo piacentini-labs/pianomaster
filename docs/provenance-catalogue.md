@@ -12,7 +12,7 @@ juridique*. Contrôle automatique permanent : `tests/Integration/catalogue-sourc
 
 Source : `src/MIDI/Library/catalog.js`, `demo-pieces.js` et (1.4) `beginner-pieces.js`. Œuvres du domaine
 public (airs traditionnels, compositeurs décédés depuis plus de 70 ans), **arrangées note à note pour PianoMaster**
-(Piacentini Labs, 2026) ; le fichier MIDI est généré par le logiciel. Aucun fichier tiers. Licence de chaque
+(Jessy Piacentini, 2026) ; le fichier MIDI est généré par le logiciel. Aucun fichier tiers. Licence de chaque
 morceau : champ `license` du catalogue (cas particulier : *Joyeux anniversaire*, domaine public dans l'Union
 européenne depuis 2017).
 

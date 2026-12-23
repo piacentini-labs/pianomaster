@@ -1,6 +1,7 @@
 PianoMaster {{VERSION}} pour Windows 10 et 11 (64 bits) — VERSION PORTABLE
 ==================================================================
-Logiciel libre d'apprentissage du piano assisté par MIDI, édité par Piacentini Labs.
+Logiciel libre d'apprentissage du piano assisté par MIDI.
+Créé et conçu par Jessy Piacentini, édité par Piacentini Labs.
 
 LANCER
   1. Clic droit sur le fichier .zip › « Extraire tout… » dans un dossier au chemin court (par exemple D:\Piano).

@@ -1,6 +1,7 @@
 PianoMaster {{VERSION}} pour Linux (x86-64) — VERSION PORTABLE
 =======================================================
-Logiciel libre d'apprentissage du piano assisté par MIDI, édité par Piacentini Labs.
+Logiciel libre d'apprentissage du piano assisté par MIDI.
+Créé et conçu par Jessy Piacentini, édité par Piacentini Labs.
 
 LANCER
   tar xzf PianoMaster-{{VERSION}}-Linux-portable.tar.gz

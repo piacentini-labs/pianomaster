@@ -589,7 +589,7 @@ function welcome() {
 async function start() {
   window.addEventListener('resize', updateNavFade);
   document.getElementById('brand-logo').innerHTML = LOGO;
-  document.getElementById('brand-by').textContent = `Édité par ${PRODUCT.publisher}`;
+  document.getElementById('brand-by').textContent = `Créé par ${PRODUCT.creator}`;
   document.getElementById('brand').onclick = () => aboutDialog(ctx);
   document.getElementById('search-ic').innerHTML = icon('search', 17);
   const collapse = document.getElementById('collapse-btn');

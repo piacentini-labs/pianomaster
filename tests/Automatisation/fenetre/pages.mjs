@@ -168,7 +168,7 @@ try {
   // Fenêtres
   await cdp.ev("document.getElementById('brand').click()");
   await sleep(300);
-  R.check('Logo : « À propos de PianoMaster » avec l\'éditeur', await cdp.ev("/Édité par Piacentini Labs/.test(document.querySelector('.modal')?.innerText || '')"));
+  R.check('Logo : « À propos de PianoMaster » avec le créateur et l\'éditeur', await cdp.ev("/Créé par Jessy Piacentini · Édité par Piacentini Labs/.test(document.querySelector('.modal')?.innerText || '')"));
   await cdp.ev("document.querySelector('.modal [data-x]').click()");
   await cdp.ev("document.querySelector('[data-sec=\"midi\"]').click()");
   await sleep(300);

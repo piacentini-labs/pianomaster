@@ -7,12 +7,14 @@ import { PRODUCT, copyright } from '../../Core/Configuration/product.js';
 export function aboutDialog(ctx) {
   const info = ctx.info || {};
   const body = `<div class="about">
-    <div class="about-head"><span class="brand-logo">${LOGO}</span><div><strong class="about-name">${esc(PRODUCT.name)}</strong><span class="about-sig">Édité par ${esc(PRODUCT.publisher)}</span><span class="faint">${esc(PRODUCT.tagline)} · version ${esc(info.version || '')}</span></div></div>
+    <div class="about-head"><span class="brand-logo">${LOGO}</span><div><strong class="about-name">${esc(PRODUCT.name)}</strong><span class="about-sig">Créé par ${esc(PRODUCT.creator)} · Édité par ${esc(PRODUCT.publisher)}</span><span class="faint">${esc(PRODUCT.tagline)} · version ${esc(info.version || '')}</span></div></div>
     ${PRODUCT.presentation.map((p) => `<p>${esc(p)}</p>`).join('')}
-    <h4>${icon('user', 16)} L'éditeur</h4>
+    <h4>${icon('user', 16)} Créateur et éditeur</h4>
+    <p>${esc(PRODUCT.creatorText)}</p>
     <p>${esc(PRODUCT.publisherText)}</p>
     <h4>${icon('info', 16)} Informations</h4>
-    <div class="kv"><div><span>Version</span><strong>${esc(info.version || '—')}</strong></div><div><span>Licence</span><strong>${esc(PRODUCT.license)}</strong></div>
+    <div class="kv"><div><span>Créateur et concepteur</span><strong>${esc(PRODUCT.creator)}</strong></div><div><span>Éditeur</span><strong>${esc(PRODUCT.publisher)}</strong></div>
+      <div><span>Version</span><strong>${esc(info.version || '—')}</strong></div><div><span>Licence</span><strong>${esc(PRODUCT.license)}</strong></div>
       <div><span>Moteur</span><strong>Electron ${esc(info.electron || '')}</strong></div><div><span>Données</span><strong>Locales, hors ligne</strong></div></div>
     <h4>${icon('shield', 16)} Crédits et licences</h4>
     <ul class="about-list">${PRODUCT.thirdParty.map(([n, l]) => `<li><strong>${esc(n)}</strong> : ${esc(l)}</li>`).join('')}</ul>

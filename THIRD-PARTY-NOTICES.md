@@ -1,6 +1,6 @@
 # Composants tiers de PianoMaster
 
-PianoMaster est publié par Piacentini Labs sous licence GPL-3.0-only. Les éléments ci-dessous appartiennent à leurs
+PianoMaster, créé et conçu par Jessy Piacentini, est publié par Piacentini Labs sous licence GPL-3.0-only. Les éléments ci-dessous appartiennent à leurs
 auteurs et gardent **leur propre licence**. Liste détaillée : `docs/inventaire-dependances.md` dans le dépôt
 <https://github.com/piacentini-labs/pianomaster>.
 

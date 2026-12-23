@@ -61,7 +61,7 @@ try {
   const info = await call(cdp, 'app:info');
   R.check('Démarrage et interface chargée', true, `${((Date.now() - t) / 1000).toFixed(1)} s, version ${info.version}`);
   R.check('Données à l\'emplacement prévu', path.resolve(info.dataDir) === dataDir(), info.dataDir);
-  R.check('Éditeur affiché : Piacentini Labs', (await cdp.ev("document.getElementById('brand-by').textContent")) === 'Édité par Piacentini Labs');
+  R.check('Créateur affiché : Jessy Piacentini', (await cdp.ev("document.getElementById('brand-by').textContent")) === 'Créé par Jessy Piacentini');
   const profiles = await call(cdp, 'profiles:list');
   R.check('Aucun profil ni résultat préexistant', profiles.profiles.length === 1 && (await cdp.ev("window.pm.call('lessons:progress').then((r) => Object.keys(r || {}).length)")) === 0, profiles.profiles.map((p) => p.name).join());
   const routes = ['home', 'modules', 'lessons', 'solfege', 'doigtes', 'path', 'lexique', 'challenges', 'revision', 'exercises', 'scales', 'accords', 'missions', 'games', 'library', 'compose', 'levels', 'competences', 'stats', 'kb', 'devices', 'settings', 'help'];

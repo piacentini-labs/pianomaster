@@ -11,7 +11,7 @@ import { DEMO_PIECES } from './demo-pieces.js';
 import { SOURCED } from './sourced-catalog.js';
 import { BEGINNER_PIECES } from './beginner-pieces.js';
 
-export const PROVENANCE = 'Arrangement simplifié écrit note à note pour PianoMaster (Piacentini Labs, 2026) ; fichier MIDI généré par le logiciel, sous licence GPL-3.0-only.';
+export const PROVENANCE = 'Arrangement simplifié écrit note à note pour PianoMaster (Jessy Piacentini, 2026) ; fichier MIDI généré par le logiciel, sous licence GPL-3.0-only.';
 const PD = 'Œuvre du domaine public. Arrangement PianoMaster.';
 
 /** Suite de notes [hauteur | null (silence), durée en temps] à partir d'un temps donné. */

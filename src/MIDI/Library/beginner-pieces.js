@@ -96,8 +96,8 @@ function yankeeDoodle() {
 }
 
 const ORIGINAL = 'Composition originale écrite pour PianoMaster (2026) ; fichier MIDI généré par le logiciel, sous licence GPL-3.0-only.';
-const ORIGINAL_LICENSE = 'Œuvre originale de PianoMaster (Piacentini Labs, 2026), distribuée avec le logiciel sous licence GPL-3.0-only.';
-const TRAD = 'Arrangement simplifié écrit note à note pour PianoMaster (Piacentini Labs, 2026) ; fichier MIDI généré par le logiciel, sous licence GPL-3.0-only.';
+const ORIGINAL_LICENSE = 'Œuvre originale de PianoMaster (Jessy Piacentini, 2026), distribuée avec le logiciel sous licence GPL-3.0-only.';
+const TRAD = 'Arrangement simplifié écrit note à note pour PianoMaster (Jessy Piacentini, 2026) ; fichier MIDI généré par le logiciel, sous licence GPL-3.0-only.';
 const TRAD_LICENSE = 'Air traditionnel du domaine public. Arrangement PianoMaster.';
 
 /**
