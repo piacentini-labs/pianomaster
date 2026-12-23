@@ -99,8 +99,8 @@ export default {
         ${ctx.collections.map((c) => `<button class="nav-item ${state.collection === c.id ? 'active' : ''}" data-col="${c.id}">${icon('layers', 17)}<span style="overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</span><span class="nav-badge">${c.count}</span></button>`).join('') || `<p class="faint" style="padding:4px 12px;font-size:.88em">${tx`Regroupez vos morceaux : « À apprendre », « Cours du lundi », « Concert »…`}</p>`}`;
     };
 
-    const genres = () => [...new Set(ctx.pieces.map((p) => p.genre).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
-    const keys = () => [...new Set(ctx.pieces.map((p) => p.key_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+    const genres = () => [...new Set(ctx.pieces.map((p) => p.genre).filter(Boolean))].sort((a, b) => a.localeCompare(b, i18n.language));
+    const keys = () => [...new Set(ctx.pieces.map((p) => p.key_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, i18n.language));
     const renderFilters = () => {
       filtersEl.innerHTML = `${LEVELS.map((l) => `<button class="chip btnlike ${state.levels.has(l.level) ? 'on' : ''}" data-level="${l.level}">${l.label}</button>`).join('')}
         <select class="select" data-genre style="height:30px;font-size:.88em"><option value="">${tx`Tous les genres`}</option>${genres().map((g) => `<option ${g === state.genre ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
@@ -457,7 +457,7 @@ export default {
 
     /** Catalogue libre de droits : métadonnées complètes, ajout sélectif ou total (doublons ignorés). */
     const showCatalog = async () => {
-      const list = (await ctx.api('catalog:list')).sort((a, b) => a.level - b.level || a.title.localeCompare(b.title, 'fr'));
+      const list = (await ctx.api('catalog:list')).sort((a, b) => a.level - b.level || a.title.localeCompare(b.title, i18n.language));
       const body = el(`<div class="col" style="gap:8px">
         <p style="margin:0">${tx`Œuvres du <strong>domaine public</strong>, classées du plus simple au plus exigeant : des <strong>arrangements simplifiés écrits pour PianoMaster</strong> et des <strong>pièces originales</strong> dont le fichier MIDI provient d'une source libre vérifiée (licence de chaque fichier contrôlée, voir la provenance). Les chansons protégées (films, variété récente) peuvent être ajoutées à partir de vos propres fichiers.`}</p>
         <div style="max-height:52vh;overflow:auto" class="col">${list.map((p) => `<label class="track-row" style="cursor:${p.inLibrary ? 'default' : 'pointer'};align-items:flex-start" data-catrow="${esc(p.id)}">

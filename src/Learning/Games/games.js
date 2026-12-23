@@ -10,7 +10,7 @@
 // explicite après une erreur dans une suite de notes (`seqRule`) : reprendre à la note fausse, recommencer toute la
 // suite, ou fin de partie (Simon).
 
-import { tx, txc } from '../../Core/I18n/i18n.js';
+import { tx, txc, ordinal } from '../../Core/I18n/i18n.js';
 import { rng, noteLabel, pitchLabel, shuffle, pick, choicesWith, LANDMARKS } from '../Course/course.js';
 import { scaleFingering } from '../../Piano/Scales/scales.js';
 import { RHYTHM_BANKS } from '../Course/rhythm-course.js';
@@ -117,7 +117,7 @@ export const GAMES = [
       const changed = [...mel];
       const shift = pick(r, by(level, [[4, -4, 5], [3, -3, 4], [2, -2, 3], [2, -2], [1, -1, 2, -2]]));
       changed[i] = mel[i] + shift;
-      const ord = ['1re', '2e', '3e', '4e', '5e', '6e'];
+      const ord = [1, 2, 3, 4, 5, 6].map((n) => ordinal(n, { feminine: true }));
       return quiz(tx`Quelle note diffère dans la seconde version (${len} notes) ?`, ord.slice(0, len).map((x) => tx`${x} note`), tx`${ord[i]} note`, tx`${ord[i]} note : ${noteLabel(mel[i])} est devenue ${noteLabel(changed[i])}.`, { listen: [...mel, ...changed], melodic: true, listenGap: len });
     },
   },
@@ -196,7 +196,7 @@ export const GAMES = [
       const fingers = scaleFingering(pc, 'major', hand);
       const notes = [0, 2, 4, 5, 7, 9, 11, 12].map((x) => (pc + x) % 12);
       const i = pick(r, [1, 2, 3, 4, 5, 6]);
-      return quiz(tx`Gamme de ${pitchLabel(pc)} majeur, ${hand === 'R' ? tx('main droite') : tx('main gauche')}, en montant : quel doigt joue ${pitchLabel(notes[i])} (${i + 1}e note) ?`, ['1', '2', '3', '4', '5'], String(fingers[i]), tx`Doigté : ${fingers.join(' ')}.`);
+      return quiz(tx`Gamme de ${pitchLabel(pc)} majeur, ${hand === 'R' ? tx('main droite') : tx('main gauche')}, en montant : quel doigt joue ${pitchLabel(notes[i])} (${ordinal(i + 1, { feminine: true })} note) ?`, ['1', '2', '3', '4', '5'], String(fingers[i]), tx`Doigté : ${fingers.join(' ')}.`);
     },
   },
   {

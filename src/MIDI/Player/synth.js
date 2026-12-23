@@ -133,7 +133,7 @@ export class Synth {
   info() {
     const c = this.ctx;
     return {
-      started: Boolean(c), state: c?.state ?? tx('non démarré'), sampleRate: c?.sampleRate ?? null,
+      started: Boolean(c), state: c?.state ?? 'non démarré', sampleRate: c?.sampleRate ?? null,
       baseLatency: c?.baseLatency ?? null, outputLatency: c?.outputLatency ?? null, voices: this.voices.length,
       sinkId: this.sinkId, canChooseOutput: typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype,
       muted: this.muted, volume: this.volume, musicVolume: this.musicVolume, userVolume: this.userVolume, metronomeVolume: this.metronomeVolume,

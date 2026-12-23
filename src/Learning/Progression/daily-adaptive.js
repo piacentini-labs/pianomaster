@@ -29,7 +29,7 @@
 //     plusieurs jours l'attestent (et chaque main doit avoir été travaillée).
 //   - rien d'enseigné encore : le défi est un défi de DÉCOUVERTE annoncé comme tel (suivre une leçon), jamais un
 //     exercice présenté comme un entraînement.
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, SEMICOLON, PERCENT } from '../../Core/I18n/i18n.js';
 import { seedOf } from './challenges.js';
 import { exerciseStats } from './learner-profile.js';
 import { activityGate } from './pedagogy.js';
@@ -211,7 +211,7 @@ export const activityById = (id) => BY_ID.get(id) || null;
 // ——— Prérequis ———
 
 const TYPE_LABELS = { reading: tx('Lecture de notes'), fiveFinger: tx('Position de cinq doigts'), scale: tx('Gamme'), arpeggio: tx('Arpège'), chords: tx('Accords'), inversions: tx('Renversements'), diatonic: tx('Accords de la gamme'), rhythm: tx('Rythme'), hanon: tx('Agilité'), sight: tx('Déchiffrage'), intervals: tx('Intervalles'), contrary: tx('Coordination des mains') };
-const READING_LEVELS = [tx('Do, Ré, Mi'), 'cinq notes', tx('toute l\'octave')];
+const READING_LEVELS = [tx('Do, Ré, Mi'), tx('cinq notes'), tx('toute l\'octave')];
 const HAND_LABELS = { R: tx('main droite'), L: tx('main gauche'), both: tx('deux mains') };
 /** Libellé lisible d'une clé de statistiques (« reading@1 » → « Lecture de notes, cinq notes »). */
 export function statLabel(key) {
@@ -260,14 +260,15 @@ export function accessibility(a, p, lessonTitle = (id) => id) {
   // prérequis de progression de l'activité (étape précédente réussie…) : le contournement « niveau déjà validé » des
   // versions 1.5 et antérieures est supprimé (il laissait passer des activités sans aucun prérequis démontré)
   // une même leçon n'est citée qu'une fois dans la justification (notion enseignée ET prérequis de progression)
-  const cited = (txt) => { const m = txt.match(/« (.+?) »/); return Boolean(m) && proofs.some((x) => x.includes(`« ${m[1]} »`)); };
+  const title = (txt) => /[«“„](.+?)[»”“]/.exec(txt)?.[1]?.trim(); // titre cité, quels que soient les guillemets de la langue
+  const cited = (txt) => { const m = title(txt); return Boolean(m) && proofs.some((x) => title(x) === m); };
   for (const group of a.requires) {
     const found = group.map((t) => token(t, p, lessonTitle)).find(Boolean);
-    if (!found) return { ok: false, reason: tx`prérequis non démontré (${group.join(' ou ')})` };
+    if (!found) return { ok: false, reason: tx`prérequis non démontré (${group.join(tx(' ou '))})` };
     if (!cited(found)) proofs.push(found);
   }
   const lessonProof = gate.lesson || null;
-  return { ok: true, why: [...new Set(proofs)].join(' ; ') || tx('notions enseignées'), lesson: lessonProof };
+  return { ok: true, why: [...new Set(proofs)].join(SEMICOLON) || tx('notions enseignées'), lesson: lessonProof };
 }
 
 /** Notes simultanées acceptables dans un morceau pour ce profil. */
@@ -435,7 +436,7 @@ function rngOf(seed) {
   };
 }
 
-const pct = (x) => `${Math.round(x)} %`;
+const pct = (x) => `${Math.round(x)}${PERCENT}`;
 
 function whyFor(c) {
   const a = c.activity;
@@ -582,7 +583,7 @@ function weeklyStep(c, { p, tag, index, seed, id = `e${index + 1}` }) {
 export function stepActivity(step) {
   if (step?.activityId) return activityById(step.activityId);
   const t = String(step?.title || '').replace(/^\d+\.\s*/, '');
-  return ACTIVITIES.find((a) => a.title === t) || null;
+  return ACTIVITIES.find((a) => a.title === t || a.title === tx(t)) || null; // titre enregistré en français
 }
 
 /**

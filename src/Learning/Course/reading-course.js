@@ -2,7 +2,7 @@
 // Questions générées sur la portée (graine) : chaque réponse se calcule à partir des hauteurs affichées. Les exercices
 // pratiques utilisent le générateur vérifié (lecture, lecture à vue, coordination, mélodie accompagnée, agilité).
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, COLON } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, rhythmStaff, rhythmOnsets } from './course.js';
 import { staffPosition } from '../../Piano/Notation/staff.js';
 import { RHYTHM_BANKS } from './rhythm-course.js';
@@ -130,7 +130,7 @@ export const READING_COURSE = [
       for (let i = 0; i < 2; i++) {
         const p = bar();
         const name = FIGURE[p[0]];
-        out.push(quiz(tx('Quelle est cette figure ?'), choicesWith(r, name, Object.values(FIGURE)), name, `${name} : ${DUR_TXT[Math.abs(p[0])]}${p[0] < 0 ? tx(' de silence') : ''}.`, { staff: rhythmStaff([p[0]]) }));
+        out.push(quiz(tx('Quelle est cette figure ?'), choicesWith(r, name, Object.values(FIGURE)), name, `${name}${COLON}${DUR_TXT[Math.abs(p[0])]}${p[0] < 0 ? tx(' de silence') : ''}.`, { staff: rhythmStaff([p[0]]) }));
       }
       for (let i = 0; i < 3; i++) out.push({ type: 'rhythm', pattern: [...bar(), ...bar()], bpm: 66, notationOnly: true, barBeats: 4, prompt: tx('Lisez ce rythme sur la portée et tapez-le (une frappe par note).') });
       return out;

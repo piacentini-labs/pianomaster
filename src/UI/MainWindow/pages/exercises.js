@@ -1,6 +1,6 @@
 // PianoMaster — Exercices générés automatiquement
 
-import { tx } from '../../../Core/I18n/i18n.js';
+import { tx, COLON } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
 import { EXERCISE_TYPES, generateExercise, PROGRESSIONS } from '../../../Learning/Exercises/generator.js';
@@ -124,7 +124,7 @@ export default {
         </div>
         <div class="card" style="margin-top:18px"><h2>${icon('sparkles', 20)}${tx`Votre plan de rattrapage`}</h2>
           ${plan.length ? `<p class="muted" style="margin-top:0">${tx`Proposé à partir de vos difficultés actuelles. Quand un exercice est réussi lors de plusieurs séances, la difficulté est réévaluée et disparaît du plan.`}</p>
-            <div class="col" style="gap:6px">${plan.map((x, i) => `<div class="track-row"><span class="name" style="white-space:normal"><strong>${esc(x.title)}${x.pitch != null ? ` : ${esc(nn(x.pitch))}` : ''}</strong> <span class="faint">— ${esc(x.reason)}</span></span><button class="btn sm primary" data-plan="${i}">${icon('play', 13)}${tx`Commencer`}</button></div>`).join('')}</div>`
+            <div class="col" style="gap:6px">${plan.map((x, i) => `<div class="track-row"><span class="name" style="white-space:normal"><strong>${esc(x.title)}${x.pitch != null ? `${COLON}${esc(nn(x.pitch))}` : ''}</strong> <span class="faint">— ${esc(x.reason)}</span></span><button class="btn sm primary" data-plan="${i}">${icon('play', 13)}${tx`Commencer`}</button></div>`).join('')}</div>`
             : `<p class="muted" style="margin:0">${tx`Aucune difficulté persistante détectée pour l'instant : continuez le parcours. Les exercices de rattrapage apparaîtront ici si une note, un passage, le rythme ou une main posent problème.`}</p>`}
         </div>
         <div class="card" style="margin-top:18px"><h2>${icon('hand', 20)}${tx`Programme de dextérité et de coordination`}</h2>

@@ -2,7 +2,7 @@
 // Toutes les réponses viennent de Piano/Scales/theory.js (gammes orthographiées : Fa♯ et non Sol♭ en Ré majeur,
 // armures, relatives), déjà testé. Les noms suivent la notation choisie (solfège, internationale ou combinée).
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, COLON, ordinal } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, currentNotation } from './course.js';
 import { alterations, scaleSheet, MAJOR_KEYS, MINOR_KEYS } from '../../Piano/Scales/theory.js';
 
@@ -11,7 +11,7 @@ const keyTitle = (sheet) => { const { lang } = currentNotation(); return lang ==
 /** « La mineur » / « A minor » selon la notation. */
 const minorName = (n) => (currentNotation().lang === 'en' ? `${n.en} minor` : tx`${nameOf(n)} mineur`);
 const formName = (sheet, form) => (currentNotation().lang === 'en' ? `${sheet.nameEn} (${form})` : `${sheet.name} ${form === 'harmonic' ? tx('harmonique') : tx('mélodique')}`);
-const ORD = ['1re', '2e', '3e', '4e', '5e', '6e', '7e'];
+const ORD = [1, 2, 3, 4, 5, 6, 7].map((n) => ordinal(n, { feminine: true }));
 const SHARPS_ORDER = [tx('Fa'), tx('Do'), tx('Sol'), tx('Ré'), tx('La'), tx('Mi'), tx('Si')];
 const FLATS_ORDER = [tx('Si'), tx('Mi'), tx('La'), tx('Ré'), tx('Sol'), tx('Do'), tx('Fa')];
 // tonalités utilisées : jusqu'à 4 altérations (lecture courante)
@@ -35,9 +35,11 @@ export function ascendingPitches(sheet, base = 60) {
 /** Étape jouée : la gamme en montant (notes rappelées seulement si `reveal`, sinon à construire soi-même). */
 const playScale = (sheet, title, { reveal = false, ...extra } = {}) => ({
   type: 'seq', notes: ascendingPitches(sheet),
-  prompt: tx`Jouez la gamme de ${title} en montant, de la tonique à son octave (8 notes)${reveal ? ` : ${sheet.notes.map(nameOf).join(' – ')} – ${nameOf(sheet.notes[0])}` : tx(', en appliquant la formule')}.`,
+  prompt: tx`Jouez la gamme de ${title} en montant, de la tonique à son octave (8 notes)${reveal ? `${COLON}${sheet.notes.map(nameOf).join(' – ')} – ${nameOf(sheet.notes[0])}` : tx(', en appliquant la formule')}.`,
   ...extra,
 });
+
+const pair = (a, b) => tx`${nameOf(a)} et ${nameOf(b)}`;
 
 export const SCALES_COURSE = [
   {
@@ -75,7 +77,7 @@ export const SCALES_COURSE = [
         const i = pick(r, [2, 3, 5, 6]);
         const ans = nameOf(s.notes[i]);
         const pool = [...new Set([ans, ...s.notes.map(nameOf), nameOf({ fr: s.notes[i].fr.replace(/[♯♭]/, ''), en: s.notes[i].en.replace(/[♯♭]/, '') })])];
-        out.push(quiz(tx`Quelle est la ${ORD[i]} note de la gamme de ${keyTitle(s)} ?`, choicesWith(r, ans, pool), ans, `${keyTitle(s)} : ${s.notes.map(nameOf).join(' – ')}.`));
+        out.push(quiz(tx`Quelle est la ${ORD[i]} note de la gamme de ${keyTitle(s)} ?`, choicesWith(r, ans, pool), ans, `${keyTitle(s)}${COLON}${s.notes.map(nameOf).join(' – ')}.`));
       }
       // construire au clavier : une gamme guidée (notes rappelées), puis une gamme à construire seul
       const [g1, g2] = shuffle(r, EASY_MAJOR.filter((x) => x.tonicPc !== 0 && x.signature.count <= 2));
@@ -100,7 +102,7 @@ export const SCALES_COURSE = [
         const n = s.signature.count;
         const ans = n === 0 ? tx('Aucune altération') : alterations(n, s.signature.kind);
         const pool = [ans, tx('Aucune altération'), tx('1 dièse'), tx('2 dièses'), tx('3 dièses'), tx('1 bémol'), tx('2 bémols'), tx('3 bémols'), tx('4 dièses'), tx('4 bémols')];
-        out.push(quiz(tx`Combien d'altérations à l'armure de ${keyTitle(s)} ?`, choicesWith(r, ans, pool), ans, `${keyTitle(s)} : ${s.signature.text}.`));
+        out.push(quiz(tx`Combien d'altérations à l'armure de ${keyTitle(s)} ?`, choicesWith(r, ans, pool), ans, `${keyTitle(s)}${COLON}${s.signature.text}.`));
       }
       // jouer l'armure : les altérations dans l'ordre (n'importe quelle octave)
       const k = pick(r, EASY_MAJOR.filter((x) => x.signature.count >= 2));
@@ -164,9 +166,9 @@ export const SCALES_COURSE = [
         quiz(tx('En descendant, la mineure mélodique (usage traditionnel) est…'), [tx('la mineure naturelle'), tx('la mineure harmonique'), tx('la majeure'), tx('chromatique')], tx('la mineure naturelle'), tx('Les notes haussées redescendent.'))];
       for (const [l, a] of shuffle(r, EASY_MINOR).slice(0, 3)) {
         const s = scaleSheet(l, a, 'melodic');
-        const ans = `${nameOf(s.notes[5])} et ${nameOf(s.notes[6])}`;
+        const ans = pair(s.notes[5], s.notes[6]);
         const nat = scaleSheet(l, a, 'minor');
-        const pool = [ans, `${nameOf(nat.notes[5])} et ${nameOf(nat.notes[6])}`, `${nameOf(nat.notes[5])} et ${nameOf(s.notes[6])}`, `${nameOf(s.notes[2])} et ${nameOf(s.notes[6])}`];
+        const pool = [ans, pair(nat.notes[5], nat.notes[6]), pair(nat.notes[5], s.notes[6]), pair(s.notes[2], s.notes[6])];
         out.push(quiz(tx`${formName(s, 'melodic')} en montant : quelles sont la 6e et la 7e note ?`, choicesWith(r, ans, [...new Set(pool)]), ans, tx`Montée : ${s.notes.map(nameOf).join(' – ')}.`));
       }
       // montée mélodique puis descente naturelle (sans répéter l'octave)

@@ -7,33 +7,33 @@
 
 import { tx } from '../../Core/I18n/i18n.js';
 
-/** Compétences (étiquettes du catalogue) enseignées par chaque leçon. */
+/** Compétences (étiquettes du catalogue, en français : ce sont des identifiants, traduits à l'affichage). */
 export const LESSON_TAGS = {
-  'cours-10': [tx('Position de Do'), tx('Notes conjointes')], 'cours-11': [tx('Position de Do'), tx('Notes conjointes')], 'doig-02': [tx('Position de Do')],
-  'cours-12': [tx('Deux mains'), tx('Coordination'), tx('Basse à la main gauche')], 'co-01': [tx('Deux mains'), tx('Basse à la main gauche')],
-  'co-02': [tx('Deux mains'), tx('Coordination')], 'cours-13': [tx('Notes conjointes'), tx('Deux mains')],
-  'co-03': [tx('Basse à la main gauche'), tx('Accords I – IV – V'), tx('Arpèges main gauche')], 'acc-04': [tx('Basse à la main gauche'), tx('Accords I – IV – V')],
-  'acc-05': [tx('Accords I – IV – V'), tx('Basse à la main gauche')], 'acc-10': [tx('Arpèges main gauche'), tx('Accords et plusieurs voix')],
-  'co-04': [tx('Indépendance des mains'), tx('Coordination des deux mains')], 'co-05': [tx('Indépendance des mains'), tx('Coordination des deux mains')],
-  'ry-02': [tx('Notes longues'), tx('Notes tenues')], 'ry-03': [tx('Croches')], 'ry-04': [tx('Doubles croches ou valeurs plus brèves')], 'ry-05': [tx('Silences')],
-  'ry-06': [tx('Rythme pointé')], 'cours-19': [tx('Rythme pointé'), tx('Croches')], 'ry-08': [tx('Mesure à 3/4'), tx('Mesure à 2/4'), tx('Mesure à 3/8')], 'ry-09': [tx('Mesure à 6/8')],
-  'cours-06': [tx('Altérations'), tx('Altérations (sol♯)'), tx('Touches noires fréquentes')], 'solf-04': [tx('Altérations'), tx('Altérations (sol♯)'), tx('Touches noires fréquentes')],
-  'ga-04': [tx('Mode mineur'), tx('Tonalité de La mineur'), tx('Tonalité de Do mineur'), tx('Tonalité de Fa mineur')],
-  'ga-05': [tx('Mode mineur'), tx('Altérations (sol♯)'), tx('Tonalité de La mineur')], 'acc-06': [tx('Mode mineur'), tx('Tonalité de La mineur')],
-  'ga-02': [tx('Tonalité de Sol'), tx('Tonalité de Sol majeur'), tx('Tonalité de Ré majeur'), tx('Tonalité de Fa majeur')],
-  'ga-03': [tx('Tonalité de Sol'), tx('Tonalité de Sol majeur'), tx('Tonalité de Ré majeur'), tx('Tonalité de Fa majeur')],
-  'ga-07': [tx('Tonalité de Ré majeur'), tx('Tonalité de Fa majeur'), tx('Tonalité de Sol majeur'), tx('Tonalité de Do mineur')],
-  'cours-16': [tx('Arpèges'), tx('Arpèges main gauche')],
-  'doig-04': [tx('Agilité des doigts'), tx('Régularité')], 'doig-05': [tx('Agilité des doigts'), tx('Régularité')], 'en-01': [tx('Agilité des doigts')], 'en-02': [tx('Agilité des doigts'), tx('Régularité')],
-  'le-03': [tx('Lecture hors portée (lignes supplémentaires)'), tx('Deux mains')], 'solf-11': [tx('Lecture hors portée (lignes supplémentaires)'), tx('Deux mains')],
-  'le-06': [tx('Deux mains'), tx('Basse à la main gauche')], 'solf-03': [tx('Lecture hors portée (lignes supplémentaires)')],
-  'le-05': [tx('Notes conjointes'), tx('Position de Do')], 'cours-17': [tx('Notes conjointes'), tx('Position de Do')],
-  'sy-01': [tx('Legato'), tx('Notes longues')], 'sy-09': [tx('Legato'), tx('Notes longues')], 'sy-10': [tx('Legato'), tx('Rythme pointé')],
-  'acc-01': [tx('Accords I – IV – V')], 'acc-02': [tx('Accords I – IV – V')], 'acc-03': [tx('Accords I – IV – V'), tx('Accords et plusieurs voix')],
-  'cours-14': [tx('Accords I – IV – V'), tx('Accords et plusieurs voix')], 'cours-15': [tx('Accords et plusieurs voix')], 'acc-07': [tx('Accords et plusieurs voix')],
+  'cours-10': ['Position de Do', 'Notes conjointes'], 'cours-11': ['Position de Do', 'Notes conjointes'], 'doig-02': ['Position de Do'],
+  'cours-12': ['Deux mains', 'Coordination', 'Basse à la main gauche'], 'co-01': ['Deux mains', 'Basse à la main gauche'],
+  'co-02': ['Deux mains', 'Coordination'], 'cours-13': ['Notes conjointes', 'Deux mains'],
+  'co-03': ['Basse à la main gauche', 'Accords I – IV – V', 'Arpèges main gauche'], 'acc-04': ['Basse à la main gauche', 'Accords I – IV – V'],
+  'acc-05': ['Accords I – IV – V', 'Basse à la main gauche'], 'acc-10': ['Arpèges main gauche', 'Accords et plusieurs voix'],
+  'co-04': ['Indépendance des mains', 'Coordination des deux mains'], 'co-05': ['Indépendance des mains', 'Coordination des deux mains'],
+  'ry-02': ['Notes longues', 'Notes tenues'], 'ry-03': ['Croches'], 'ry-04': ['Doubles croches ou valeurs plus brèves'], 'ry-05': ['Silences'],
+  'ry-06': ['Rythme pointé'], 'cours-19': ['Rythme pointé', 'Croches'], 'ry-08': ['Mesure à 3/4', 'Mesure à 2/4', 'Mesure à 3/8'], 'ry-09': ['Mesure à 6/8'],
+  'cours-06': ['Altérations', 'Altérations (sol♯)', 'Touches noires fréquentes'], 'solf-04': ['Altérations', 'Altérations (sol♯)', 'Touches noires fréquentes'],
+  'ga-04': ['Mode mineur', 'Tonalité de La mineur', 'Tonalité de Do mineur', 'Tonalité de Fa mineur'],
+  'ga-05': ['Mode mineur', 'Altérations (sol♯)', 'Tonalité de La mineur'], 'acc-06': ['Mode mineur', 'Tonalité de La mineur'],
+  'ga-02': ['Tonalité de Sol', 'Tonalité de Sol majeur', 'Tonalité de Ré majeur', 'Tonalité de Fa majeur'],
+  'ga-03': ['Tonalité de Sol', 'Tonalité de Sol majeur', 'Tonalité de Ré majeur', 'Tonalité de Fa majeur'],
+  'ga-07': ['Tonalité de Ré majeur', 'Tonalité de Fa majeur', 'Tonalité de Sol majeur', 'Tonalité de Do mineur'],
+  'cours-16': ['Arpèges', 'Arpèges main gauche'],
+  'doig-04': ['Agilité des doigts', 'Régularité'], 'doig-05': ['Agilité des doigts', 'Régularité'], 'en-01': ['Agilité des doigts'], 'en-02': ['Agilité des doigts', 'Régularité'],
+  'le-03': ['Lecture hors portée (lignes supplémentaires)', 'Deux mains'], 'solf-11': ['Lecture hors portée (lignes supplémentaires)', 'Deux mains'],
+  'le-06': ['Deux mains', 'Basse à la main gauche'], 'solf-03': ['Lecture hors portée (lignes supplémentaires)'],
+  'le-05': ['Notes conjointes', 'Position de Do'], 'cours-17': ['Notes conjointes', 'Position de Do'],
+  'sy-01': ['Legato', 'Notes longues'], 'sy-09': ['Legato', 'Notes longues'], 'sy-10': ['Legato', 'Rythme pointé'],
+  'acc-01': ['Accords I – IV – V'], 'acc-02': ['Accords I – IV – V'], 'acc-03': ['Accords I – IV – V', 'Accords et plusieurs voix'],
+  'cours-14': ['Accords I – IV – V', 'Accords et plusieurs voix'], 'cours-15': ['Accords et plusieurs voix'], 'acc-07': ['Accords et plusieurs voix'],
   // 1.4 : pièces pour débutants et lot n° 3 (menuets à trois temps, levées, positions de Sol et de La, touches noires)
-  'cours-04': [tx('Main droite seule'), tx('Position de Do')], 'doig-03': [tx('Position de Sol'), tx('Extension de la main')], 'im-01': [tx('Gamme pentatonique')],
-  'ga-08': [tx('Gamme pentatonique')], 'ry-12': [tx('Levée')], 'sy-03': [tx('Legato')],
+  'cours-04': ['Main droite seule', 'Position de Do'], 'doig-03': ['Position de Sol', 'Extension de la main'], 'im-01': ['Gamme pentatonique'],
+  'ga-08': ['Gamme pentatonique'], 'ry-12': ['Levée'], 'sy-03': ['Legato'],
 };
 
 /** Lecture à vue : on déchiffre des pièces PLUS FACILES que son niveau (fenêtre : niveau 0 à celui de la leçon). */
@@ -52,9 +52,9 @@ export function repertoireFor(lesson, catalog, max = 3) {
   const sight = SIGHT_READING.has(lesson.id);
   const inWindow = (lvl) => (sight ? lvl <= lesson.level : Math.abs(lvl - lesson.level) <= 1);
   return catalog
-    .map((piece) => ({ piece, tags: (piece.skills || []).filter((s) => wanted.includes(s)) }))
+    .map((piece) => ({ piece, tags: (piece.skillIds || piece.skills || []).filter((s) => wanted.includes(s)) }))
     .filter((x) => x.tags.length && inWindow(x.piece.level))
     .sort((a, b) => Math.abs(a.piece.level - lesson.level) - Math.abs(b.piece.level - lesson.level) || b.tags.length - a.tags.length || hash(lesson.id + a.piece.id) - hash(lesson.id + b.piece.id))
     .slice(0, max)
-    .map((x) => ({ ...x, reason: tx`${sight ? tx('Lecture à vue (pièce plus facile que la leçon) — ') : ''}travaille : ${x.tags.join(', ')}` }));
+    .map((x) => ({ ...x, reason: tx`${sight ? tx('Lecture à vue (pièce plus facile que la leçon) — ') : ''}travaille : ${x.tags.map((s) => tx(s)).join(', ')}` }));
 }

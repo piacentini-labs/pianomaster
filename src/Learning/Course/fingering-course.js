@@ -5,7 +5,7 @@
 // avec ses alternatives. Les questions sont générées (graine) : une erreur est suivie d'une autre question de la même
 // notion (correction.js).
 
-import { tx, txc } from '../../Core/I18n/i18n.js';
+import { tx, txc, ordinal } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel } from './course.js';
 import { scaleFingering } from '../../Piano/Scales/scales.js';
 import { ELISE_FINGERING } from '../../MIDI/Library/demo-pieces.js';
@@ -133,7 +133,7 @@ export const FINGERING_COURSE = [
         const root = 60 + pc - (pc > 6 ? 12 : 0);
         const notes = [0, 2, 4, 5, 7, 9, 11, 12].map((o) => root + o);
         const i = pick(r, [2, 3, 4, 6]);
-        out.push(quiz(tx`Gamme de ${pitchLabel(pc)} majeur, main droite, en montant : quel doigt joue la ${i + 1}e note (${noteLabel(notes[i])}) ?`, choicesWith(r, String(fingers[i]), FINGERS), String(fingers[i]),
+        out.push(quiz(tx`Gamme de ${pitchLabel(pc)} majeur, main droite, en montant : quel doigt joue la ${ordinal(i + 1, { feminine: true })} note (${noteLabel(notes[i])}) ?`, choicesWith(r, String(fingers[i]), FINGERS), String(fingers[i]),
           tx`Doigté : ${fingers.join(' ')}${pc === 5 ? tx(' (le Si♭ est joué par le 4)') : ''}.`));
       }
       out.push(quiz(tx('Pourquoi évite-t-on le pouce sur les touches noires dans les gammes ?'), [tx('Il est court : sur une touche noire, il déséquilibre la main'), tx('Il est trop fort'), tx('C\'est interdit'), tx('Il est trop long')], tx('Il est court : sur une touche noire, il déséquilibre la main'), tx('Le pouce joue sur les touches blanches ; les doigts longs (2, 3, 4) vont sur les noires.')));

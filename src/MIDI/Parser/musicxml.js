@@ -202,7 +202,7 @@ export function parseMusicXml(text) {
   for (const [, tr] of [...notesByTrack.entries()].sort((a, b) => a[1].part - b[1].part || a[1].staff - b[1].staff)) {
     const partName = partNames[parts[tr.part].attrs.id] || tx`Partie ${tr.part + 1}`;
     const twoStaves = [...notesByTrack.values()].some((x) => x.part === tr.part && x.staff === 2);
-    const name = twoStaves ? tx`${partName} — portée ${tr.staff} (main ${tr.staff === 1 ? 'droite' : 'gauche'})` : partName;
+    const name = twoStaves ? tx`${partName} — portée ${tr.staff} (${tr.staff === 1 ? tx('main droite') : tx('main gauche')})` : partName;
     const notes = tr.notes.map((n) => {
       const time = sec(n.q);
       const end = sec(n.q + n.qDur);

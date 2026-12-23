@@ -36,7 +36,8 @@ export const OCTAVE_STYLES = [
  * Notation employée par les TEXTES quand aucune n'est choisie ou qu'elle est masquée : solfège en français, en espagnol,
  * en italien et en portugais ; lettres (C, D, E) dans les langues où l'on nomme les notes ainsi.
  */
-export const TEXT_NOTATION = ['en', 'nl', 'de'].includes(i18n.language) ? 'en' : 'fr';
+export const defaultNotation = (language) => (['en', 'nl', 'de'].includes(language) ? 'en' : 'fr');
+export const TEXT_NOTATION = defaultNotation(i18n.language);
 /** Notation d'un texte d'après le réglage « Nom des notes ». */
 export const textNotation = (setting) => (!setting || setting === 'none' ? TEXT_NOTATION : setting);
 

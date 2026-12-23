@@ -53,7 +53,7 @@ export function hintFor(step) {
     let text = LANDMARKS[pc];
     if (step.pitch != null) {
       const d = Math.floor(step.pitch / 12) - 5; // octave du Do central = 0
-      text += d === 0 ? tx(' Cherchez-la dans l\'octave du Do central (au milieu du clavier).') : ` ${tx`Cherchez-la ${Math.abs(d)} octave${Math.abs(d) > 1 ? 's' : ''} ${d > 0 ? 'au-dessus' : 'au-dessous'} du Do central.`}`;
+      text += d === 0 ? tx(' Cherchez-la dans l\'octave du Do central (au milieu du clavier).') : ` ${tx`Cherchez-la ${Math.abs(d)} octave${Math.abs(d) > 1 ? 's' : ''} ${d > 0 ? tx('au-dessus') : tx('au-dessous')} du Do central.`}`;
     }
     return { text };
   }

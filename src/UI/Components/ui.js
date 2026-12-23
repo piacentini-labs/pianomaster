@@ -1,6 +1,6 @@
 // PianoMaster — Composants d'interface (notifications, fenêtres, badges, graphiques)
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, COLON, PERCENT } from '../../Core/I18n/i18n.js';
 import { icon } from '../Icons/icons.js';
 import { levelLabel } from '../../MIDI/Library/analysis.js';
 
@@ -165,14 +165,14 @@ export function barChart(items, { height = 170, width = 1000, format = (v) => v,
     const x = pad.l + i * bw + bw * 0.18;
     const bh = Math.max(it.value > 0 ? 2 : 0, height - pad.b - y(it.value));
     const label = items.length <= 14 || i % Math.ceil(items.length / 10) === 0 ? `<text x="${x + bw * 0.32}" y="${height - 6}" text-anchor="middle">${esc(it.label)}</text>` : '';
-    return `<rect x="${x}" y="${height - pad.b - bh}" width="${bw * 0.64}" height="${bh}" rx="3" fill="${it.color || color}" opacity="${it.dim ? 0.45 : 1}"><title>${esc(it.title || `${it.label} : ${format(it.value)}`)}</title></rect>${label}`;
+    return `<rect x="${x}" y="${height - pad.b - bh}" width="${bw * 0.64}" height="${bh}" rx="3" fill="${it.color || color}" opacity="${it.dim ? 0.45 : 1}"><title>${esc(it.title || `${it.label}${COLON}${format(it.value)}`)}</title></rect>${label}`;
   }).join('');
   const goalLine = goal ? `<line x1="${pad.l}" x2="${w - pad.r}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--warning)" stroke-dasharray="5 4"/><text x="${w - pad.r}" y="${y(goal) - 4}" text-anchor="end" style="fill:var(--warning)">${tx`objectif`}</text>` : '';
   return `<svg class="chart" viewBox="0 0 ${w} ${height}" style="width:100%;height:auto">${ticks}${bars}${goalLine}</svg>`;
 }
 
 /** Courbe SVG (valeurs null ignorées). */
-export function lineChart(points, { height = 170, width = 1000, min = 0, max = 100, format = (v) => `${Math.round(v)} %` } = {}) {
+export function lineChart(points, { height = 170, width = 1000, min = 0, max = 100, format = (v) => `${Math.round(v)}${PERCENT}` } = {}) {
   const w = width;
   const pad = { l: 40, r: 10, t: 10, b: 24 };
   const valid = points.map((p, i) => ({ ...p, i })).filter((p) => p.value != null);
@@ -183,7 +183,7 @@ export function lineChart(points, { height = 170, width = 1000, min = 0, max = 1
   const d = valid.map((p, k) => `${k ? 'L' : 'M'}${x(p.i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
   const area = `${d} L${x(valid[valid.length - 1].i).toFixed(1)},${height - pad.b} L${x(valid[0].i).toFixed(1)},${height - pad.b} Z`;
   const id = `lc${Math.random().toString(36).slice(2, 8)}`;
-  const dots = valid.map((p) => `<circle cx="${x(p.i)}" cy="${y(p.value)}" r="3.2" fill="var(--bg-elev)" stroke="var(--accent-2)" stroke-width="2"><title>${esc(p.label)} : ${esc(format(p.value))}</title></circle>`).join('');
+  const dots = valid.map((p) => `<circle cx="${x(p.i)}" cy="${y(p.value)}" r="3.2" fill="var(--bg-elev)" stroke="var(--accent-2)" stroke-width="2"><title>${esc(p.label)}${COLON}${esc(format(p.value))}</title></circle>`).join('');
   const labels = points.map((p, i) => (points.length <= 14 || i % Math.ceil(points.length / 10) === 0 ? `<text x="${x(i)}" y="${height - 6}" text-anchor="middle">${esc(p.label)}</text>` : '')).join('');
   return `<svg class="chart" viewBox="0 0 ${w} ${height}" style="width:100%;height:auto"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent-2)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent-2)" stop-opacity="0"/></linearGradient></defs>${ticks}<path d="${area}" fill="url(#${id})"/><path d="${d}" fill="none" stroke="var(--accent-2)" stroke-width="2.4" stroke-linejoin="round"/>${dots}${labels}</svg>`;
 }

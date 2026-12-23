@@ -4,13 +4,15 @@
 // Les questions sont générées à partir de modèles (graine aléatoire) : « Recommencer » propose d'autres questions.
 // Ce module est pur (aucune dépendance à l'interface) : il est testé automatiquement.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, txc } from '../../Core/I18n/i18n.js';
 import { isBlack, pitchClassName, noteName, TEXT_NOTATION } from '../../Piano/Notes/notes.js';
 
 // ——— Aides musicales ———
 export const NATURALS = [0, 2, 4, 5, 7, 9, 11];
-export const FR = [tx('Do'), tx('Ré'), tx('Mi'), tx('Fa'), tx('Sol'), tx('La'), tx('Si')];
+export const FR = ['Do', txc('solfège', 'Ré'), 'Mi', 'Fa', 'Sol', 'La', 'Si']; // noms en solfège, dans toutes les langues
 export const EN = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+/** Noms des touches blanches dans la langue de l'interface. */
+const KEY_NAMES = TEXT_NOTATION === 'en' ? EN : FR;
 const pcOf = (p) => ((p % 12) + 12) % 12;
 
 /** Repère visuel de chaque note par rapport aux groupes de touches noires. */
@@ -47,7 +49,7 @@ export function explainNote(expected, played, { exact = false } = {}) {
   if (!exact && epc === ppc) return tx('Bonne note.');
   if (exact && ppc === epc && played !== expected) {
     const d = Math.round((played - expected) / 12);
-    return tx`C'est bien un ${pcn(epc)}, mais ${Math.abs(d) === 1 ? tx('une octave') : `${Math.abs(d)} octaves`} trop ${d > 0 ? tx('haut (aigu)') : tx('bas (grave)')}. Il fallait jouer ${nm(ep, true)}.`;
+    return tx`C'est bien un ${pcn(epc)}, mais ${Math.abs(d) === 1 ? tx('une octave') : tx`${Math.abs(d)} octaves`} trop ${d > 0 ? tx('haut (aigu)') : tx('bas (grave)')}. Il fallait jouer ${nm(ep, true)}.`;
   }
   const diff = exact ? played - expected : ((ppc - epc + 18) % 12) - 6;
   lines.push(tx`Vous avez joué ${pcn(ppc)} au lieu de ${pcn(epc)}.`);
@@ -329,9 +331,9 @@ export const COURSE = [
       const pcs = shuffle(r, NATURALS);
       for (const pc of pcs.slice(0, 4)) {
         const p = pick(r, [48, 60, 72]) + pc;
-        out.push(quiz(tx('Quel est le nom de la touche qui clignote ?'), choicesWith(r, FR[NATURALS.indexOf(pc)], FR), FR[NATURALS.indexOf(pc)], LANDMARKS[pc], { show: [p] }));
+        out.push(quiz(tx('Quel est le nom de la touche qui clignote ?'), choicesWith(r, KEY_NAMES[NATURALS.indexOf(pc)], KEY_NAMES), KEY_NAMES[NATURALS.indexOf(pc)], LANDMARKS[pc], { show: [p] }));
       }
-      for (const pc of shuffle(r, NATURALS).slice(0, 5)) out.push(noteStep(pc, tx`Jouez un ${FR[NATURALS.indexOf(pc)]}.`));
+      for (const pc of shuffle(r, NATURALS).slice(0, 5)) out.push(noteStep(pc, tx`Jouez un ${KEY_NAMES[NATURALS.indexOf(pc)]}.`));
       return out;
     },
     practice: [{ title: tx('Lecture : les notes de Do à Sol'), spec: { type: 'reading', key: 0, hands: 'R', level: 1, length: 12, bpm: 60, seed: 41 }, goal: 85 }],

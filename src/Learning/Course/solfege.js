@@ -11,10 +11,11 @@
 //   supplémentaires → cle-04 du clavier à la portée → cle-05 noms français et internationaux → cle-06 lire et
 //   entendre → … → cle-07 une main puis l'autre sur la grande portée → solf-11 les deux mains ensemble.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, COLON, ordinal } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, currentNotation, FR, EN } from './course.js';
 import { chordName } from '../../Piano/Chords/chords.js';
 import { keyName } from '../../Piano/Scales/scales.js';
+import { alterations } from '../../Piano/Scales/theory.js';
 import { staffPosition, positionName, clefFor } from '../../Piano/Notation/staff.js';
 import { octaveNumber } from '../../Piano/Notes/notes.js';
 
@@ -40,7 +41,6 @@ const where = (pitch, clef) => {
   return (pos < 0 || pos > 8) && pos % 2 !== 0 ? n : `${pos % 2 === 0 ? tx('sur la') : tx('dans le')} ${n}`;
 };
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const ordinal = (k) => (k === 1 ? '1re' : `${k}e`);
 /** Portée sans clé (positions seulement), notes éventuellement étiquetées, numéros des lignes à droite. */
 const bare = (pitches, { labels = null, numbers = false } = {}) => ({ clef: 'none', ...(numbers ? { lineNumbers: true } : {}), notes: pitches.map((pitch, i) => ({ pitch, dur: 'w', ...(labels ? { label: labels[i] } : {}) })) });
 /** Portée d'une clé avec plusieurs notes (étiquettes facultatives). */
@@ -76,7 +76,7 @@ function markSteps(r, clef) {
   const out = [];
   // 1. reconnaître les repères
   for (const [p, why] of shuffle(r, MARKS[clef]).slice(0, 2)) {
-    out.push(quiz(tx('Quelle est cette note repère ?'), choicesWith(r, nameOf(p), names()), nameOf(p), `${capital(noteLabel(p, true))}, ${where(p, clef)} : ${why}.`, { staff: one(p, clef) }));
+    out.push(quiz(tx('Quelle est cette note repère ?'), choicesWith(r, nameOf(p), names()), nameOf(p), `${capital(noteLabel(p, true))}, ${where(p, clef)}${COLON}${why}.`, { staff: one(p, clef) }));
   }
   // 2. lire à partir d'un repère, en comptant les positions voisines (une ligne → l'interligne voisin = une note)
   const anchors = MARKS[clef].map(([p]) => p).filter((p) => pool.includes(p));
@@ -239,7 +239,7 @@ function earSteps(r) {
     if (!moved.length) moved = away([-5, 5, -6, 6, -2, 2, -7, 7]).slice(0, 1);
     const heard = shown.map((p, x) => (x === k ? pick(r, moved) : p));
     out.push(quiz(tx('Écoutez : une note entendue n\'est pas celle qui est écrite. Laquelle ?'), ['1', '2', '3', '4'], String(k + 1),
-      tx`La ${ordinal(k + 1)} note entendue était ${nameOf(heard[k])} au lieu de ${nameOf(shown[k])} (${heard[k] > shown[k] ? tx('plus aiguë') : tx('plus grave')}).`,
+      tx`La ${ordinal(k + 1, { feminine: true })} note entendue était ${nameOf(heard[k])} au lieu de ${nameOf(shown[k])} (${heard[k] > shown[k] ? tx('plus aiguë') : tx('plus grave')}).`,
       { staff: written(shown, clef, { labels: ['1', '2', '3', '4'] }), listen: heard, melodic: true }));
   }
   // lire puis jouer : courte mélodie en position de Do, main droite
@@ -352,7 +352,7 @@ export const SOLFEGE = [
       <p>${tx`Attention au piège : une même place ne porte <strong>pas le même nom</strong> qu'en clé de sol. En clé de fa, on lit <strong>deux notes plus loin</strong> (1re ligne : Mi en clé de sol, Sol en clé de fa), et le son est beaucoup plus grave. Ces notes se jouent de la <strong>main gauche</strong>.`}</p>`,
     demo: [{ label: tx('Les repères : Do grave, Fa, Do central'), notes: [[48, 0, 1], [53, 1.2, 1], [60, 2.4, 1.4]], bpm: 80 }],
     range: [36, 64], pass: 0.75,
-    mistakes: [tx('Lire la clé de fa comme une clé de sol : sur la même ligne, le nom est deux notes plus loin.'), tx('Jouer la bonne note, mais une ou deux octaves trop haut :la clé de fa est la clé des graves, à gauche du Do central.'), tx('Oublier le repère de la clé : le Fa est sur la 4e ligne, entre les deux points.')],
+    mistakes: [tx('Lire la clé de fa comme une clé de sol : sur la même ligne, le nom est deux notes plus loin.'), tx('Jouer la bonne note, mais une ou deux octaves trop haut : la clé de fa est la clé des graves, à gauche du Do central.'), tx('Oublier le repère de la clé : le Fa est sur la 4e ligne, entre les deux points.')],
     steps: (r) => [...markSteps(r, 'bass'), sameplaceStep(r)],
     practice: [{ title: tx('Lecture par motifs en clé de fa (main gauche)'), spec: { type: 'reading', key: 0, hands: 'L', level: 1, length: 12, bpm: 60, seed: 313, motifs: true }, goal: 85 }],
   },
@@ -434,7 +434,7 @@ export const SOLFEGE = [
     steps: (r) => {
       const figs = [['w', tx('4 temps'), tx('Ronde')], ['h', tx('2 temps'), tx('Blanche')], ['q', tx('1 temps'), tx('Noire')], ['e', tx('½ temps'), tx('Croche')], ['hd', tx('3 temps'), tx('Blanche pointée')], ['qd', tx('1 temps ½'), tx('Noire pointée')]];
       const out = [];
-      for (const [dur, beats, label] of shuffle(r, figs).slice(0, 4)) out.push(quiz(tx('Combien de temps dure cette note ?'), choicesWith(r, beats, figs.map((f) => f[1])), beats, `${label} : ${beats}.`, { staff: one(71, 'treble', dur) }));
+      for (const [dur, beats, label] of shuffle(r, figs).slice(0, 4)) out.push(quiz(tx('Combien de temps dure cette note ?'), choicesWith(r, beats, figs.map((f) => f[1])), beats, `${label}${COLON}${beats}.`, { staff: one(71, 'treble', dur) }));
       out.push({ type: 'rhythm', prompt: tx('Tapez ce rythme : noire, noire, blanche (70 bpm).'), pattern: [1, 1, 2], bpm: 70, staff: { clef: 'treble', time: [4, 4], notes: [{ pitch: 71, dur: 'q' }, { pitch: 71, dur: 'q' }, { pitch: 71, dur: 'h' }] } });
       out.push({ type: 'rhythm', prompt: tx('Tapez : blanche pointée, noire (70 bpm).'), pattern: [3, 1], bpm: 70, staff: { clef: 'treble', time: [4, 4], notes: [{ pitch: 71, dur: 'hd' }, { pitch: 71, dur: 'q' }] } });
       return out;
@@ -451,7 +451,7 @@ export const SOLFEGE = [
     steps: (r) => {
       const rests = [['w', tx('Pause')], ['h', tx('Demi-pause')], ['q', tx('Soupir')], ['e', tx('Demi-soupir')]];
       const out = [];
-      for (const [dur, label] of shuffle(r, rests)) out.push(quiz(tx('Quel est ce silence ?'), rests.map((x) => x[1]), label, `${label} : ${{ w: tx('4 temps'), h: tx('2 temps'), q: tx('1 temps'), e: tx('½ temps') }[dur]}.`, { staff: { clef: 'treble', notes: [{ rest: true, dur }] } }));
+      for (const [dur, label] of shuffle(r, rests)) out.push(quiz(tx('Quel est ce silence ?'), rests.map((x) => x[1]), label, `${label}${COLON}${{ w: tx('4 temps'), h: tx('2 temps'), q: tx('1 temps'), e: tx('½ temps') }[dur]}.`, { staff: { clef: 'treble', notes: [{ rest: true, dur }] } }));
       out.push({ type: 'rhythm', prompt: tx('Tapez : noire, soupir, noire, noire (70 bpm) — ne tapez rien pendant le soupir.'), pattern: [1, -1, 1, 1], bpm: 70, staff: { clef: 'treble', time: [4, 4], notes: [{ pitch: 71, dur: 'q' }, { rest: true, dur: 'q' }, { pitch: 71, dur: 'q' }, { pitch: 71, dur: 'q' }] } });
       return out;
     },
@@ -495,7 +495,7 @@ export const SOLFEGE = [
     id: 'solf-09', title: tx('Gammes et armures'), level: 2, minutes: 10,
     objective: tx('Relier une armure à sa tonalité et jouer la gamme correspondante.'),
     explain: `<p>${tx`L'<strong>armure</strong>, placée après la clé, regroupe les altérations valables pour tout le morceau. Les dièses apparaissent toujours dans l'ordre <strong>Fa, Do, Sol, Ré, La, Mi, Si</strong> ; les bémols dans l'ordre inverse <strong>Si, Mi, La, Ré, Sol, Do, Fa</strong>.`}</p>
-      <p>${tx`Astuce : avec des dièses, la tonalité majeure est un demi-ton au-dessus du dernier dièse (Fa♯ → Sol majeur). Avec des bémols, c'est l'avant-dernier bémol (Si♭, Mi♭ → Mi♭ majeur) ; un seul bémol : Fa majeur.`}</p>`,
+      <p>${tx`Astuce : avec des dièses, la tonalité majeure est un demi-ton au-dessus du dernier dièse (Fa♯ → Sol majeur). Avec des bémols, c'est l'avant-dernier bémol (Si♭, Mi♭ → Si♭ majeur) ; un seul bémol : Fa majeur.`}</p>`,
     demo: [{ label: tx('Gamme de Sol majeur'), notes: [67, 69, 71, 72, 74, 76, 78, 79].map((p, i) => [p, i * 0.5, 0.5]), bpm: 90 }],
     range: [60, 84], pass: 0.75,
     steps: (r) => {
@@ -505,7 +505,7 @@ export const SOLFEGE = [
       const keyLabel = (pc) => keyName(pc, false, currentNotation().lang);
       for (const [sf, pc] of shuffle(r, keys).slice(0, 4)) {
         const ans = keyLabel(pc);
-        out.push(quiz(tx('Quelle tonalité majeure correspond à cette armure ?'), choicesWith(r, ans, keys.map((k) => keyLabel(k[1]))), ans, `${Math.abs(sf)} ${sf > 0 ? tx('dièse') : tx('bémol')}${Math.abs(sf) > 1 ? 's' : ''} : ${ans}.`, { staff: { clef: 'treble', keySig: sf, notes: [] } }));
+        out.push(quiz(tx('Quelle tonalité majeure correspond à cette armure ?'), choicesWith(r, ans, keys.map((k) => keyLabel(k[1]))), ans, `${alterations(Math.abs(sf), sf > 0 ? 'sharp' : 'flat')}${COLON}${ans}.`, { staff: { clef: 'treble', keySig: sf, notes: [] } }));
       }
       out.push({ type: 'seq', notes: [67, 69, 71, 72, 74, 76, 78, 79], anyOctave: false, prompt: tx('Jouez la gamme de Sol majeur, en montant (avec Fa♯).'), staff: { clef: 'treble', keySig: 1, notes: [67, 69, 71, 72, 74, 76, 78, 79].map((p) => ({ pitch: p, dur: 'q' })) } });
       return out;

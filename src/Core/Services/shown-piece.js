@@ -24,10 +24,14 @@ export function shownPiece(p) {
 }
 
 /** Fiche du catalogue (avant ajout à la bibliothèque) telle qu'elle s'affiche. */
-export const shownCatalogEntry = (p) => ({ ...p, title: shown(p.title), composer: shown(p.composer), genre: shown(p.genre), provenance: shown(p.provenance), license: shown(p.license), handsInfo: shown(p.handsInfo), skills: (p.skills || []).map(shown) });
+export const shownCatalogEntry = (p) => ({ ...p, title: shown(p.title), composer: shown(p.composer), genre: shown(p.genre), provenance: shown(p.provenance), license: shown(p.license), handsInfo: shown(p.handsInfo), skills: (p.skills || []).map(shown), skillIds: p.skills || [] });
+
+/** Genres proposés, tels qu'ils sont enregistrés : choisir leur nom traduit enregistre le nom d'origine. */
+const GENRES = ['Classique', 'Jazz', 'Blues', 'Rock', 'Pop', 'Noël', 'Disney', 'Musique de film', 'Jeux vidéo', 'Variété française', 'Musiques du monde', 'Exercices', 'Gammes', 'Accords', 'Improvisation', 'Personnel', 'À trier'];
+const storedGenre = (v) => GENRES.find((g) => tx(g) === v) || v;
 
 /** Modifications à enregistrer : un champ laissé tel qu'il était affiché n'est pas réécrit dans la langue courante. */
 export function storedFields(fields, piece) {
   const now = shownPiece(piece);
-  return Object.fromEntries(Object.entries(fields || {}).map(([k, v]) => [k, now && v === now[k] && k in (piece || {}) ? piece[k] : v]));
+  return Object.fromEntries(Object.entries(fields || {}).map(([k, v]) => [k, now && v === now[k] && k in (piece || {}) ? piece[k] : k === 'genre' ? storedGenre(v) : v]));
 }

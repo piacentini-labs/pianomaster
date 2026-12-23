@@ -180,7 +180,7 @@ export function activityGate(activity, notions, lessonTitle = (id) => id) {
   }
   const h = activity.hands || 'R';
   if (!notions.handIntroduced(h)) {
-    const missing = h === 'both' ? (notions.hands.both.missing?.length ? notions.hands.both.missing.map((x) => HAND_LABELS[x]).join(' et ') : tx('la coordination des deux mains')) : HAND_LABELS[h];
+    const missing = h === 'both' ? (notions.hands.both.missing?.length ? notions.hands.both.missing.map((x) => HAND_LABELS[x]).join(tx(' et ')) : tx('la coordination des deux mains')) : HAND_LABELS[h];
     return { ok: false, reason: tx`${h === 'both' ? tx('jeu à deux mains') : HAND_LABELS[h]} pas encore travaillé${h === 'both' ? ` ${tx`(manque : ${missing})`}` : ''}`, hands: h };
   }
   return { ok: true, proofs: [...new Set(proofs)], lesson };

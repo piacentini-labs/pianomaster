@@ -9,7 +9,7 @@
 // Les séances antérieures à la version 1.2 ne contiennent pas les réussites par note : elles comptent dans
 // l'historique des erreurs, mais pas dans le calcul de maîtrise (aucune valeur n'est inventée).
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, PERCENT } from '../../Core/I18n/i18n.js';
 
 export const MASTERY_RULES = Object.freeze({
   window: 4, // tentatives (séances) récentes prises en compte
@@ -166,7 +166,7 @@ export function measureDifficulties(sessions, { context = null, rules = DIFFICUL
   const ctxKey = context || (played.length ? contextOf(played[played.length - 1]) : null);
   const items = [];
   if (!ctxKey) return { context: null, items };
-  const pct = (x) => `${Math.round(x * 100)} %`;
+  const pct = (x) => `${Math.round(x * 100)}${PERCENT}`;
   for (const [measure, all] of measureAttempts(played)) {
     const list = all.filter((a) => a.context === ctxKey && a.hits + a.errors >= rules.minNotes).slice(-rules.window);
     if (!list.length) continue;

@@ -3,7 +3,7 @@
 // plage de notes réglable, panneaux masquables, boucle intelligente et boucle A–B, répétition, retour intelligent,
 // métronome, décompte, enregistrement audio / vidéo, coach (tempo adaptatif, analyse des erreurs) et bilan.
 
-import { i18n, tx } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, PERCENT, COLON } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { motionAllowed } from '../../Themes/themes.js';
 import { esc, el, modal, toast, ring, levelBadge, promptDialog } from '../../Components/ui.js';
@@ -147,7 +147,7 @@ export default {
         </div>
         <div class="speed" title="${tx`Vitesse (flèches haut / bas). 0 % = pause. La hauteur des notes ne change pas.`}">
           <button class="icon-btn sm" data-a="slower" title="${tx`Plus lent`}" aria-label="${tx`Plus lent`}">${icon('minus', 15)}</button>
-          <select class="select sm" data-speedpreset><option value="">—</option><option value="0">${tx`0 % (pause)`}</option>${SPEED_PRESETS.map((v) => `<option value="${v}">${v} %</option>`).join('')}</select>
+          <select class="select sm" data-speedpreset><option value="">—</option><option value="0">${tx`0 % (pause)`}</option>${SPEED_PRESETS.map((v) => `<option value="${v}">${v}${PERCENT}</option>`).join('')}</select>
           <input type="range" min="0" max="200" step="1" data-speed>
           <input type="number" class="input sm" min="0" max="200" step="1" data-speednum title="${tx`Vitesse en %`}">
           <button class="icon-btn sm" data-a="faster" title="${tx`Plus rapide`}" aria-label="${tx`Plus rapide`}">${icon('plus', 15)}</button>
@@ -588,19 +588,19 @@ export default {
       const advice = adviceAfterSession(rec, { hard, hands: st.notionHands || null, songHands: st.songHands || null, freePiece: st.source?.kind === 'piece' && !st.exam });
       const body = el(`<div class="col">
         <div class="row" style="gap:24px;align-items:center">
-          ${ring(rec.accuracy / 100, { label: `${Math.round(rec.accuracy)} %`, sub: tx('précision') })}
+          ${ring(rec.accuracy / 100, { label: `${Math.round(rec.accuracy)}${PERCENT}`, sub: tx('précision') })}
           <div class="col" style="gap:6px;flex:1">
             <strong style="font-size:1.1em;color:var(--text)">${esc(sessionFeedback(rec))}</strong>
             ${goal != null ? `<span class="chip ${passed ? 'on' : ''}" style="align-self:flex-start">${passed ? tx('✅ Leçon validée !') : tx`Objectif : ${goal} % sur tout l'exercice`}</span>` : ''}
             <div class="mini-stats" style="margin-top:6px">
-              <div><b>${rec.hits}</b><span>notes justes</span></div><div><b>${rec.wrong}</b><span>fausses notes</span></div>
+              <div><b>${rec.hits}</b><span>${tx`notes justes`}</span></div><div><b>${rec.wrong}</b><span>${tx`fausses notes`}</span></div>
               ${st.mode === 'play' ? `<div><b>${rec.misses}</b><span>${tx`notes manquées`}</span></div><div><b>${rec.timing_ms != null ? tx`${Math.round(rec.timing_ms)} ms` : '—'}</b><span>${tx`écart rythmique moyen`}</span></div>
                 ${rec.timing_sd_ms != null ? `<div title="${tx`Dispersion des écarts : plus elle est faible, plus le jeu est régulier`}">${tx`<b>± ${Math.round(rec.timing_sd_ms)} ms</b>`}<span>${tx`régularité`}</span></div>` : ''}
                 ${rec.hands_sync_ms != null ? `<div title="${tx`Écart moyen entre les deux mains sur les notes à jouer ensemble`}">${tx`<b>${Math.round(rec.hands_sync_ms)} ms</b>`}<span>${tx`synchronisation des mains`}</span></div>` : ''}` : `${rec.reaction_ms != null ? `<div><b>${(rec.reaction_ms / 1000).toFixed(1)} s</b><span>${tx`temps de réaction`}</span></div>` : `<div><b>${formatDuration(rec.duration || 0)}</b><span>${tx`durée de jeu`}</span></div>`}<div><b>${st.bestCombo}</b><span>${tx`meilleure série`}</span></div>`}
             </div>
           </div>
         </div>
-        ${types.length ? `<div class="card flat" style="padding:12px">${tx`<strong>Nature des erreurs :</strong>`} ${types.map(([k, v]) => `<span class="chip">${esc(ERROR_TYPES[k])} : ${v}</span>`).join(' ')}</div>` : ''}
+        ${types.length ? `<div class="card flat" style="padding:12px">${tx`<strong>Nature des erreurs :</strong>`} ${types.map(([k, v]) => `<span class="chip">${esc(ERROR_TYPES[k])}${COLON}${v}</span>`).join(' ')}</div>` : ''}
         ${rec.idle_measures?.length ? `<p class="faint" style="margin:0">${tx`Mesures où vous n'avez rien joué (non comptées) : ${rec.idle_measures.slice(0, 12).join(', ')}${rec.idle_measures.length > 12 ? '…' : ''}.`}</p>` : ''}
         <div class="card flat" style="padding:12px">${tx`<strong>${icon('sparkles', 15)} Conseils du coach</strong>`}${advice.map((a) => `<div class="advice"><b>${esc(a.title)}</b><span>${esc(a.reason)}</span></div>`).join('')}</div>
       </div>`);
@@ -642,9 +642,9 @@ export default {
       else if (placement) headline = tx`Niveau de départ conseillé : ${levelTitle(ex.outcome.recommended)}`;
       else headline = ex.runPassed ? tx`🎓 Niveau ${levelTitle(st.exam.levelId)} validé !` : tx`Épreuves réussies : ${passedTotal} / ${states.length || ex.total}`;
       const body = `<div class="col">
-        <div class="row" style="gap:20px;align-items:center">${ring(rec.accuracy / 100, { label: `${Math.round(rec.accuracy)} %`, sub: tx('précision') })}
+        <div class="row" style="gap:20px;align-items:center">${ring(rec.accuracy / 100, { label: `${Math.round(rec.accuracy)}${PERCENT}`, sub: tx('précision') })}
           <div class="col" style="gap:6px;flex:1"><strong style="font-size:1.1em;color:var(--text)">${esc(headline)}</strong>
-            <span class="chip ${ex.passed ? 'on' : 'bad'}" style="align-self:flex-start">${partWord} ${ex.partIndex + 1} / ${ex.total} : ${ex.passed ? tx('réussie') : tx('non réussie')}</span>
+            <span class="chip ${ex.passed ? 'on' : 'bad'}" style="align-self:flex-start">${partWord} ${ex.partIndex + 1} / ${ex.total}${COLON}${ex.passed ? tx('réussie') : tx('non réussie')}</span>
             ${ex.reasons?.length ? `<span class="muted">${esc(ex.reasons.join(' · '))}</span>` : ''}</div></div>
         ${states.length && !placement ? `<div class="row wrap" style="gap:6px" data-exam-parts>${states.map((x) => `<span class="chip ${x.state === 'passed' ? 'on' : x.state === 'failed' ? 'bad' : ''}">${esc(tx`Épreuve ${x.index + 1} : ${x.label.toLowerCase()}`)}${x.best != null ? ` ${tx`(meilleur ${Math.round(x.best)} %)`}` : ''}</span>`).join('')}</div>` : ''}
         ${ex.finished && placement ? `<p style="margin:0">${tx`${ex.outcome.validated.length ? `${tx`Niveaux ouverts par l'évaluation : ${esc(ex.outcome.validated.map(levelTitle).join(', '))} (chacun reste à confirmer par ses autres épreuves).`} ` : ''}${ex.outcome.failedSkill ? tx`Compétence à consolider : ${esc(ex.outcome.failedSkill.toLowerCase())}.` : tx('Toutes les étapes sont réussies.')} C'est un conseil, pas un verdict : vous choisissez où commencer, et vous pourrez refaire l'évaluation quand vous voulez.`}</p>` : ''}
@@ -770,7 +770,7 @@ export default {
         } else {
           st.successes = 0;
           if (cfg.autoSlowDown && player.speed > 0.35) player.setSpeed(Math.max(0.3, player.speed - cfg.tempoStep / 200));
-          hud(tx`${Math.round(r.accuracy)} % : on recommence${cfg.autoSlowDown ? ` à ${Math.round(player.speed * 100)} %` : ''}`, 'bad');
+          hud(tx`${Math.round(r.accuracy)} % : on recommence${cfg.autoSlowDown ? ` à ${Math.round(player.speed * 100)}${PERCENT}` : ''}`, 'bad');
         }
         syncSpeed();
       } else if (st.loopMode === 'smart') {
@@ -920,7 +920,7 @@ export default {
         return ctx.navigate('player', { lesson: next, mode: next.kind === 'piece' ? 'wait' : undefined }, { replace: true });
       }
       if (st.source.kind !== 'piece') return toast(tx('Précédent / suivant : disponible pour les morceaux et les leçons.'));
-      const list = ctx.pieces.filter((p) => !p.missing).sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+      const list = ctx.pieces.filter((p) => !p.missing).sort((a, b) => a.title.localeCompare(b.title, i18n.language));
       const i = list.findIndex((p) => p.id === st.piece.id);
       const next = list[(i + delta + list.length) % list.length];
       if (!next || next.id === st.piece.id) return;
@@ -976,11 +976,11 @@ export default {
       if (evaluator?.active && (st.session || evaluator.stats.hits + evaluator.stats.wrong)) {
         const sum = evaluator.summary();
         // statistiques en direct : masquées en mode immersif (classe « stat »)
-        parts.push(`<span class="pill stat">${icon('target', 15)}${Math.round(sum.accuracy)} %</span>`);
+        parts.push(`<span class="pill stat">${icon('target', 15)}${Math.round(sum.accuracy)}${PERCENT}</span>`);
         if (st.combo >= 5) parts.push(`<span class="pill ok stat">${icon('flame', 15)}${st.combo}</span>`);
       }
       if (ctx.settings.display.showChordName && st.chord) parts.push(`<span class="pill chord-pill">${esc(st.chord)}</span>`);
-      if (player.loop) parts.push(`<span class="pill">${icon('repeat', 15)}${st.loopMode === 'smart' ? tx('Boucle intelligente') : tx('Boucle A–B')} · ${Math.round(player.speed * 100)} %</span>`);
+      if (player.loop) parts.push(`<span class="pill">${icon('repeat', 15)}${st.loopMode === 'smart' ? tx('Boucle intelligente') : tx('Boucle A–B')} · ${Math.round(player.speed * 100)}${PERCENT}</span>`);
       else if (st.loopA != null) parts.push(`<span class="pill">${icon('repeat', 15)}${tx`Début : mesure ${st.loopA}`}</span>`);
       else if (st.abA != null) parts.push(`<span class="pill">${tx`A : ${formatDuration(st.abA)} — placez B`}</span>`);
       if (player.speed === 0) parts.push(`<span class="pill bad">${tx`Vitesse 0 %`}</span>`);
@@ -1067,13 +1067,13 @@ export default {
       }
       const ms = panel.querySelector('[data-ministats]');
       if (ms) {
-        ms.innerHTML = `<div><b>${Math.round(sum.accuracy)} %</b><span>${tx`précision`}</span></div><div><b>${sum.hits}</b><span>notes justes</span></div>
-          <div><b>${sum.wrong}</b><span>fausses notes</span></div>${st.mode === 'play' ? `<div><b>${raw.misses}</b><span>${tx`manquées`}</span></div>` : `<div><b>${st.bestCombo}</b><span>${tx`meilleure série`}</span></div>`}`;
+        ms.innerHTML = `<div><b>${Math.round(sum.accuracy)}${PERCENT}</b><span>${tx`précision`}</span></div><div><b>${sum.hits}</b><span>${tx`notes justes`}</span></div>
+          <div><b>${sum.wrong}</b><span>${tx`fausses notes`}</span></div>${st.mode === 'play' ? `<div><b>${raw.misses}</b><span>${tx`manquées`}</span></div>` : `<div><b>${st.bestCombo}</b><span>${tx`meilleure série`}</span></div>`}`;
       }
       const et = panel.querySelector('[data-errtypes]');
       if (et) {
         const types = Object.entries(raw.types).filter(([, v]) => v > 0);
-        et.innerHTML = types.length ? types.map(([k, v]) => `<span class="chip">${esc(ERROR_TYPES[k])} : ${v}</span>`).join('') : '';
+        et.innerHTML = types.length ? types.map(([k, v]) => `<span class="chip">${esc(ERROR_TYPES[k])}${COLON}${v}</span>`).join('') : '';
       }
     }
 
@@ -1081,7 +1081,7 @@ export default {
       const extra = $('[data-extra]');
       if (st.exam) {
         const p = st.exam.part;
-        extra.innerHTML = `<span class="chip on" title="${tx`Critères fixés par le programme : ils ne dépendent pas de vos réglages`}">${icon('trophy', 13)}${esc(p.skill)} · ${p.mode === 'play' ? tx('en mesure') : tx('mode Attente')} · ${p.accuracy} %</span>`;
+        extra.innerHTML = `<span class="chip on" title="${tx`Critères fixés par le programme : ils ne dépendent pas de vos réglages`}">${icon('trophy', 13)}${esc(p.skill)} · ${p.mode === 'play' ? tx('en mesure') : tx('mode Attente')} · ${p.accuracy}${PERCENT}</span>`;
       } else if (st.exercise) {
         extra.innerHTML = `${['reading', 'rhythm', 'sight', 'intervals'].includes(st.exercise.spec.type) ? `<button class="btn sm" data-a="variant">${icon('refresh', 15)}${tx`Nouvelle variante`}</button>` : ''}
           <button class="btn sm" data-a="savelib" title="${tx`Ajouter à la bibliothèque`}">${icon('plus', 15)}${tx`Bibliothèque`}</button>
@@ -1171,13 +1171,13 @@ export default {
         <label class="track-row" style="cursor:pointer"><span class="name">${icon(locked ? 'lock' : 'unlock', 15)} ${tx`Verrouiller la plage actuelle`}</span><span class="switch"><input type="checkbox" data-lock ${locked ? 'checked' : ''}><span></span></span></label>
         <label class="field">${tx`Zoom temporel :`} <strong data-fallv>${tx`${d.fallSeconds} s visibles</strong> (moins de secondes = notes plus longues)`}<input type="range" min="1" max="10" step="0.5" value="${d.fallSeconds}" data-o="display.fallSeconds"></label>
         <label class="field">${tx`Hauteur du clavier :`} <strong data-khv>${tx`${d.keyboardHeight} px</strong>`}<input type="range" min="80" max="320" step="10" value="${d.keyboardHeight}" data-o="display.keyboardHeight"></label>
-        <label class="field">${tx`Largeur occupée :`} <strong data-kwv>${d.keyboardWidth} %</strong><input type="range" min="40" max="100" step="5" value="${d.keyboardWidth}" data-o="display.keyboardWidth"></label>
+        <label class="field">${tx`Largeur occupée :`} <strong data-kwv>${d.keyboardWidth}${PERCENT}</strong><input type="range" min="40" max="100" step="5" value="${d.keyboardWidth}" data-o="display.keyboardWidth"></label>
         <p class="faint" style="font-size:.85em;margin:0">${tx`Moins de touches = notes plus larges. La plage d'affichage ne modifie jamais le morceau ; les notes hors plage sont signalées sur les bords.`}</p>`);
       updateRangeLabel();
       bindSettingInputs(pop, (k, v) => {
         if (k === 'display.fallSeconds') pop.querySelector('[data-fallv]').textContent = tx`${v} s visibles`;
         if (k === 'display.keyboardHeight') pop.querySelector('[data-khv]').textContent = `${v} px`;
-        if (k === 'display.keyboardWidth') pop.querySelector('[data-kwv]').textContent = `${v} %`;
+        if (k === 'display.keyboardWidth') pop.querySelector('[data-kwv]').textContent = `${v}${PERCENT}`;
         if (k === 'display.rangeLow' && ctx.settings.display.keyboardRange === 'custom') {
           // nouvelle première note : le nombre de touches choisi est conservé
           const n = Math.max(8, Number(pop.querySelector('[data-keys]')?.value) || 25);

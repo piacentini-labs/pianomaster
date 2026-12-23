@@ -14,7 +14,7 @@
 //       réponses) : révision ciblée de ces deux notes dans le jeu concerné.
 // Depuis la 1.5, chaque proposition liée à une compétence indique aussi le jeu qui l'entraîne (`game`), s'il existe.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, PERCENT, quoted } from '../../Core/I18n/i18n.js';
 import { COMPETENCIES, competencyLessons, SECURE } from './competencies.js';
 import { repertoireFor } from '../Course/repertoire.js';
 import { gamesFor, noteConfusions } from './evidence.js';
@@ -29,7 +29,7 @@ export const RECOMMEND_RULES = Object.freeze({
   maxNew: 2,
 });
 
-const pct = (x) => `${Math.round(x * 100)} %`;
+const pct = (x) => `${Math.round(x * 100)}${PERCENT}`;
 const target = (found) => (found ? { course: found.course, lesson: found.lesson.id, title: found.lesson.title, level: found.lesson.level } : null);
 
 /** Leçon à proposer pour une compétence : la plus facile pas encore validée, sinon la plus facile. */
@@ -121,7 +121,7 @@ export function recommend({ map, lessonProgress = {}, catalog = [], firstLesson 
       if (n >= rules.maxNew) break;
       if (pass === 0 && domains.has(c.domain)) continue;
       const l = lessonFor(c, lessonProgress);
-      const why = c.requires.length ? tx`Prérequis assurés : ${c.requires.map((r) => `« ${byId.get(r).title} »`).join(', ')}.` : tx('Aucun prérequis.');
+      const why = c.requires.length ? tx`Prérequis assurés : ${c.requires.map((r) => quoted(byId.get(r).title)).join(', ')}.` : tx('Aucun prérequis.');
       if (l && push({ rule: 'R4', kind: 'new', title: tx`Découvrir : ${c.title}`, reason: tx`${why} C'est la suite logique de votre progression (niveau ${c.level}).`, competency: c.id, lesson: l })) { n++; domains.add(c.domain); }
     }
   }

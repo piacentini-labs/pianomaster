@@ -9,7 +9,8 @@ import { MidiDevices, SoundRouter } from '../../MIDI/Devices/devices.js';
 import { Emitter } from '../../Core/Events/emitter.js';
 import { SessionRecorder } from '../../Recording/recorder.js';
 import { setNotation as setCourseNotation } from '../../Learning/Course/course.js';
-import { i18n, t, resolveLanguage, tx } from '../../Core/I18n/i18n.js';
+import { i18n, t, tx, LANGUAGES } from '../../Core/I18n/i18n.js';
+import { defaultNotation } from '../../Piano/Notes/notes.js';
 import { PRODUCT } from '../../Core/Configuration/product.js';
 import { aboutDialog } from '../Components/about.js';
 import { onboardingDialog } from '../Components/onboarding.js';
@@ -80,8 +81,8 @@ const NAV = [
 const navLabel = (id) => t(`nav.pages.${id}`);
 
 /** Textes fixes de la page (index.html) : data-i18n (texte), data-i18n-title, -aria-label, -placeholder (attributs). */
-function applyLanguage(setting) {
-  document.documentElement.lang = i18n.setLanguage(resolveLanguage(setting, navigator.language));
+function applyLanguage() {
+  document.documentElement.lang = i18n.language;
   for (const e of document.querySelectorAll('[data-i18n]')) e.textContent = t(e.dataset.i18n);
   for (const a of ['title', 'aria-label', 'placeholder']) for (const e of document.querySelectorAll(`[data-i18n-${a}]`)) e.setAttribute(a, t(e.getAttribute(`data-i18n-${a}`)));
   document.getElementById('brand-by').textContent = t('about.createdBy', { name: PRODUCT.creator });
@@ -134,9 +135,23 @@ class AppContext extends Emitter {
     this.applySettings();
   }
 
+  /** Réglage de langue modifié (paramètres, autre profil, import) : la langue est fixée au démarrage. */
+  async proposeRestart() {
+    const { current, wanted } = await api('app:language');
+    if (wanted === current) return;
+    if (!(await confirmDialog(tx('Changer de langue'), tx`PianoMaster doit redémarrer pour s'afficher dans cette langue : ${LANGUAGES[wanted].name}. Votre progression est conservée.`, { okLabel: tx('Redémarrer') }))) return;
+    // le nom des notes suit la langue s'il était resté celui de la langue quittée
+    if (this.settings.general.noteNames === defaultNotation(current)) await api('settings:patch', { 'general.noteNames': defaultNotation(wanted) });
+    api('app:restart');
+  }
+
   applySettings() {
     const s = this.settings;
-    if (this.language !== s.general.language) { applyLanguage(s.general.language); this.navRendered = false; this.language = s.general.language; }
+    if (this.language !== s.general.language) {
+      if (this.language === undefined) applyLanguage();
+      else this.proposeRestart();
+      this.language = s.general.language;
+    }
     const theme = applyTheme(s);
     api('app:titlebar', { symbolColor: theme.mode === 'light' ? '#3a3f55' : '#c9cde4' }).catch(() => {});
     document.getElementById('app').classList.toggle('collapsed', s.interface.sidebarCollapsed);

@@ -6,7 +6,7 @@
 // à la lecture, à la position, à la boucle A–B, à la vitesse, au volume et à l'enregistrement. Chaque geste est
 // transmis à la fenêtre principale, qui l'exécute exactement comme s'il venait de son propre écran.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, PERCENT } from '../../Core/I18n/i18n.js';
 import { applyTheme, motionAllowed } from '../Themes/themes.js';
 import { Stage } from '../../Piano/Visualisation/stage.js';
 import { ScoreView } from '../../Piano/Visualisation/score.js';
@@ -237,10 +237,10 @@ export async function startStudent() {
     $('[data-knob]').style.left = `${ratio * 100}%`;
     setIf('time', `${formatDuration(Math.max(0, state.t))} / ${formatDuration(d)}`, (v) => { $('[data-time]').textContent = v; });
     setIf('measure', state.measure ? tx`Mesure ${state.measure.measure} / ${state.measure.total}` : '', (v) => { $('[data-measure]').textContent = v; });
-    const info = `${Math.round(state.speed * 100)} %${state.counting ? tx(' · décompte') : state.playing ? '' : tx(' · en pause')}${state.exam ? tx(' · épreuve d\'examen') : ''}`;
+    const info = `${Math.round(state.speed * 100)}${PERCENT}${state.counting ? tx(' · décompte') : state.playing ? '' : tx(' · en pause')}${state.exam ? tx(' · épreuve d\'examen') : ''}`;
     setIf('info', info, (v) => { $('[data-info]').textContent = v; });
     setIf('playing', state.playing || state.counting, (v) => { $('[data-a="play"]').innerHTML = icon(v ? 'pause' : 'play', 22); });
-    setIf('speed', Math.round(state.speed * 100), (v) => { $('[data-speedv]').textContent = `${v} %`; if (document.activeElement !== $('[data-speed]')) $('[data-speed]').value = String(v); });
+    setIf('speed', Math.round(state.speed * 100), (v) => { $('[data-speedv]').textContent = `${v}${PERCENT}`; if (document.activeElement !== $('[data-speed]')) $('[data-speed]').value = String(v); });
     setIf('volume', state.volume, (v) => { if (document.activeElement !== $('[data-volume]')) $('[data-volume]').value = String(v ?? 0.8); });
     setIf('muted', state.muted, (v) => { const m = $('[data-a="mute"]'); m.innerHTML = icon(v ? 'mute' : 'volume', 18); m.classList.toggle('active', Boolean(v)); });
     setIf('repeat', state.repeat, (v) => $('[data-a="repeat"]').classList.toggle('active', Boolean(v)));

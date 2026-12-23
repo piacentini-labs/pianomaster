@@ -2,7 +2,7 @@
 // Réception MIDI et production du son sont deux choses distinctes : un clavier MIDI envoie des notes, mais ne produit
 // pas forcément de son ; le son vient du synthétiseur de PianoMaster et/ou d'un instrument branché en sortie MIDI.
 
-import { tx } from '../../../Core/I18n/i18n.js';
+import { tx, PERCENT } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast, switchHtml } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
@@ -162,7 +162,7 @@ export default {
         <div class="set-row"><div class="lbl">${tx`<strong>Sensibilité à la vélocité</strong>`}<span>${tx`La force de frappe change le volume de la note.`}</span></div><div class="ctl">${switchHtml(s().midi.velocitySensitive, 'data-k="midi.velocitySensitive"')}</div></div>
         ${VOLUMES.map(([k, l, d]) => {
           const v = k.split('.').reduce((o, x) => o[x], s());
-          return `<div class="set-row"><div class="lbl"><strong>${esc(l)}</strong><span>${esc(d)}</span></div><div class="ctl"><input type="range" min="0" max="1" step="0.05" value="${v}" data-k="${k}" style="width:170px"><b style="width:52px;text-align:right" data-out="${k}">${Math.round(v * 100)} %</b></div></div>`;
+          return `<div class="set-row"><div class="lbl"><strong>${esc(l)}</strong><span>${esc(d)}</span></div><div class="ctl"><input type="range" min="0" max="1" step="0.05" value="${v}" data-k="${k}" style="width:170px"><b style="width:52px;text-align:right" data-out="${k}">${Math.round(v * 100)}${PERCENT}</b></div></div>`;
         }).join('')}`;
     };
 
@@ -272,7 +272,7 @@ export default {
     view.addEventListener('input', (e) => {
       const k = e.target.dataset.k;
       if (k && e.target.type === 'range') {
-        view.querySelector(`[data-out="${k}"]`).textContent = `${Math.round(Number(e.target.value) * 100)} %`;
+        view.querySelector(`[data-out="${k}"]`).textContent = `${Math.round(Number(e.target.value) * 100)}${PERCENT}`;
         // effet immédiat pendant le glissement
         const v = Number(e.target.value);
         if (k === 'audio.volume') ctx.synth.setVolume(v);

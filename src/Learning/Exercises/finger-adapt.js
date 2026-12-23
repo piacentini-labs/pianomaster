@@ -11,7 +11,7 @@
 // Limites : l'adaptation est calculée note à note ; elle ne réécrit pas la musique (accords de plus de notes que de
 // doigts disponibles : signalés, à jouer arpégés ou simplifiés).
 
-import { tx, txc } from '../../Core/I18n/i18n.js';
+import { tx, txc, COLON, SEMICOLON } from '../../Core/I18n/i18n.js';
 
 export const ALL_FINGERS = [1, 2, 3, 4, 5];
 const FINGER_NAMES = { 1: txc('doigt', 'pouce'), 2: txc('doigt', 'index'), 3: txc('doigt', 'majeur'), 4: txc('doigt', 'annulaire'), 5: txc('doigt', 'auriculaire') };
@@ -84,11 +84,11 @@ export function adaptationMessage(report, available = {}) {
   const parts = [];
   for (const h of report.hands) {
     const list = parseFingers(available[h]);
-    parts.push(`${h === 'R' ? tx('main droite') : tx('main gauche')} : ${list.join(', ')}`);
+    parts.push(`${h === 'R' ? tx('main droite') : tx('main gauche')}${COLON}${list.join(', ')}`);
   }
-  let text = tx`Doigté adapté à vos doigts disponibles (${parts.join(' ; ')}) : ${report.changed} note${report.changed > 1 ? 's' : ''} avec un autre doigt que le doigté habituel. C'est une adaptation pédagogique, pas le doigté original.`;
+  let text = tx`Doigté adapté à vos doigts disponibles (${parts.join(SEMICOLON)}) : ${report.changed} note${report.changed > 1 ? 's' : ''} avec un autre doigt que le doigté habituel. C'est une adaptation pédagogique, pas le doigté original.`;
   if (report.shifts) text += ` ${tx`${report.shifts} passage${report.shifts > 1 ? 's' : ''} demande${report.shifts > 1 ? 'nt' : ''} de déplacer la main : jouez plus lentement, détaché si nécessaire.`}`;
-  if (report.chordsTooBig) text += ` ${tx`${report.chordsTooBig} accord${report.chordsTooBig > 1 ? tx('s comptent') : ' compte'} plus de notes que de doigts disponibles : jouez-les arpégés, ou utilisez la version simplifiée.`}`;
+  if (report.chordsTooBig) text += ` ${tx`${report.chordsTooBig} accord${report.chordsTooBig > 1 ? tx('s comptent') : tx(' compte')} plus de notes que de doigts disponibles : jouez-les arpégés, ou utilisez la version simplifiée.`}`;
   return text;
 }
 

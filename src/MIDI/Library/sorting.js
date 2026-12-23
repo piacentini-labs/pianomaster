@@ -3,13 +3,13 @@
 // nombre de mains inconnu…) sont TOUJOURS placées à la fin, quel que soit le sens : elles ne se mêlent jamais aux
 // premières lignes. À égalité, l'ordre alphabétique du titre départage (ordre stable et prévisible).
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, COLON, i18n } from '../../Core/I18n/i18n.js';
 
 /** Valeur enregistrée pour un style inconnu : donnée interne, à ne jamais traduire (seul son libellé l'est). */
 /** Genre inconnu : valeur enregistrée dans la base, en français quelle que soit la langue (traduite à l'affichage). */
 export const UNSORTED = 'À trier';
 
-const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+const collator = new Intl.Collator(i18n.language, { sensitivity: 'base', numeric: true });
 const text = (v) => (v == null || String(v).trim() === '' ? null : String(v).trim());
 const num = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 
@@ -42,7 +42,7 @@ export const SORTS = {
 /** Libellé du sens de tri (ex. « Durée : courte → longue »). */
 export function sortLabel(key, dir) {
   const s = SORTS[key] || SORTS.title;
-  return `${s.label} : ${s.dirs[dir === 'desc' ? 1 : 0]}`;
+  return `${s.label}${COLON}${s.dirs[dir === 'desc' ? 1 : 0]}`;
 }
 
 /** Comparateur complet (valeurs manquantes à la fin, titre en départage). */

@@ -2,12 +2,13 @@
 // Les critères des examens sont fixés par le programme (Learning/Progression/levels.js) : aucun réglage personnel ne
 // les modifie. Chaque passage est conservé ; un échec n'efface rien et l'examen peut être repassé à tout moment.
 
-import { i18n, tx } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, COLON, PERCENT } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, el, modal, toast } from '../../Components/ui.js';
 import { staffSvg } from '../../Components/staff.js';
 import { theoryQuestions, theorySummary, placementAdvice } from '../../../Learning/Progression/placement-theory.js';
 import { findLesson, pageOf } from '../../../Learning/Course/registry.js';
+import { levelById } from '../../../Learning/Progression/levels.js';
 import { diagnosticDialog } from '../../Components/progress-diagnostic.js';
 
 /**
@@ -40,7 +41,7 @@ function runTheory(targetId) {
 function theoryBox(t) {
   if (!t) return `<p class="faint" style="margin:8px 0 0">${tx`Partie théorie : non passée.`}</p>`;
   return `<div style="margin-top:10px"><strong style="font-size:.92em">${tx`Théorie, sans jouer : ${t.correct} / ${t.total} réponse${t.total > 1 ? 's' : ''} juste${t.correct > 1 ? 's' : ''}${t.answered < t.total ? ` ${tx`(${t.total - t.answered} sans réponse)`}` : ''}</strong>`}
-    <div class="row wrap" style="gap:6px;margin-top:6px">${t.byLevel.map((x) => `<span class="chip ${x.correct === x.total ? 'on' : ''}">${esc(x.levelTitle)} : ${x.correct} / ${x.total}</span>`).join('')}</div>
+    <div class="row wrap" style="gap:6px;margin-top:6px">${t.byLevel.map((x) => `<span class="chip ${x.correct === x.total ? 'on' : ''}">${esc(levelById(x.levelId)?.title || x.levelTitle)}${COLON}${x.correct} / ${x.total}</span>`).join('')}</div>
     ${t.review.length ? `<p class="muted" style="margin:8px 0 4px;font-size:.9em">${tx`Leçons pour revoir les notions manquées :`}</p><div class="row wrap" style="gap:6px">${t.review.map((x) => `<button class="btn sm" data-golesson="${esc(x.lessonId)}">${icon('book', 13)}${esc(x.lessonTitle)}</button>`).join('')}</div>` : ''}</div>`;
 }
 
@@ -96,7 +97,7 @@ export default {
           const res = latest.get(i);
           // 2.0 : une épreuve réussie lors d'un passage précédent n'est pas reproposée ; elle reste réussie
           const kept = !res && (r.result?.skipped || []).includes(p.id);
-          return `<div class="track-row"><span class="dot" style="background:${res ? (res.passed ? 'var(--success)' : 'var(--danger)') : kept ? 'var(--success)' : 'var(--text-faint)'}"></span><span class="name" style="white-space:normal">${tx`<strong>Épreuve ${i + 1}</strong> · ${esc(p.skill)}`}${res ? ` — ${Math.round(res.accuracy ?? 0)} %${res.reasons?.length ? ` <span class="faint">(${esc(res.reasons.join(' · '))})</span>` : ''}` : kept ? ` <span class="faint">${tx`— déjà réussie lors d'un passage précédent (conservée)`}</span>` : ` <span class="faint">${tx`— non passée`}</span>`}</span></div>`;
+          return `<div class="track-row"><span class="dot" style="background:${res ? (res.passed ? 'var(--success)' : 'var(--danger)') : kept ? 'var(--success)' : 'var(--text-faint)'}"></span><span class="name" style="white-space:normal">${tx`<strong>Épreuve ${i + 1}</strong> · ${esc(p.skill)}`}${res ? ` — ${Math.round(res.accuracy ?? 0)}${PERCENT}${res.reasons?.length ? ` <span class="faint">(${esc(res.reasons.join(' · '))})</span>` : ''}` : kept ? ` <span class="faint">${tx`— déjà réussie lors d'un passage précédent (conservée)`}</span>` : ` <span class="faint">${tx`— non passée`}</span>`}</span></div>`;
         }).join('')}
         ${!placement && r.finished_at && !r.passed && r.result?.remaining?.length ? `<p class="muted" style="margin:8px 0 0">${tx`Il reste à réussir : ${esc(r.result.remaining.map((id) => r.plan.find((p) => p.id === id)?.skill || id).join(', '))}. Le prochain passage ne proposera que ${r.result.remaining.length > 1 ? tx('ces épreuves') : tx('cette épreuve')}.`}</p>` : ''}
         ${placementBox}

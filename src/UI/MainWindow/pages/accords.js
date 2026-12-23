@@ -4,7 +4,7 @@
 // Explorateur : choisir une note de base et une couleur, voir les touches, entendre, comprendre la construction en
 // demi-tons, essayer les renversements, puis jouer l'accord (vérifié note par note).
 
-import { tx } from '../../../Core/I18n/i18n.js';
+import { tx, COLON } from '../../../Core/I18n/i18n.js';
 import lessons from './lessons.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
@@ -142,7 +142,7 @@ function mountExplorer(view, ctx, params) {
     const steps = Array.from({ length: n }, (_, k) => {
       const inv = kind === 'positions' ? k : inversion;
       const order = [...tones.slice(inv), ...tones.slice(0, inv)];
-      return { pitches: chordVoicing(rootIdx, typeId, inv), bass: kind === 'positions' || inversion ? order[0].pc : null, label: `${INVERSION_LABELS[inv]} : ${order.map((t) => (lang() === 'en' ? t.en : t.fr)).join(' – ')}` };
+      return { pitches: chordVoicing(rootIdx, typeId, inv), bass: kind === 'positions' || inversion ? order[0].pc : null, label: `${INVERSION_LABELS[inv]}${COLON}${order.map((t) => (lang() === 'en' ? t.en : t.fr)).join(' – ')}` };
     });
     const all = steps.flatMap((x) => x.pitches);
     $('[data-stage]').classList.add('hidden');

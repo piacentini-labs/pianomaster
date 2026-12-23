@@ -79,6 +79,25 @@ if (code !== REFERENCE) {
   } catch (error) { console.warn(`Langue ${code} illisible : interface en français.`, error); }
 }
 
+// ——— Typographie et ordinaux propres à chaque langue (textes assemblés dans le code) ———
+const french = code === REFERENCE;
+export const COLON = french ? ' : ' : ': ';
+export const SEMICOLON = french ? ' ; ' : '; ';
+/** Signe « pour cent » tel qu'il suit un nombre. */
+export const PERCENT = ['fr', 'de', 'es'].includes(code) ? ' %' : '%';
+const QUOTES = { fr: ['« ', ' »'], de: ['„', '“'], es: ['«', '»'], it: ['«', '»'], pt: ['«', '»'] }[code] || ['“', '”'];
+export const quoted = (s) => QUOTES[0] + s + QUOTES[1];
+/** Rang : « 1re », « 1er », « 2e » ; en anglais « 1st », « 2nd », « 3rd », « 4th »… */
+export function ordinal(n, { feminine = false, language = code } = {}) {
+  if (language === 'fr') return n === 1 ? (feminine ? '1re' : '1er') : `${n}e`;
+  if (language === 'en') return `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'}`;
+  if (language === 'nl') return `${n}e`;
+  if (language === 'de') return `${n}.`;
+  return `${n}${language === 'it' ? '' : '.'}${feminine ? 'ª' : 'º'}`;
+}
+/** Texte sans mot (« {0} : {1} », « 1-2-3 ») : rien à traduire, seulement la ponctuation à adapter. */
+const punctuation = (s) => s.replace(/ ([:;!?])(?= |$|<)/g, '$1').replace(/ %/g, PERCENT).replace(/« ?([^«»]*?) ?»/g, (all, x) => quoted(x));
+
 /** Texte français d'origine → clé de catalogue : espaces et retours à la ligne réduits. */
 export const textKey = (s) => String(s).replace(/[ \t\r\n]+/g, ' ').trim();
 
@@ -92,7 +111,9 @@ export function fillText(text, values) {
   });
 }
 
-const around = (source, text) => /^\s*/.exec(source)[0] + text + (source.trim() ? /\s*$/.exec(source)[0] : '');
+// l'espace qui précède « : » ou « ; » en français n'existe pas dans les autres langues
+const around = (source, text) => (/^[:;!?]/.test(text) ? '' : /^\s*/.exec(source)[0]) + text + (source.trim() ? /\s*$/.exec(source)[0] : '');
+const LETTERS = /\p{L}/u;
 const keys = new WeakMap(); // gabarit → clé (calculée une seule fois)
 
 /**
@@ -102,13 +123,13 @@ const keys = new WeakMap(); // gabarit → clé (calculée une seule fois)
 export function tx(source, ...values) {
   if (typeof source === 'string') {
     const found = texts?.[textKey(source)];
-    return found ? around(source, found) : source;
+    return found ? around(source, found) : !texts || LETTERS.test(source) ? source : punctuation(source);
   }
   if (!texts) return String.raw({ raw: source }, ...values);
   let key = keys.get(source);
   if (key === undefined) { key = source.reduce((a, s, i) => a + (i ? `{${i - 1}}` : '') + s, ''); keys.set(source, key); }
   const found = texts[textKey(key)];
-  return found ? around(key, fillText(found, values)) : String.raw({ raw: source }, ...values);
+  return found ? around(key, fillText(found, values)) : String.raw({ raw: LETTERS.test(key) ? source : source.map(punctuation) }, ...values);
 }
 /** Mot à plusieurs sens (« majeur » : doigt ou mode) : le sens fait partie de la clé, jamais du texte affiché. */
 export const txc = (sense, source) => texts?.[`${sense}::${textKey(source)}`] || source;

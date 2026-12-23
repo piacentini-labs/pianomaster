@@ -6,7 +6,7 @@ import { tx } from '../../Core/I18n/i18n.js';
 import { TEXT_NOTATION } from '../Notes/notes.js';
 import { scaleFingering, arpeggioFingering, FINGERING_SOURCE } from './scales.js';
 
-const LETTERS_FR = ['Do', tx('Ré'), 'Mi', 'Fa', tx('Sol'), 'La', 'Si'];
+const LETTERS_FR = ['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
 const LETTERS_EN = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
 const ACC = { '-2': '𝄫', '-1': '♭', 0: '', 1: '♯', 2: '𝄪' };

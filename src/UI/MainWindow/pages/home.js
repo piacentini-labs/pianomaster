@@ -1,6 +1,6 @@
 // PianoMaster — Accueil : reprise, objectifs du jour, coach, récents et favoris
 
-import { tx } from '../../../Core/I18n/i18n.js';
+import { tx, PERCENT } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, ring, levelBadge, coverStyle, initials, barChart } from '../../Components/ui.js';
 import { recommendations } from '../../../AI/coach.js';
@@ -132,7 +132,7 @@ export default {
         ${[
           ['clock', formatDuration(summary.todaySeconds), tx('Temps aujourd\'hui')],
           ['flame', `${summary.streak} j`, tx`Série (record ${summary.bestStreak} j)`],
-          ['target', summary.performance?.recent != null ? `${Math.round(summary.performance.recent)} %` : '—', tx('Précision récente (10 dernières séances)')],
+          ['target', summary.performance?.recent != null ? `${Math.round(summary.performance.recent)}${PERCENT}` : '—', tx('Précision récente (10 dernières séances)')],
           ['trophy', `${summary.masteredPieces}`, tx`Morceaux maîtrisés · ${doneLessons} leçon${doneLessons > 1 ? 's' : ''}`],
         ].map(([ic, v, l]) => `<div class="card stat-card"><span class="stat-ic">${icon(ic, 22)}</span><div class="stat"><span class="v">${v}</span><span class="l">${l}</span></div></div>`).join('')}
       </div>

@@ -8,7 +8,7 @@
 // étroite : un mot ambigu (« temps », « noire », « blanche ») n'est pas repéré automatiquement, il reste consultable
 // dans la page Lexique et par les termes qui le contiennent (« valeur des notes », « mesure »).
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, COLON } from '../../Core/I18n/i18n.js';
 
 const kb = (low, high, marks, texts = {}, caption = '') => ({ type: 'keyboard', low, high, marks, texts, caption });
 const staff = (clef, notes, caption, extra = {}) => ({ type: 'staff', clef, notes, caption, ...extra });
@@ -130,7 +130,7 @@ export const GLOSSARY = [
     example: tx('Une blanche dure autant que deux noires.'),
     illustration: staff('treble', [{ pitch: 67, dur: 'w', label: '4' }, { bar: true }, { pitch: 67, dur: 'h', label: '2' }, { pitch: 67, dur: 'h', label: '2' }, { bar: true }, { pitch: 67, dur: 'q', label: '1' }, { pitch: 67, dur: 'q', label: '1' }, { pitch: 67, dur: 'e', label: '½' }, { pitch: 67, dur: 'e', label: '½' }, { pitch: 67, dur: 'q', label: '1' }, { bar: true }], tx('Ronde (4 temps), blanches (2), noires (1), croches (½).')),
     demo: { notes: [[67, 0, 3.8], [67, 4, 1.9], [67, 6, 1.9], [67, 8, 0.9], [67, 9, 0.9], [67, 10, 0.45], [67, 10.5, 0.45], [67, 11, 0.9]], bpm: 90, label: tx('Ronde, blanches, noires, croches') } },
-  { id: tx('croche'), term: tx('Croche'), domain: 'rythme', match: tx('(?:doubles? )?croches?'), lesson: 'ry-03',
+  { id: 'croche', term: tx('Croche'), domain: 'rythme', match: tx('(?:doubles? )?croches?'), lesson: 'ry-03',
     short: tx('Note qui dure un demi-temps : deux croches = une noire.'),
     long: tx('On la reconnaît à son crochet (ou à la barre qui relie plusieurs croches). On compte « 1 et 2 et… ». La double croche dure deux fois moins : un quart de temps.'),
     example: tx('« Ti-ti » pour deux croches, « ta » pour une noire.'),
@@ -191,13 +191,13 @@ export const GLOSSARY = [
     example: tx('Do → Mi : Do, Ré, Mi = 3 notes, c\'est une tierce.'),
     illustration: kb(60, 72, { 60: 'mark-root', 64: 'mark-target' }, { 60: '1', 62: '2', 64: '3' }, tx('Do → Mi : on compte 1, 2, 3 → une tierce.')),
     demo: { notes: seq([60, 64], 1, 0.9), bpm: 60, label: tx('Do puis Mi : une tierce') } },
-  { id: tx('tierce'), term: tx('Tierce'), domain: 'intervalles', match: tx('tierces?'), lesson: 'or-05',
+  { id: 'tierce', term: tx('Tierce'), domain: 'intervalles', match: tx('tierces?'), lesson: 'or-05',
     short: tx('Intervalle de trois notes : on saute une touche blanche (Do → Mi).'),
     long: tx('Une tierce majeure fait 4 demi-tons (Do → Mi) ; une tierce mineure, 3 demi-tons (Do → Mi♭). C\'est la tierce qui rend un accord majeur (clair) ou mineur (sombre).'),
     example: tx('Do-Mi, Ré-Fa, Mi-Sol sont des tierces.'),
     illustration: kb(60, 67, { 60: 'mark-root', 64: 'mark-target' }, { 60: tx('Do'), 64: tx('Mi') }, tx('Do → Mi : une tierce.')),
     demo: { notes: [...seq([60, 64], 0.8, 0.7), ...chord([60, 64], 1.8, 1.4)], bpm: 60, label: tx('Do, Mi, puis ensemble') } },
-  { id: tx('quinte'), term: tx('Quinte'), domain: 'intervalles', match: tx('quintes?'), lesson: 'or-05',
+  { id: 'quinte', term: tx('Quinte'), domain: 'intervalles', match: tx('quintes?'), lesson: 'or-05',
     short: tx('Intervalle de cinq notes : Do → Sol.'),
     long: tx('Do, Ré, Mi, Fa, Sol : cinq notes, 7 demi-tons. La quinte sonne « vide » et stable ; elle est dans presque tous les accords.'),
     example: tx('Do-Sol, Ré-La, Fa-Do sont des quintes.'),
@@ -234,7 +234,7 @@ export const GLOSSARY = [
     illustration: kb(57, 72, { 60: 'mark-root', 64: 'mark-scale', 67: 'mark-scale' }, { 60: tx('Do'), 64: tx('Mi'), 67: tx('Sol') }, tx('Do-Mi-Sol : on prend une touche, on en saute une.')),
     demo: { notes: [...seq([60, 64, 67], 0.6, 0.5), ...chord([60, 64, 67], 2, 1.8)], bpm: 60, label: tx('Note par note, puis ensemble') },
     check: { q: tx('Quelles notes forment l\'accord de Do majeur ?'), choices: [tx('Do-Mi-Sol'), tx('Do-Ré-Mi'), tx('Do-Fa-La')], answer: tx('Do-Mi-Sol') } },
-  { id: tx('fondamentale'), term: tx('Fondamentale'), domain: 'accords', match: tx('fondamentales?'), lesson: 'acc-01',
+  { id: 'fondamentale', term: tx('Fondamentale'), domain: 'accords', match: tx('fondamentales?'), lesson: 'acc-01',
     short: tx('La note qui donne son nom à l\'accord ; c\'est sur elle qu\'on le construit.'),
     long: tx('Dans l\'accord de Do majeur (Do-Mi-Sol), la fondamentale est Do. Même si l\'on change l\'ordre des notes, l\'accord garde sa fondamentale.'),
     example: tx('Sol-Si-Ré : accord de Sol, fondamentale Sol.'),
@@ -508,7 +508,7 @@ export function linkTerms(html = '', { skip = [] } = {}) {
 /** Phrase orale qui rappelle un terme (narration : « Petit rappel : … »). */
 export const termReminder = (id) => {
   const t = termById(id);
-  return t ? `${t.term.replace(/ \(.*\)$/, '')} : ${t.short}` : '';
+  return t ? `${t.term.replace(/ \(.*\)$/, '')}${COLON}${t.short}` : '';
 };
 
 /**

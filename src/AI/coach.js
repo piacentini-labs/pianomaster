@@ -1,7 +1,7 @@
 // PianoMaster — Coach pédagogique (intelligence locale, sans connexion)
 // Observe les séances, détecte les difficultés et recommande la suite : leçon, morceau, échauffement, tempo.
 
-import { tx } from '../Core/I18n/i18n.js';
+import { tx, PERCENT } from '../Core/I18n/i18n.js';
 import { nextLesson } from '../Learning/Progression/path.js';
 import { isBlack, noteName } from '../Piano/Notes/notes.js';
 import { pitchMastery, handMastery, measureDifficulties } from '../Learning/Statistics/mastery.js';
@@ -46,7 +46,7 @@ export function analyzeErrors(sessions, settings = {}) {
 }
 
 const HAND_TEXT = { R: tx('main droite'), L: tx('main gauche'), both: tx('deux mains') };
-const pct = (x) => `${Math.round(x)} %`;
+const pct = (x) => `${Math.round(x)}${PERCENT}`;
 
 /**
  * Suite pédagogique d'un morceau après son dernier passage (2.0). `last` : dernière séance jouée ; `twoHands` : le

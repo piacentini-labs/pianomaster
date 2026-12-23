@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { LANGUAGES, REFERENCE, availableLanguages, resolveLanguage, createI18n, catalogEntries, compareCatalogs } from '../../src/Core/I18n/i18n.js';
+import { LANGUAGES, REFERENCE, availableLanguages, selectableLanguages, resolveLanguage, createI18n, catalogEntries, compareCatalogs } from '../../src/Core/I18n/i18n.js';
 import { DEFAULT_SETTINGS, CHOICES, validateSettings } from '../../src/Core/Configuration/defaults.js';
 import { DEXTERITY, dexterityResults } from '../../src/Learning/Exercises/dexterity.js';
 import { degreeChords } from '../../src/Piano/Scales/theory.js';
@@ -15,7 +15,9 @@ const fr = read('fr');
 test('langues : seules les langues complètes et relues sont proposées ; sept langues prévues', () => {
   assert.deepEqual(availableLanguages(), ['fr']);
   assert.deepEqual(Object.keys(LANGUAGES), ['fr', 'en', 'nl', 'de', 'es', 'it', 'pt']);
-  assert.deepEqual(CHOICES['general.language'], ['auto', 'fr']);
+  assert.deepEqual(CHOICES['general.language'], ['auto', 'fr', 'en'], 'langue à l\'essai : réglage gardé, employé seulement en version de travail');
+  assert.deepEqual(selectableLanguages('2.2.0'), ['fr']);
+  assert.deepEqual(selectableLanguages('2.2.0-dev'), ['fr', 'en']);
   for (const code of availableLanguages()) assert.ok(fs.existsSync(path.join(DIR, code, 'interface.json')), code);
 });
 
@@ -31,7 +33,10 @@ test('réglage de langue : ancien fichier accepté, valeur inconnue refusée, no
   assert.equal(DEFAULT_SETTINGS.general.language, 'auto');
   const old = validateSettings({ general: { noteNames: 'en' } });
   assert.deepEqual([old.general.noteNames, old.general.language], ['en', 'auto']);
-  assert.equal(validateSettings({ general: { language: 'en' } }).general.language, 'auto');
+  assert.equal(validateSettings({ general: { language: 'nl' } }).general.language, 'auto');
+  assert.equal(resolveLanguage('en', 'fr-FR', ['fr'], selectableLanguages('2.2.0')), 'fr', 'version publiée : l\'anglais à l\'essai n\'est pas employé');
+  assert.equal(resolveLanguage('auto', 'en-US', ['fr'], selectableLanguages('2.2.0-dev')), 'fr', 'jamais choisi automatiquement');
+  assert.equal(resolveLanguage('en', 'fr-FR', ['fr'], selectableLanguages('2.2.0-dev')), 'en');
 });
 
 test('traduction : variables, pluriels et repli sur le français', () => {

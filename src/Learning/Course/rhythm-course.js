@@ -62,7 +62,7 @@ export function patternWords(p) {
   const words = [];
   for (let i = 0; i < p.length; i++) {
     if (Math.abs(p[i] - T) < 1e-9 && Math.abs((p[i + 1] ?? 0) - T) < 1e-9 && Math.abs((p[i + 2] ?? 0) - T) < 1e-9) { words.push(tx('triolet de croches')); i += 2; continue; }
-    words.push(NAMES[p[i]] || `${p[i]} temps`);
+    words.push(NAMES[p[i]] || tx`${p[i]} temps`);
   }
   return words.join(' – ');
 }
@@ -118,7 +118,7 @@ export const RHYTHM_COURSE = [
     range: [55, 72], pass: 0.65,
     steps: (r) => [
       quiz(tx('Combien de croches dans une blanche ?'), ['4', '2', '8', '1'], '4', tx('Blanche = 2 temps = 4 croches.')),
-      quiz(tx('Comment compter deux croches sur un temps ?'), [tx('« 1 et »'), '« 1, 2 »', '« 1 »', '« 1-2-3 »'], tx('« 1 et »'), tx('La première croche sur le chiffre, la seconde sur « et ».')),
+      quiz(tx('Comment compter deux croches sur un temps ?'), [tx('« 1 et »'), tx('« 1, 2 »'), tx('« 1 »'), tx('« 1-2-3 »')], tx('« 1 et »'), tx('La première croche sur le chiffre, la seconde sur « et ».')),
       hearQ(r, 'eighths', 66),
       ...shuffle(r, RHYTHM_BANKS.eighths).slice(0, 3).map((p) => tap(p, 66, tx('Tapez ce rythme avec croches.'), { barBeats: 4 })),
       byEar(pick(r, RHYTHM_BANKS.eighths), 66, tx('Sans partition : écoutez, puis reproduisez ce rythme avec croches.')),

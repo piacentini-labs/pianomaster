@@ -1,6 +1,6 @@
 // PianoMaster — Gammes : notes, armure, doigtés, démonstration, exercices, accords des degrés, morceaux associés.
 
-import { i18n, tx } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, PERCENT, COLON } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
@@ -85,7 +85,7 @@ export default {
       $('[data-keys]').innerHTML = type === 'chromatic' ? '' : keys().map(([l, a], i) => {
         const sh = scaleSheet(l, a, type);
         const r = results(sh.tonicPc, type);
-        return `<button class="btn ${i === keyIdx ? 'primary' : ''}" data-key="${i}" title="${esc(sh.signature.text)}">${esc(sh.name)}${r ? ` <span class="faint" style="font-size:.8em">${Math.round(r.best)} %</span>` : ''}</button>`;
+        return `<button class="btn ${i === keyIdx ? 'primary' : ''}" data-key="${i}" title="${esc(sh.signature.text)}">${esc(sh.name)}${r ? ` <span class="faint" style="font-size:.8em">${Math.round(r.best)}${PERCENT}</span>` : ''}</button>`;
       }).join('');
     }
 
@@ -171,7 +171,7 @@ export default {
           <p class="muted" style="margin-top:0">${tx`Un <b>accord</b>, ce sont plusieurs notes jouées ensemble. Sur chaque note de la gamme (chaque <b>degré</b>), on peut construire un accord avec les notes de la gamme.`}</p>
           <table class="table-mini"><tr><th>${tx`Degré`}</th><th>${tx`Accord`}</th><th>${tx`Notes`}</th><th>${tx`Anglais`}</th><th></th></tr>${sh.chords.map((c, i) => `<tr><td><strong>${esc(c.roman)}</strong></td><td>${esc(c.fr)}</td><td>${c.notes.map((n) => esc(n.name)).join(' – ')}</td><td>${esc(c.en)}</td><td><button class="icon-btn sm" data-chord="${i}" title="${tx`Écouter`}" aria-label="${tx`Écouter l'accord ${esc(c.fr)}`}">${icon('volume', 14)}</button></td></tr>`).join('')}</table>
           <h3 class="faint" style="font-size:.8em;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px">${tx`Renversements de l'accord de tonique`}</h3>
-          <div class="row wrap">${inversions(tonic).map((inv, i) => `<button class="btn sm" data-inv="${i}">${icon('volume', 13)}${esc(inv.label)} : ${inv.notes.map((n) => esc(n.name)).join(' – ')}</button>`).join('')}</div>
+          <div class="row wrap">${inversions(tonic).map((inv, i) => `<button class="btn sm" data-inv="${i}">${icon('volume', 13)}${esc(inv.label)}${COLON}${inv.notes.map((n) => esc(n.name)).join(' – ')}</button>`).join('')}</div>
           <h3 style="margin:18px 0 6px">${tx`Morceaux associés`}</h3>
           <p class="muted" style="margin-top:0">${tx`La tonalité d'un morceau est <strong>estimée</strong> automatiquement d'après les notes jouées ; elle peut se tromper (modulations, modes, morceaux courts). La colonne « % des notes dans la gamme » indique honnêtement la part des notes réellement comprises dans la gamme : un morceau n'utilise presque jamais uniquement les notes d'une gamme.`}</p>
           ${sameKey.length ? tx`<strong>Tonalité estimée : ${esc(sh.name)}</strong>${sameKey.map(pieceRow).join('')}` : `<p class="muted">${tx`Aucun morceau de la bibliothèque n'est estimé dans cette tonalité.`}</p>`}
@@ -204,7 +204,7 @@ export default {
       $('[data-stage]').classList.add('hidden');
       const host = $('[data-guided]');
       host.classList.remove('hidden');
-      host.innerHTML = `<div class="row wrap" style="margin-bottom:10px;align-items:center">${tx`<strong>Pas à pas — ${esc(sh.name)}, ${left ? 'main gauche' : 'main droite'}</strong>`}<span class="spacer"></span>
+      host.innerHTML = `<div class="row wrap" style="margin-bottom:10px;align-items:center">${tx`<strong>Pas à pas — ${esc(sh.name)}, ${left ? tx('main gauche') : tx('main droite')}</strong>`}<span class="spacer"></span>
         <div class="seg" data-dirs>${[['up', tx('Montée')], ['both', tx('Montée et descente')]].map(([v, l]) => `<button data-dir="${v}" class="${direction === v ? 'on' : ''}">${l}</button>`).join('')}</div>
         <div class="seg" data-ghands>${[['R', tx('Main droite')], ['L', tx('Main gauche')]].map(([v, l]) => `<button data-ghand="${v}" class="${(left ? 'L' : 'R') === v ? 'on' : ''}">${l}</button>`).join('')}</div>
         <button class="btn sm ghost" data-guided-stop>${icon('x', 14)}${tx`Fermer`}</button></div><div data-guided-body></div>`;

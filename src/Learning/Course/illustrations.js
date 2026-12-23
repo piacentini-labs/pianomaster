@@ -6,7 +6,7 @@
 // Classes : mark-root (violet, repère principal), mark-scale (bleu), mark-group (vert), mark-target (jaune, à jouer).
 // Les clés `explain` suivent l'ordre des blocs de l'explication (lessonBlocks) ; le test « cours-guide » le vérifie.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, ordinal } from '../../Core/I18n/i18n.js';
 
 const BLACK2 = [49, 51, 61, 63, 73, 75]; // groupes de deux touches noires (Do♯, Ré♯)
 const BLACK3 = [54, 56, 58, 66, 68, 70, 78, 80, 82]; // groupes de trois (Fa♯, Sol♯, La♯)
@@ -105,7 +105,7 @@ export const ILLUSTRATIONS = {
   'cours-15': {
     explain: [
       { type: 'keyboard', low: 59, high: 74, marks: { 64: 'mark-scale', 67: 'mark-scale', 72: 'mark-root' }, names: [64, 67, 72], caption: tx('Mi-Sol-Do : les mêmes notes que Do-Mi-Sol, dans un autre ordre.') },
-      { type: 'staff', clef: 'treble', notes: [{ pitches: [60, 64, 67], dur: 'w', label: tx('fond.') }, { pitches: [64, 67, 72], dur: 'w', label: '1er' }, { pitches: [67, 72, 76], dur: 'w', label: '2e' }], caption: tx('État fondamental, 1er renversement, 2e renversement : la note du bas change à chaque fois.') },
+      { type: 'staff', clef: 'treble', notes: [{ pitches: [60, 64, 67], dur: 'w', label: tx('fond.') }, { pitches: [64, 67, 72], dur: 'w', label: ordinal(1) }, { pitches: [67, 72, 76], dur: 'w', label: ordinal(2) }], caption: tx('État fondamental, 1er renversement, 2e renversement : la note du bas change à chaque fois.') },
       { type: 'keyboard', low: 57, high: 72, marks: { 60: 'mark-root', 64: 'mark-dim', 67: 'mark-dim', 65: 'mark-target', 69: 'mark-target' }, texts: { 60: tx('Do'), 64: tx('Mi'), 65: tx('Fa'), 67: tx('Sol'), 69: tx('La') }, caption: tx('De Do-Mi-Sol à Do-Fa-La : Do reste, Mi monte à Fa, Sol monte à La.') },
     ],
   },
@@ -121,7 +121,7 @@ export const ILLUSTRATIONS = {
   'solf-02': { explain: [{ type: 'staff', clef: 'bass', notes: [{ pitch: 53, dur: 'w', label: tx('Fa') }, { pitch: 48, dur: 'w', label: tx('Do') }, { pitch: 60, dur: 'w', label: tx('Do central') }], caption: tx('Clé de fa : ses deux points encadrent la 4e ligne, celle du Fa.') }] },
   'solf-03': { explain: [{ type: 'staff', clef: 'treble', notes: [{ pitch: 60, dur: 'w', label: tx('Do') }, { pitch: 81, dur: 'w', label: tx('La') }], caption: tx('Lignes supplémentaires : Do central sous la portée, La aigu au-dessus.') }] },
   'ry-02': { explain: [{ type: 'staff', clef: 'treble', time: [4, 4], notes: [{ pitch: 71, dur: 'w', label: '1-2-3-4' }, { bar: true }, { pitch: 71, dur: 'h', label: '1-2' }, { pitch: 71, dur: 'h', label: '3-4' }, { bar: true }, { pitch: 71, dur: 'q', label: '1' }, { pitch: 71, dur: 'q', label: '2' }, { pitch: 71, dur: 'q', label: '3' }, { pitch: 71, dur: 'q', label: '4' }, { bar: true }], caption: tx('Une ronde, deux blanches, quatre noires : chaque mesure dure 4 temps.') }] },
-  'ry-03': { explain: [{ type: 'staff', clef: 'treble', time: [4, 4], notes: [{ pitch: 71, dur: 'q', label: '1' }, { pitch: 71, dur: 'e', label: '2' }, { pitch: 71, dur: 'e', label: 'et' }, { pitch: 71, dur: 'q', label: '3' }, { pitch: 71, dur: 'e', label: '4' }, { pitch: 71, dur: 'e', label: 'et' }, { bar: true }], caption: tx('Deux croches = une noire : on compte « 2 et », « 4 et ».') }] },
+  'ry-03': { explain: [{ type: 'staff', clef: 'treble', time: [4, 4], notes: [{ pitch: 71, dur: 'q', label: '1' }, { pitch: 71, dur: 'e', label: '2' }, { pitch: 71, dur: 'e', label: tx('et') }, { pitch: 71, dur: 'q', label: '3' }, { pitch: 71, dur: 'e', label: '4' }, { pitch: 71, dur: 'e', label: tx('et') }, { bar: true }], caption: tx('Deux croches = une noire : on compte « 2 et », « 4 et ».') }] },
   'ry-05': { explain: [{ type: 'staff', clef: 'treble', time: [4, 4], notes: [{ pitch: 71, dur: 'q', label: '1' }, { rest: true, dur: 'q', label: '(2)' }, { pitch: 71, dur: 'q', label: '3' }, { rest: true, dur: 'q', label: '(4)' }, { bar: true }, { rest: true, dur: 'h', label: '(1-2)' }, { pitch: 71, dur: 'h', label: '3-4' }, { bar: true }], caption: tx('Soupirs (1 temps) et demi-pause (2 temps) : on ne joue pas, mais on compte.') }] },
   'ry-06': { explain: [{ type: 'staff', clef: 'treble', time: [3, 4], notes: [{ pitch: 71, dur: 'hd', label: '1-2-3' }, { bar: true }, { pitch: 71, dur: 'qd', label: tx('1 et') }, { pitch: 71, dur: 'e', label: '2' }, { pitch: 71, dur: 'q', label: '3' }, { bar: true }], caption: tx('Blanche pointée = 3 temps ; noire pointée (1 temps ½) suivie d\'une croche.') }] },
   'ga-02': { explain: [{ type: 'keyboard', low: 60, high: 72, marks: { 60: 'mark-root', 62: 'mark-scale', 64: 'mark-scale', 65: 'mark-target', 67: 'mark-scale', 69: 'mark-scale', 71: 'mark-scale', 72: 'mark-target' }, texts: { 62: 'T', 64: 'T', 65: '½', 67: 'T', 69: 'T', 71: 'T', 72: '½' }, caption: tx('Sur chaque touche, l\'écart avec la note précédente : T (ton) ou ½ (demi-ton, en jaune).') }] },

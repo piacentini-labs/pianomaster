@@ -2,7 +2,7 @@
 // Démarrage, fenêtre, sécurité, accès MIDI, services (base, bibliothèque, sauvegardes, Knowledge Base) et canal IPC.
 
 import { appRoot, pkg, portableDir, dataDir, personalDir, candidate, usesPersonalData, refused, languageFor } from './demarrage.js'; // en premier : fixe la langue
-import { i18n, t, tx } from '../I18n/i18n.js';
+import { i18n, t, tx, selectableLanguages } from '../I18n/i18n.js';
 import { app, BrowserWindow, ipcMain, dialog, shell, session, Menu, nativeTheme, screen } from 'electron';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -712,6 +712,9 @@ function registerIpc() {
     nativeTheme.themeSource = themeSourceOf(s.interface.theme);
     return s;
   });
+  // langue : fixée au démarrage ; en changer redémarre l'application
+  handle('app:language', () => ({ current: i18n.language, wanted: languageFor(settings.get().general.language), languages: selectableLanguages(pkg.version) }));
+  handle('app:restart', () => { setTimeout(() => { app.relaunch(); app.quit(); }, 300); return true; });
   handle('settings:reset', (category) => settings.reset(category));
   handle('settings:export', async () => {
     const r = await dialog.showSaveDialog(win, { defaultPath: 'pianomaster-parametres.json', filters: [{ name: tx('Paramètres'), extensions: ['json'] }] });
@@ -814,7 +817,7 @@ function registerIpc() {
     const safe = String(name || tx('Exercice')).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 120);
     const file = path.join(dir, `${safe}.mid`);
     await fsp.writeFile(file, Buffer.from(bytes));
-    return library.importPaths([file], { source: 'exercise', metaFor: () => ({ title: safe, genre: tx('Exercices') }) });
+    return library.importPaths([file], { source: 'exercise', metaFor: () => ({ title: safe, genre: 'Exercices' }) }); // genre enregistré en français, traduit à l'affichage
   });
   handle('midi:saveFile', async ({ bytes, name }) => {
     const r = await dialog.showSaveDialog(win, { defaultPath: `${String(name || 'exercice').replace(/[\\/:*?"<>|]+/g, ' ')}.mid`, filters: [{ name: tx('Fichier MIDI'), extensions: ['mid'] }] });
@@ -1106,7 +1109,7 @@ function registerIpc() {
       tx`Diagnostic PianoMaster ${pkg.version} — ${new Date().toISOString()}`,
       tx`Système : ${process.platform} ${process.arch} (${os.release()}) · Electron ${process.versions.electron} · Chrome ${process.versions.chrome} · Node ${process.versions.node}`,
       tx`Mémoire : ${Math.round(os.totalmem() / 1048576)} Mo · écrans : ${screen.getAllDisplays().map((d) => `${d.size.width}×${d.size.height} (×${d.scaleFactor})`).join(', ')}`,
-      tx`Langue : ${app.getLocale()} · empaqueté : ${app.isPackaged ? 'oui' : 'non'}`,
+      tx`Langue : ${app.getLocale()} · empaqueté : ${app.isPackaged ? tx('oui') : tx('non')}`,
       '', tx('— Interface (MIDI, audio, base) —'), String(client).slice(0, 8000),
       '', tx`— Journal (${lines.length} dernières lignes) —`, ...lines,
     ].join('\n');

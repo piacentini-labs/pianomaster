@@ -3,7 +3,7 @@
 // produit par le synthétiseur de PianoMaster (« Réécouter » à volonté). `melodic: true` : notes l'une après l'autre ;
 // sinon ensemble (accord). Les étapes « seq » avec écoute sont des dictées : écouter, puis rejouer.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, COLON } from '../../Core/I18n/i18n.js';
 import { quiz, shuffle, pick, choicesWith, noteLabel, pitchLabel } from './course.js';
 
 const listenQ = (prompt, choices, answer, explain, notes, melodic = true, extra = {}) => quiz(prompt, choices, answer, explain, { listen: notes, melodic, ...extra });
@@ -52,7 +52,7 @@ export const EAR_COURSE = [
         const d = pick(r, i < 3 ? [5, 7, 12] : [1, 2, 3, 4]);
         const b = kind === 'same' ? a : kind === 'up' ? a + d : a - d;
         const ans = kind === 'same' ? tx('Identique') : kind === 'up' ? tx('Plus aiguë') : tx('Plus grave');
-        out.push(listenQ(tx('La seconde note est…'), [tx('Plus aiguë'), tx('Plus grave'), tx('Identique')], ans, tx`${noteLabel(a, true)} puis ${noteLabel(b, true)}${kind === 'same' ? tx(' : la même note.') : ` ${tx`: ${d} demi-ton${d > 1 ? 's' : ''} plus ${kind === 'up' ? tx('haut') : tx('bas')}.`}`}`, [a, b]));
+        out.push(listenQ(tx('La seconde note est…'), [tx('Plus aiguë'), tx('Plus grave'), tx('Identique')], ans, tx`${noteLabel(a, true)} puis ${noteLabel(b, true)}${kind === 'same' ? tx(' : la même note.') : tx` : ${d} demi-ton${d > 1 ? 's' : ''} plus ${kind === 'up' ? tx('haut') : tx('bas')}.`}`, [a, b]));
       }
       // reproduire : la première note est montrée, la seconde (proche, touche blanche) se retrouve à l'oreille
       for (let i = 0; i < 2; i++) {
@@ -81,7 +81,7 @@ export const EAR_COURSE = [
       };
       for (const name of shuffle(r, [...Object.keys(shapes), ...Object.keys(shapes)]).slice(0, 6)) {
         const s = pick(r, [55, 57, 60, 62, 65]);
-        out.push(listenQ(tx('Quel est le dessin de cette mélodie ?'), Object.keys(shapes), name, `${shapes[name](s).map((p) => pitchLabel(p % 12)).join(' – ')} : ${name.toLowerCase()}.`, shapes[name](s)));
+        out.push(listenQ(tx('Quel est le dessin de cette mélodie ?'), Object.keys(shapes), name, `${shapes[name](s).map((p) => pitchLabel(p % 12)).join(' – ')}${COLON}${name.toLowerCase()}.`, shapes[name](s)));
       }
       // du contour à la mélodie : rejouer une « colline » ou une « vallée » à partir de Do
       const shape = pick(r, [tx('Monte puis descend'), tx('Descend puis remonte')]);
@@ -169,7 +169,7 @@ export const EAR_COURSE = [
         const q = pick(r, ['maj', 'min']);
         const root = pick(r, [53, 55, 57, 60, 62, 64]);
         const notes = CHORD[q].map((x) => root + x);
-        out.push(listenQ(i % 2 ? tx('Accord arpégé : majeur ou mineur ?') : tx('Accord : majeur ou mineur ?'), [tx('Majeur'), tx('Mineur')], CHORD_NAME[q], `${pitchLabel(root % 12)} ${CHORD_NAME[q].toLowerCase()} : ${notes.map((p) => pitchLabel(p % 12)).join(' – ')}.`, notes, Boolean(i % 2)));
+        out.push(listenQ(i % 2 ? tx('Accord arpégé : majeur ou mineur ?') : tx('Accord : majeur ou mineur ?'), [tx('Majeur'), tx('Mineur')], CHORD_NAME[q], `${pitchLabel(root % 12)} ${CHORD_NAME[q].toLowerCase()}${COLON}${notes.map((p) => pitchLabel(p % 12)).join(' – ')}.`, notes, Boolean(i % 2)));
       }
       // rejouer l'accord entendu : la fondamentale est montrée, la tierce (majeure ou mineure) se trouve à l'oreille
       const q = pick(r, ['maj', 'min']);

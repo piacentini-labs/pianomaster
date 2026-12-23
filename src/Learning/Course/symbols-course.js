@@ -3,7 +3,7 @@
 // pédale et ornements, phrasé. Les étapes « vélocité » (jouer doucement / fort) demandent un clavier MIDI sensible à la
 // force de frappe : sans lui, elles peuvent être passées sans être comptées.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, COLON } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith } from './course.js';
 
 export const DYNAMICS = [
@@ -108,7 +108,7 @@ export const SYMBOLS_COURSE = [
     range: [55, 72], pass: 0.7,
     steps: (r) => {
       const out = [];
-      for (const [sym, it, fr] of shuffle(r, DYNAMICS).slice(0, 3)) out.push(quiz(tx`Que signifie « ${sym} » ?`, choicesWith(r, fr, DYNAMICS.map((d) => d[2])), fr, `${sym} = ${it} : ${fr}.`));
+      for (const [sym, it, fr] of shuffle(r, DYNAMICS).slice(0, 3)) out.push(quiz(tx`Que signifie « ${sym} » ?`, choicesWith(r, fr, DYNAMICS.map((d) => d[2])), fr, `${sym} = ${it}${COLON}${fr}.`));
       for (let i = 0; i < 2; i++) {
         const [a, b] = shuffle(r, DYNAMICS.map((_, k) => k)).slice(0, 2);
         out.push(quiz(tx`Laquelle est la plus forte ?`, [DYNAMICS[a][0], DYNAMICS[b][0]], DYNAMICS[Math.max(a, b)][0], tx('Du plus doux au plus fort : pp, p, mp, mf, f, ff.')));
@@ -158,7 +158,7 @@ export const SYMBOLS_COURSE = [
     objective: tx('Suivre correctement les barres de reprise et les fins différentes.'),
     explain: `<p>${tx`Les <strong>barres de reprise</strong> 𝄆 … 𝄇 encadrent un passage à jouer deux fois. S'il n'y a pas de barre ouvrante, on reprend depuis le début. Les <strong>cases de 1re et 2e fois</strong> ([1. et [2.) donnent deux fins différentes : la première fois on joue la case 1, puis on reprend ; la seconde fois on <strong>saute</strong> la case 1 et on joue la case 2.`}</p>`,
     demo: [], range: [55, 72], pass: 0.7,
-    steps: (r) => [repeatQuestion(r, tx('simple')), repeatQuestion(r, 'volta'), repeatQuestion(r, tx('simple')), repeatQuestion(r, 'volta'),
+    steps: (r) => [repeatQuestion(r, 'simple'), repeatQuestion(r, 'volta'), repeatQuestion(r, 'simple'), repeatQuestion(r, 'volta'),
       quiz(tx('Une barre de reprise 𝄇 sans barre ouvrante avant elle : on reprend…'), [tx('depuis le début'), tx('depuis la mesure précédente'), tx('jamais'), tx('à la fin')], tx('depuis le début'), tx('Sans 𝄆, la reprise part du début du morceau.'))],
     practice: [],
   },
@@ -205,7 +205,7 @@ export const SYMBOLS_COURSE = [
     demo: [], range: [55, 72], pass: 0.7,
     steps: (r) => {
       const out = [];
-      for (const [t, fr] of shuffle(r, TEMPI).slice(0, 3)) out.push(quiz(tx`Que signifie « ${t} » ?`, choicesWith(r, fr, TEMPI.map((x) => x[1])), fr, `${t} : ${fr}.`));
+      for (const [t, fr] of shuffle(r, TEMPI).slice(0, 3)) out.push(quiz(tx`Que signifie « ${t} » ?`, choicesWith(r, fr, TEMPI.map((x) => x[1])), fr, `${t}${COLON}${fr}.`));
       for (let i = 0; i < 2; i++) {
         const [a, b] = shuffle(r, TEMPI.map((_, k) => k)).slice(0, 2);
         out.push(quiz(tx('Lequel est le plus rapide ?'), [TEMPI[a][0], TEMPI[b][0]], TEMPI[Math.max(a, b)][0], tx`Du plus lent au plus rapide : ${TEMPI.map((x) => x[0]).join(', ')}.`));

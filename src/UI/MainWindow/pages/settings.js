@@ -1,6 +1,6 @@
 // PianoMaster — Paramètres (par profil) : apparence, couleurs, piano, MIDI, apprentissage, sauvegardes…
 
-import { i18n, LANGUAGES, availableLanguages, tx } from '../../../Core/I18n/i18n.js';
+import { i18n, LANGUAGES, tx, PERCENT } from '../../../Core/I18n/i18n.js';
 import { createNarrator } from '../../Components/voice.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, el, modal, toast, confirmDialog, switchHtml } from '../../Components/ui.js';
@@ -19,6 +19,7 @@ import { NOTE_PALETTES } from '../../../Piano/Visualisation/stage.js';
 import { childModePatch } from '../../../Core/Configuration/child-mode.js';
 
 let VOICES = [];
+let LANGS = []; // langues que cette version permet de choisir
 const SECTIONS = [
   { id: 'appearance', label: tx('Apparence'), icon: 'palette' },
   { id: 'display', label: tx('Affichage du piano'), icon: 'piano' },
@@ -42,7 +43,7 @@ function rowsFor(section, ctx) {
     case 'appearance': return [
       { key: 'interface.childMode', label: tx('Mode enfant'), desc: tx('Interface simplifiée et colorée, textes plus grands, couleurs des notes identiques à celles des touches, consignes courtes, parties de jeux plus courtes, aucune pénalité qui fait reculer. Vos réglages actuels sont mémorisés et restaurés à la désactivation. Aucune publicité, aucune donnée envoyée en ligne.'), type: 'switch' },
       { key: 'interface.radius', label: tx('Arrondi des angles'), type: 'range', min: 0, max: 24, step: 1, format: (v) => `${v} px` },
-      { key: 'interface.fontScale', label: tx('Taille des textes'), type: 'range', min: 0.85, max: 1.35, step: 0.05, format: (v) => `${Math.round(v * 100)} %` },
+      { key: 'interface.fontScale', label: tx('Taille des textes'), type: 'range', min: 0.85, max: 1.35, step: 0.05, format: (v) => `${Math.round(v * 100)}${PERCENT}` },
       { key: 'interface.density', label: tx('Densité'), type: 'select', options: opt([['comfortable', tx('Confortable')], ['compact', tx('Compacte')]]) },
       { key: 'interface.animations', label: tx('Animations et transitions'), type: 'switch' },
       { key: 'interface.sidebarCollapsed', label: tx('Menu latéral réduit'), type: 'switch' },
@@ -53,15 +54,15 @@ function rowsFor(section, ctx) {
     case 'display': return [
       { key: 'display.fallSeconds', label: tx('Vitesse de défilement'), desc: tx('Nombre de secondes de musique visibles au-dessus du clavier.'), type: 'range', min: 1, max: 8, step: 0.5, format: (v) => `${v} s` },
       { key: 'display.keyboardHeight', label: tx('Hauteur du clavier'), type: 'range', min: 80, max: 260, step: 10, format: (v) => `${v} px` },
-      { key: 'display.keyboardWidth', label: tx('Largeur occupée par le clavier'), desc: tx('Réduisez-la pour un clavier moins étiré sur un très grand écran (le clavier reste centré).'), type: 'range', min: 40, max: 100, step: 5, format: (v) => `${v} %` },
+      { key: 'display.keyboardWidth', label: tx('Largeur occupée par le clavier'), desc: tx('Réduisez-la pour un clavier moins étiré sur un très grand écran (le clavier reste centré).'), type: 'range', min: 40, max: 100, step: 5, format: (v) => `${v}${PERCENT}` },
       { key: 'display.keyboardRange', label: tx('Plage de notes affichée'), desc: tx('Moins de touches = notes plus larges. Réglable aussi pendant la lecture (bouton loupe : clavier complet, automatique, première note et nombre de touches, déplacement vers les graves ou les aigus). La plage affichée ne dépend pas de votre clavier MIDI : seules les notes visibles changent.'), type: 'select', options: RANGE_MODES.map(([value, label]) => ({ value, label })) },
       { key: 'display.rangeLow', label: tx('Plage personnalisée : note la plus grave'), type: 'range', min: 0, max: 127, step: 1, format: pitchLabel },
       { key: 'display.rangeHigh', label: tx('Plage personnalisée : note la plus aiguë'), type: 'range', min: 0, max: 127, step: 1, format: pitchLabel },
       { key: 'display.rangeFollow', label: tx('Recentrer la plage sur les notes à jouer'), desc: tx('Pour les plages de 1 à 5 octaves et « ajustée » : la plage suit le morceau.'), type: 'switch' },
       { key: 'display.rangeLocked', label: tx('Plage verrouillée'), type: 'switch' },
       { key: 'display.seekStep', label: tx('Pas de l\'avance / du retour rapide'), type: 'range', min: 1, max: 30, step: 1, format: (v) => `${v} s` },
-      // proposé seulement lorsqu'une deuxième langue est complète et relue (Core/I18n/i18n.js)
-      ...(availableLanguages().length > 1 ? [{ key: 'general.language', label: tx('Langue'), desc: tx('Langue de l\'interface. Le nom des notes se règle séparément.'), type: 'select', options: [['auto', tx('Langue du système')], ...availableLanguages().map((c) => [c, LANGUAGES[c].name])] }] : []),
+      // proposé seulement lorsqu'une deuxième langue peut être choisie dans cette version (Core/I18n/langues.js)
+      ...(LANGS.length > 1 ? [{ key: 'general.language', label: tx('Langue'), desc: tx('Langue de l\'interface et des leçons. Le nom des notes se règle séparément.'), type: 'select', options: opt([['auto', tx('Langue du système')], ...LANGS.map((c) => [c, LANGUAGES[c].available ? LANGUAGES[c].name : tx`${LANGUAGES[c].name} (essai, traduction à relire)`])]) }] : []),
       { key: 'general.noteNames', label: tx('Notation des notes'), desc: tx('Système utilisé partout (clavier, notes qui tombent, consignes, statistiques). « Aucun » masque les noms pendant le jeu ; les leçons et statistiques emploient alors le solfège.'), type: 'select', options: opt(NOTATIONS) },
       { key: 'general.octaveStyle', label: tx('Numérotation des octaves'), desc: tx('Le Do central (n° MIDI 60) s\'appelle C4 / Do4 en notation internationale, Do3 dans l\'usage français traditionnel.'), type: 'select', options: opt(OCTAVE_STYLES) },
       { key: 'display.keyLabels', label: tx('Repères sur le clavier'), desc: tx('Indépendant de la notation : aucun repère, les Do avec leur numéro d\'octave, toutes les touches blanches, ou toutes les touches (les noires portent leurs deux noms : dièse et bémol, par exemple Do♯ / Ré♭).'), type: 'select', options: opt([['none', tx('Aucun')], ['c', tx('Les Do (repères d\'octave)')], ['all', tx('Toutes les touches blanches')], ['every', tx('Toutes les touches (blanches et noires)')]]) },
@@ -83,12 +84,12 @@ function rowsFor(section, ctx) {
     ];
     case 'midi': return [
       { key: 'audio.instrument', label: tx('Instrument du synthétiseur'), type: 'select', options: INSTRUMENTS.map((i) => ({ value: i.id, label: i.label })) },
-      { key: 'audio.volume', label: tx('Volume général'), type: 'range', min: 0, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)} %` },
-      { key: 'audio.musicVolume', label: tx('Volume de la musique'), desc: tx('Notes jouées par le logiciel.'), type: 'range', min: 0, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)} %` },
-      { key: 'audio.userVolume', label: tx('Volume de mon jeu'), desc: tx('Notes jouées au clavier (MIDI, ordinateur, souris).'), type: 'range', min: 0, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)} %` },
+      { key: 'audio.volume', label: tx('Volume général'), type: 'range', min: 0, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)}${PERCENT}` },
+      { key: 'audio.musicVolume', label: tx('Volume de la musique'), desc: tx('Notes jouées par le logiciel.'), type: 'range', min: 0, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)}${PERCENT}` },
+      { key: 'audio.userVolume', label: tx('Volume de mon jeu'), desc: tx('Notes jouées au clavier (MIDI, ordinateur, souris).'), type: 'range', min: 0, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)}${PERCENT}` },
       { key: 'audio.muted', label: tx('Son coupé'), type: 'switch' },
-      { key: 'audio.reverb', label: tx('Réverbération'), type: 'range', min: 0, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)} %` },
-      { key: 'audio.metronomeVolume', label: tx('Volume du métronome'), type: 'range', min: 0, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)} %` },
+      { key: 'audio.reverb', label: tx('Réverbération'), type: 'range', min: 0, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)}${PERCENT}` },
+      { key: 'audio.metronomeVolume', label: tx('Volume du métronome'), type: 'range', min: 0, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)}${PERCENT}` },
       { key: 'audio.output', label: tx('Sortie du son'), type: 'select', options: opt([['synth', tx('Synthétiseur intégré')], ['midi', tx('Sortie MIDI uniquement')], ['both', tx('Les deux')]]) },
       { key: 'midi.input', label: tx('Entrée MIDI'), type: 'select', options: [{ value: 'all', label: tx('Tous les claviers connectés') }, ...ctx.devices.list().inputs.map((d) => ({ value: d.id, label: d.name }))] },
       { key: 'midi.output', label: tx('Sortie MIDI'), type: 'select', options: [{ value: 'none', label: tx('Aucune') }, ...ctx.devices.list().outputs.map((d) => ({ value: d.id, label: d.name }))] },
@@ -108,9 +109,9 @@ function rowsFor(section, ctx) {
       { key: 'learning.countIn', label: tx('Décompte avant de jouer'), desc: tx('Quelques temps comptés avant que la musique démarre.'), type: 'switch' },
       { key: 'learning.playOtherHands', label: tx('L\'ordinateur joue l\'autre main'), desc: tx('Quand vous travaillez une seule main, vous entendez quand même le morceau complet.'), type: 'switch' },
       { key: 'learning.guideSound', label: tx('Guide sonore : PianoMaster joue aussi mes notes'), desc: tx('Aide à l\'oreille ; à désactiver pour vérifier que vous jouez seul.'), type: 'switch' },
-      { key: 'learning.tempoStart', label: tx('Vitesse de départ en mode Jeu'), desc: tx('Vitesse proposée à l\'ouverture d\'un morceau en mode Jeu (100 % = tempo d\'origine).'), type: 'range', min: 20, max: 100, step: 5, format: (v) => `${v} %` },
-      { key: 'learning.tempoStep', label: tx('Boucle intelligente : accélération après une réussite'), type: 'range', min: 1, max: 30, step: 1, format: (v) => `+${v} %` },
-      { key: 'learning.loopThreshold', label: tx('Boucle intelligente : précision pour réussir un passage'), type: 'range', min: 50, max: 100, step: 5, format: (v) => `${v} %` },
+      { key: 'learning.tempoStart', label: tx('Vitesse de départ en mode Jeu'), desc: tx('Vitesse proposée à l\'ouverture d\'un morceau en mode Jeu (100 % = tempo d\'origine).'), type: 'range', min: 20, max: 100, step: 5, format: (v) => `${v}${PERCENT}` },
+      { key: 'learning.tempoStep', label: tx('Boucle intelligente : accélération après une réussite'), type: 'range', min: 1, max: 30, step: 1, format: (v) => `+${v}${PERCENT}` },
+      { key: 'learning.loopThreshold', label: tx('Boucle intelligente : précision pour réussir un passage'), type: 'range', min: 50, max: 100, step: 5, format: (v) => `${v}${PERCENT}` },
       { key: 'learning.loopSuccesses', label: tx('Boucle intelligente : réussites à pleine vitesse pour terminer'), type: 'range', min: 1, max: 10, step: 1, format: (v) => `${v}` },
       { key: 'learning.autoSlowDown', label: tx('Boucle intelligente : ralentir après un échec'), type: 'switch' },
       { key: 'learning.splitPoint', label: tx('Partage des mains (fichier à une seule piste)'), desc: tx('Notes à partir de cette note : main droite ; en dessous : main gauche.'), type: 'range', min: 48, max: 72, step: 1, format: pitchLabel },
@@ -127,13 +128,13 @@ function rowsFor(section, ctx) {
     ];
     case 'coach': return [
       { key: 'learning.adaptiveTempo', label: tx('Tempo adaptatif'), desc: tx('Après chaque passage joué (boucle A–B, morceau entier) : accélère après plusieurs réussites, ralentit après plusieurs échecs. La boucle intelligente garde ses propres règles.'), type: 'switch' },
-      { key: 'learning.adaptThreshold', label: tx('Réussite à partir de'), type: 'range', min: 50, max: 100, step: 5, format: (v) => `${v} %` },
+      { key: 'learning.adaptThreshold', label: tx('Réussite à partir de'), type: 'range', min: 50, max: 100, step: 5, format: (v) => `${v}${PERCENT}` },
       { key: 'learning.adaptRaiseAfter', label: tx('Accélérer après… réussites'), type: 'range', min: 1, max: 10, step: 1, format: (v) => `${v}` },
-      { key: 'learning.adaptFailBelow', label: tx('Échec en dessous de'), type: 'range', min: 10, max: 95, step: 5, format: (v) => `${v} %` },
+      { key: 'learning.adaptFailBelow', label: tx('Échec en dessous de'), type: 'range', min: 10, max: 95, step: 5, format: (v) => `${v}${PERCENT}` },
       { key: 'learning.adaptLowerAfter', label: tx('Ralentir après… échecs'), type: 'range', min: 1, max: 10, step: 1, format: (v) => `${v}` },
-      { key: 'learning.adaptStep', label: tx('Pas de vitesse'), type: 'range', min: 1, max: 30, step: 1, format: (v) => `${v} %` },
-      { key: 'learning.adaptMin', label: tx('Vitesse minimale'), type: 'range', min: 10, max: 100, step: 5, format: (v) => `${v} %` },
-      { key: 'learning.adaptMax', label: tx('Vitesse maximale'), type: 'range', min: 50, max: 200, step: 5, format: (v) => `${v} %` },
+      { key: 'learning.adaptStep', label: tx('Pas de vitesse'), type: 'range', min: 1, max: 30, step: 1, format: (v) => `${v}${PERCENT}` },
+      { key: 'learning.adaptMin', label: tx('Vitesse minimale'), type: 'range', min: 10, max: 100, step: 5, format: (v) => `${v}${PERCENT}` },
+      { key: 'learning.adaptMax', label: tx('Vitesse maximale'), type: 'range', min: 50, max: 200, step: 5, format: (v) => `${v}${PERCENT}` },
       { key: 'learning.fadeNames', label: tx('Masquer progressivement les noms des notes'), desc: tx('Selon votre progression sur le morceau : tous visibles jusqu\'à 20 %, aucun à partir de 80 %.'), type: 'switch' },
     ];
     case 'recording': return [
@@ -160,7 +161,7 @@ function rowsFor(section, ctx) {
     case 'accessibility': return [
       { key: 'accessibility.highContrast', label: tx('Contraste élevé'), type: 'switch' },
       { key: 'accessibility.reduceMotion', label: tx('Réduire les animations'), desc: tx('Supprime flammes, halos, particules et transitions. Si Windows demande déjà moins d\'animations (Accessibilité › Effets visuels), PianoMaster s\'y conforme automatiquement.'), type: 'switch' },
-      { key: 'accessibility.zoom', label: tx('Zoom de l\'interface'), type: 'range', min: 0.8, max: 1.6, step: 0.05, format: (v) => `${Math.round(v * 100)} %` },
+      { key: 'accessibility.zoom', label: tx('Zoom de l\'interface'), type: 'range', min: 0.8, max: 1.6, step: 0.05, format: (v) => `${Math.round(v * 100)}${PERCENT}` },
     ];
     case 'advanced': return [
       { key: 'advanced.verboseLogs', label: tx('Journal détaillé'), type: 'switch' },
@@ -189,6 +190,7 @@ export default {
   title: tx('Paramètres'),
   async mount(view, ctx, params) {
     let section = params.section || 'appearance';
+    LANGS = (await ctx.api('app:language').catch(() => null))?.languages || [];
     // voix installées : chargées en arrière-plan (la liste peut n'arriver qu'après un court délai)
     createNarrator(() => ctx.settings).voices().then((list) => {
       VOICES = list;

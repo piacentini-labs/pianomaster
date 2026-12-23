@@ -2,7 +2,7 @@
 // Chaque défi affiche son objectif, sa durée estimée, les compétences mobilisées, le niveau, la leçon qui l'enseigne,
 // les tentatives et le meilleur résultat. Les résultats viennent des séances réellement enregistrées.
 
-import { i18n, tx } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, PERCENT } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc } from '../../Components/ui.js';
 import { allLessons } from '../../../Learning/Progression/path.js';
@@ -13,7 +13,7 @@ import { launchChallenge } from '../../Components/challenge-launch.js';
 const MODE_LABEL = { wait: tx('mode Attente'), play: tx('mode Jeu (en mesure)'), listen: tx('écoute'), game: tx('jeu') };
 // leçon qui enseigne la notion : parcours (path.js) ou programme (registry.js, 1.5)
 const lessonTitle = (id) => allLessons().find((l) => l.id === id)?.title || findLesson(id)?.lesson.title || null;
-const goalText = (c) => (c.game ? tx`${c.game.goalCount} / ${c.game.rounds} du premier coup · ${esc(gameTitle(c.game.id))}, niveau ${c.game.level}` : `${c.goal} %${c.mode ? `, ${MODE_LABEL[c.mode] || c.mode}` : ''}${c.hands === 'R' ? tx(', main droite') : ''}`);
+const goalText = (c) => (c.game ? tx`${c.game.goalCount} / ${c.game.rounds} du premier coup · ${esc(gameTitle(c.game.id))}, niveau ${c.game.level}` : `${c.goal}${PERCENT}${c.mode ? `, ${MODE_LABEL[c.mode] || c.mode}` : ''}${c.hands === 'R' ? tx(', main droite') : ''}`);
 
 function meta(c, lessonProgress) {
   const learned = c.learn ? (c.learnDone ?? lessonProgress[c.learn]?.completed) : true;
@@ -88,7 +88,7 @@ export default {
       <div class="grid g-2" style="margin-top:18px">
         <div class="card"><h2>${icon('clock', 20)}${tx`Défis des jours précédents`}</h2>
           ${past.length ? `<table class="table-mini"><thead><tr><th>${tx`Jour`}</th><th>${tx`Défi`}</th><th>${tx`Essais`}</th><th>${tx`Meilleur`}</th><th>${tx`Résultat`}</th></tr></thead><tbody>
-            ${past.map((c) => `<tr><td>${esc(new Date(`${c.day}T12:00:00`).toLocaleDateString(i18n.locale, { weekday: 'short', day: 'numeric', month: 'short' }))}</td><td>${esc(c.title)}</td><td>${c.attempts ?? '—'}</td><td>${c.best != null ? `${Math.round(c.best)} %` : '—'}</td><td>${c.completed ? `<span class="chip on">${tx`✓ réussi`}</span>` : `<span class="chip">${tx`non réussi`}</span>`}</td></tr>`).join('')}
+            ${past.map((c) => `<tr><td>${esc(new Date(`${c.day}T12:00:00`).toLocaleDateString(i18n.locale, { weekday: 'short', day: 'numeric', month: 'short' }))}</td><td>${esc(c.title)}</td><td>${c.attempts ?? '—'}</td><td>${c.best != null ? `${Math.round(c.best)}${PERCENT}` : '—'}</td><td>${c.completed ? `<span class="chip on">${tx`✓ réussi`}</span>` : `<span class="chip">${tx`non réussi`}</span>`}</td></tr>`).join('')}
             </tbody></table>` : `<p class="muted">${tx`Aucun défi précédent pour l'instant.`}</p>`}
         </div>
         <div class="card"><h2>${icon('layers', 20)}${tx`Semaines précédentes`}</h2>

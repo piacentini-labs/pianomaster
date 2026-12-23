@@ -2,14 +2,15 @@
 // Le logiciel fonctionne immédiatement : aucun réglage n'est obligatoire. Toute valeur invalide est refusée
 // et remplacée par sa valeur par défaut (une configuration corrompue n'empêche jamais le démarrage).
 
-import { availableLanguages } from '../I18n/i18n.js';
+import { LANGUAGES, tx } from '../I18n/i18n.js';
+import { TEXT_NOTATION } from '../../Piano/Notes/notes.js';
 
 export const SETTINGS_VERSION = 1;
 
 export const DEFAULT_SETTINGS = {
   // octaveStyle : 'intl' = Do central (MIDI 60) noté C4 / Do4 (convention internationale, choisie par défaut depuis la 1.2)
   // language : langue de l'interface ('auto' = langue du système) ; indépendante du nom des notes (noteNames)
-  general: { language: 'auto', noteNames: 'fr', octaveStyle: 'intl', openLastPiece: true, welcomeDone: false, confirmDelete: true },
+  general: { language: 'auto', noteNames: TEXT_NOTATION, octaveStyle: 'intl', openLastPiece: true, welcomeDone: false, confirmDelete: true },
   interface: {
     theme: 'nuit', customColors: {}, fontScale: 1, animations: true, sidebarCollapsed: false, radius: 14, density: 'comfortable',
     navHidden: false, panelHidden: false, immersive: false, rememberLayout: true,
@@ -62,7 +63,7 @@ export const DEFAULT_SETTINGS = {
 };
 
 export const CHOICES = {
-  'general.language': ['auto', ...availableLanguages()],
+  'general.language': ['auto', ...Object.keys(LANGUAGES).filter((c) => LANGUAGES[c].available || LANGUAGES[c].trial)], // langue à l'essai : gardée, mais employée seulement dans une version « -dev » (langues.js)
   'general.noteNames': ['fr', 'en', 'both', 'none'],
   'general.octaveStyle': ['fr', 'intl'],
   'interface.density': ['comfortable', 'compact'],
@@ -141,10 +142,10 @@ export const PATTERNS = {
 
 /** Tolérances temporelles (secondes) : avance acceptée / retard accepté. */
 export const TOLERANCES = {
-  strict: { early: 0.08, late: 0.1, label: 'Très stricte' },
-  normal: { early: 0.15, late: 0.2, label: 'Normale' },
-  relaxed: { early: 0.25, late: 0.32, label: 'Souple' },
-  beginner: { early: 0.4, late: 0.5, label: 'Débutant' },
+  strict: { early: 0.08, late: 0.1, label: tx('Très stricte') },
+  normal: { early: 0.15, late: 0.2, label: tx('Normale') },
+  relaxed: { early: 0.25, late: 0.32, label: tx('Souple') },
+  beginner: { early: 0.4, late: 0.5, label: tx('Débutant') },
 };
 
 const isPlainObject = (v) => v && typeof v === 'object' && !Array.isArray(v);

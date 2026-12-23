@@ -15,7 +15,7 @@
 // chacun de ces résultats porte sa compétence (`detail.competency`, voir evidence.js).
 // Limite : la preuve d'une leçon est rattachée à la leçon et à la capacité de l'étape, pas à chaque notion d'une question.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, PERCENT } from '../../Core/I18n/i18n.js';
 import { allCourseLessons, findLesson } from '../Course/registry.js';
 import { lessonSteps } from '../Course/course.js';
 
@@ -275,7 +275,7 @@ export function competencyState(results, today, rules = COMPETENCY_RULES) {
   out.elapsed = today ? daysBetween(out.lastAt, today) : 0;
   const last = list[list.length - 1].outcome;
   const span = okDays.length ? daysBetween(okDays[0], okDays[okDays.length - 1]) : 0;
-  const pct = (x) => `${Math.round(x * 100)} %`;
+  const pct = (x) => `${Math.round(x * 100)}${PERCENT}`;
 
   let state = 'learning';
   let reason = out.immediate < rules.practicedMin

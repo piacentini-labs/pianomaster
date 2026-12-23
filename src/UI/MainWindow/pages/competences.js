@@ -3,7 +3,7 @@
 // propositions expliquées (révision, préparation, nouvelle compétence, morceau). Règles : competencies.js,
 // recommend.js ; documentation : docs/competences-et-recommandations.md.
 
-import { tx } from '../../../Core/I18n/i18n.js';
+import { tx, PERCENT, COLON } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
 import { DOMAINS, CAPACITIES, COMPETENCY_STATES, competencyLessons, SOURCE_LABELS } from '../../../Learning/Progression/competencies.js';
@@ -25,7 +25,7 @@ export default {
     const { map, recommendations: rec } = data;
     const counts = stateCounts(map);
     let filter = loadFilter();
-    const pct = (x) => (x == null ? '—' : `${Math.round(x * 100)} %`);
+    const pct = (x) => (x == null ? '—' : `${Math.round(x * 100)}${PERCENT}`);
     const stateChip = (st) => `<span class="chip ${CHIP[st]}" title="${esc(COMPETENCY_STATES[st].text)}"><span aria-hidden="true">${COMPETENCY_STATES[st].mark}</span> ${esc(COMPETENCY_STATES[st].label)}</span>`;
 
     const row = (c) => {
@@ -48,7 +48,7 @@ export default {
         <section class="hero"><div style="flex:1;position:relative;z-index:1">
           <h2>${icon('target', 24)} ${tx`Compétences`}</h2>
           <p>${tx`Chaque compétence correspond à une capacité précise : <strong>comprendre</strong>, <strong>lire</strong> sur la partition, <strong>jouer</strong> au clavier, <strong>entendre</strong> ou <strong>reproduire d'oreille</strong>. Reconnaître une note sur la portée ne prouve pas qu'on sait la trouver au clavier : ce sont deux compétences. L'état est calculé uniquement à partir de vos réponses réelles — leçons, manches des jeux, exercices joués en entier, défis et examens ; lire une explication ne suffit pas.`}</p>
-          <div class="row wrap">${Object.keys(COMPETENCY_STATES).sort((a, b) => COMPETENCY_STATES[a].order - COMPETENCY_STATES[b].order).map((st) => `<span class="chip ${CHIP[st]}"><span aria-hidden="true">${COMPETENCY_STATES[st].mark}</span> ${esc(COMPETENCY_STATES[st].label)} : ${counts[st] || 0}</span>`).join('')}</div>
+          <div class="row wrap">${Object.keys(COMPETENCY_STATES).sort((a, b) => COMPETENCY_STATES[a].order - COMPETENCY_STATES[b].order).map((st) => `<span class="chip ${CHIP[st]}"><span aria-hidden="true">${COMPETENCY_STATES[st].mark}</span> ${esc(COMPETENCY_STATES[st].label)}${COLON}${counts[st] || 0}</span>`).join('')}</div>
         </div></section>
         <div class="card" style="margin-bottom:18px" data-recommend>
           <h2>${icon('sparkles', 20)}${tx`Ce que PianoMaster vous propose`}</h2>

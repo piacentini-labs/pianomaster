@@ -2,7 +2,7 @@
 // Deux lectures distinctes (1.2) : l'historique complet (rien n'est effacé) et la maîtrise actuelle, calculée sur les
 // séances récentes (Learning/Statistics/mastery.js) — une erreur ancienne ne pénalise plus une note désormais acquise.
 
-import { tx } from '../../../Core/I18n/i18n.js';
+import { tx, PERCENT } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, barChart, lineChart, confirmDialog, toast } from '../../Components/ui.js';
 import { lastDays, errorPitchTotals } from '../../../Learning/Statistics/stats.js';
@@ -16,7 +16,7 @@ const SKILL_CHIP = { mastered: 'on', progress: 'warn', fragile: 'bad', new: '' }
 const MODE_LABEL = { listen: tx('Écoute'), wait: tx('Attente'), play: tx('Jeu') };
 const HAND_LABEL = { R: 'MD', L: 'MG', both: tx('2 mains'), none: '—' };
 const STATUS_CHIP = { struggling: 'bad', progress: 'warn', new: '', none: '', mastered: 'on' };
-const pct = (v) => (v == null ? '—' : `${Math.round(v * 100)} %`);
+const pct = (v) => (v == null ? '—' : `${Math.round(v * 100)}${PERCENT}`);
 
 /** Mesures consécutives regroupées en passages (3, 4, 5, 9 → [3–5], [9]). */
 function passages(measures) {
@@ -74,7 +74,7 @@ export default {
           ${[
             ['clock', formatDuration(summary.totalTime), tx('Temps de pratique total')],
             ['music', `${summary.sessionCount}`, tx`Séances · ${summary.pieceCount} morceau(x) travaillé(s)`],
-            ['target', perf.recent != null ? `${Math.round(perf.recent)} %` : '—', tx`Précision récente (${perf.recentCount} dernières séances) · historique ${perf.lifetime != null ? `${Math.round(perf.lifetime)} %` : '—'}`],
+            ['target', perf.recent != null ? `${Math.round(perf.recent)}${PERCENT}` : '—', tx`Précision récente (${perf.recentCount} dernières séances) · historique ${perf.lifetime != null ? `${Math.round(perf.lifetime)}${PERCENT}` : '—'}`],
             ['flame', `${summary.bestStreak} j`, tx`Meilleure série · actuelle ${summary.streak} j`],
           ].map(([ic, v, l]) => `<div class="card stat-card"><span class="stat-ic">${icon(ic, 22)}</span><div class="stat"><span class="v">${v}</span><span class="l">${l}</span></div></div>`).join('')}
         </div>
@@ -122,7 +122,7 @@ export default {
             ${worked.map((p) => {
               const pr = progress[p.id];
               const hard = passages(pr.hard_measures || []);
-              return `<div class="trow" data-piece="${p.id}" style="grid-template-columns:2fr 1fr 110px 110px 80px 220px;height:50px"><div class="cell"><span class="t">${esc(p.title)}</span></div><div class="cell"><div class="progress"><i style="width:${Math.min(100, pr.progress)}%"></i></div></div><div class="cell">${Math.round(pr.best_accuracy)} %</div><div class="cell muted">${formatDuration(pr.total_time)}</div><div class="cell muted">${pr.sessions}</div>
+              return `<div class="trow" data-piece="${p.id}" style="grid-template-columns:2fr 1fr 110px 110px 80px 220px;height:50px"><div class="cell"><span class="t">${esc(p.title)}</span></div><div class="cell"><div class="progress"><i style="width:${Math.min(100, pr.progress)}%"></i></div></div><div class="cell">${Math.round(pr.best_accuracy)}${PERCENT}</div><div class="cell muted">${formatDuration(pr.total_time)}</div><div class="cell muted">${pr.sessions}</div>
                 <div class="cell row wrap" style="gap:4px">${hard.length ? hard.slice(0, 4).map(([a, b]) => `<button class="btn sm" data-loop="${p.id}:${a}:${b}" title="${tx`Travailler ce passage en boucle au ralenti`}">${icon('repeat', 13)}m. ${a === b ? a : `${a}–${b}`}</button>`).join('') : '<span class="muted">—</span>'}</div></div>`;
             }).join('')}</div>
             <p class="faint" style="font-size:.86em;margin:10px 0 0">${tx`Passages à travailler : mesures dont la réussite récente reste insuffisante. Une mesure réussie lors de plusieurs séances quitte cette liste.`}</p>`
@@ -133,7 +133,7 @@ export default {
         </details>
         <div class="card" style="margin-top:18px"><div class="card-head"><h2>${icon('clock', 20)}${tx`Historique des séances`}</h2><span class="spacer"></span><span class="muted">${tx`${sessions.length} séance(s)`}</span></div>
           ${sessions.length ? `<div class="table"><div class="thead" style="grid-template-columns:150px 2fr 90px 80px 80px 90px 100px 40px"><span>${tx`Date`}</span><span>${tx`Contenu`}</span><span>${tx`Mode`}</span><span>${tx`Mains`}</span><span>${tx`Vitesse`}</span><span>${tx`Durée`}</span><span>${tx`Précision`}</span><span></span></div>
-            ${sessions.slice(0, 100).map((x) => `<div class="trow" style="grid-template-columns:150px 2fr 90px 80px 80px 90px 100px 40px;height:46px;cursor:default"><span class="cell muted">${esc(x.started_at.replace('T', ' ').slice(0, 16))}</span><span class="cell">${esc(x.title || '—')}${x.completed ? ` <span class="chip">${tx`terminé`}</span>` : ''}</span><span class="cell">${MODE_LABEL[x.mode] || x.mode}</span><span class="cell muted">${HAND_LABEL[x.hands] || ''}</span><span class="cell muted">${Math.round((x.max_speed || x.speed || 1) * 100)} %</span><span class="cell muted">${formatDuration(x.duration)}</span><span class="cell"><strong>${x.mode === 'listen' ? '—' : `${Math.round(x.accuracy)} %`}</strong></span><button class="icon-btn sm" data-del="${x.id}" title="${tx`Supprimer cette séance`}" aria-label="${tx`Supprimer cette séance`}">${icon('trash', 14)}</button></div>`).join('')}</div>`
+            ${sessions.slice(0, 100).map((x) => `<div class="trow" style="grid-template-columns:150px 2fr 90px 80px 80px 90px 100px 40px;height:46px;cursor:default"><span class="cell muted">${esc(x.started_at.replace('T', ' ').slice(0, 16))}</span><span class="cell">${esc(x.title || '—')}${x.completed ? ` <span class="chip">${tx`terminé`}</span>` : ''}</span><span class="cell">${MODE_LABEL[x.mode] || x.mode}</span><span class="cell muted">${HAND_LABEL[x.hands] || ''}</span><span class="cell muted">${Math.round((x.max_speed || x.speed || 1) * 100)}${PERCENT}</span><span class="cell muted">${formatDuration(x.duration)}</span><span class="cell"><strong>${x.mode === 'listen' ? '—' : `${Math.round(x.accuracy)}${PERCENT}`}</strong></span><button class="icon-btn sm" data-del="${x.id}" title="${tx`Supprimer cette séance`}" aria-label="${tx`Supprimer cette séance`}">${icon('trash', 14)}</button></div>`).join('')}</div>`
             : `<p class="muted">${tx`Aucune séance pour l'instant.`}</p>`}
         </div>
       </div>`;
