@@ -5,6 +5,8 @@
 | `Utilities/lancer-dev.ps1` | Lance les **sources** avec Electron (archive officielle vérifiée par SHA256), données dans un dossier d'essai | Crée une jonction dans `.dev` ; ne touche pas aux données personnelles |
 | `Audit/audit-lecons.mjs` | Audit mesuré du programme de leçons (anomalies certaines, avertissements) | Non (lecture seule) |
 | `Audit/carte-competences.mjs` | Génère la table Markdown de la carte des compétences à partir des données | Non (affiche sur la sortie standard) |
+| `Langues/textes.mjs` | Relève les textes à traduire et contrôle les catalogues | `--ecrire` : met à jour `traductions/` |
+| `Langues/relecture.mjs` | Tableaux CSV pour la relecture humaine d'une traduction, puis reprise des corrections | `--exporter` : crée des CSV sans en remplacer ; `--reprendre … --ecrire` : modifie le catalogue |
 | `Build/construire-multiplateforme.mjs` | Construit les distributions Windows et Linux depuis les archives officielles d'Electron (voir `BUILD.md`) | Écrit dans `distributions` (refus si la version existe déjà) ; `--sortie <dossier>` pour un essai hors du projet |
 | `Build/archives.mjs` | Lecture et écriture zip, tar.gz, ar/.deb sans dépendance (utilisé par la construction et `tests/Distribution`) | Non (module) |
 | `Build/inventaire.mjs` | Génère `docs/inventaire-dependances.md` | Oui (ce document) |
