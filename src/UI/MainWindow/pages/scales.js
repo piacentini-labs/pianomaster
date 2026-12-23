@@ -149,7 +149,7 @@ export default {
       const blacks = midi.slice(0, 7).filter((p) => [1, 3, 6, 8, 10].includes(p % 12)).length;
       $('[data-sheet]').innerHTML = `
         <section class="card" data-main>
-          <div class="card-head"><h2>${icon('scale', 20)}${esc(sh.name)} <span class="muted" style="font-weight:400">— ${esc(sh.typeLabel.toLowerCase())} · ${esc(sh.nameEn)}</span></h2><span class="spacer"></span>
+          <div class="card-head"><h2>${icon('scale', 20)}${esc(sh.name)} <span class="muted" style="font-weight:400">— ${esc(sh.typeLabel.toLowerCase())}${esc(sh.nameEn === sh.name ? '' : ` · ${sh.nameEn}`)}</span></h2><span class="spacer"></span>
             ${r ? `<span class="chip on">${tx`Meilleur résultat ${Math.round(r.best)} % · ${r.count} essai${r.count > 1 ? 's' : ''}`}</span>` : `<span class="chip">${tx`Pas encore travaillée`}</span>`}</div>
           <p class="lead" style="margin-top:0">${esc(TYPE_TEXT[type] || '')} ${blacks ? tx`${esc(sh.name)} utilise <b>${blacks} touche${blacks > 1 ? 's' : ''} noire${blacks > 1 ? 's' : ''}</b>.` : tx`${esc(sh.name)} n'utilise <b>que des touches blanches</b> : idéale pour commencer.`}</p>
           <div class="scale-notes">${sh.notes.map((n, i) => `<span>${esc(n.name)}<small>${esc(n.name === n.en ? n.fr : n.en)}${sh.fingering ? ` ${tx`· doigt ${sh.fingering.R[i]}`}` : ''}</small></span>`).join('')}<span>${esc(sh.notes[0].name)}<small>${esc(sh.notes[0].name === sh.notes[0].en ? sh.notes[0].fr : sh.notes[0].en)}${sh.fingering ? ` ${tx`· doigt ${sh.fingering.R[7]}`}` : ''}</small></span></div>

@@ -2,13 +2,13 @@
 // Questions générées sur la portée (graine) : chaque réponse se calcule à partir des hauteurs affichées. Les exercices
 // pratiques utilisent le générateur vérifié (lecture, lecture à vue, coordination, mélodie accompagnée, agilité).
 
-import { tx, COLON } from '../../Core/I18n/i18n.js';
+import { tx, txc, COLON } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, rhythmStaff, rhythmOnsets } from './course.js';
 import { staffPosition } from '../../Piano/Notation/staff.js';
 import { RHYTHM_BANKS } from './rhythm-course.js';
 
 /** Nom des figures de notes et de silences (valeur en temps ; négatif = silence). */
-export const FIGURE = { 4: tx('Ronde'), 3: tx('Blanche pointée'), 2: tx('Blanche'), 1.5: tx('Noire pointée'), 1: tx('Noire'), 0.5: tx('Croche'), 0.25: tx('Double croche'), '-4': tx('Pause'), '-2': tx('Demi-pause'), '-1': tx('Soupir'), '-0.5': tx('Demi-soupir') };
+export const FIGURE = { 4: tx('Ronde'), 3: tx('Blanche pointée'), 2: tx('Blanche'), 1.5: tx('Noire pointée'), 1: tx('Noire'), 0.5: tx('Croche'), 0.25: tx('Double croche'), '-4': txc('silence', 'Pause'), '-2': tx('Demi-pause'), '-1': tx('Soupir'), '-0.5': tx('Demi-soupir') };
 const DUR_TXT = { 4: tx('4 temps'), 3: tx('3 temps'), 2: tx('2 temps'), 1.5: tx('1 temps ½'), 1: tx('1 temps'), 0.5: tx('½ temps'), 0.25: tx('¼ de temps') };
 const READ_BANKS =['long', 'eighths', 'rests', 'dotted', 'sixteenths', 'offbeat'];
 

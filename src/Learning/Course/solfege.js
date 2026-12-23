@@ -11,7 +11,7 @@
 //   supplémentaires → cle-04 du clavier à la portée → cle-05 noms français et internationaux → cle-06 lire et
 //   entendre → … → cle-07 une main puis l'autre sur la grande portée → solf-11 les deux mains ensemble.
 
-import { tx, COLON, ordinal } from '../../Core/I18n/i18n.js';
+import { tx, txc, COLON, ordinal } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, currentNotation, FR, EN } from './course.js';
 import { chordName } from '../../Piano/Chords/chords.js';
 import { keyName } from '../../Piano/Scales/scales.js';
@@ -449,7 +449,7 @@ export const SOLFEGE = [
     demo: [{ label: tx('Noire, soupir, noire, demi-pause (on entend les « trous »)'), notes: [[67, 0, 0.9], [67, 2, 0.9]], bpm: 72 }],
     range: [60, 79], pass: 0.75,
     steps: (r) => {
-      const rests = [['w', tx('Pause')], ['h', tx('Demi-pause')], ['q', tx('Soupir')], ['e', tx('Demi-soupir')]];
+      const rests = [['w', txc('silence', 'Pause')], ['h', tx('Demi-pause')], ['q', tx('Soupir')], ['e', tx('Demi-soupir')]];
       const out = [];
       for (const [dur, label] of shuffle(r, rests)) out.push(quiz(tx('Quel est ce silence ?'), rests.map((x) => x[1]), label, `${label}${COLON}${{ w: tx('4 temps'), h: tx('2 temps'), q: tx('1 temps'), e: tx('½ temps') }[dur]}.`, { staff: { clef: 'treble', notes: [{ rest: true, dur }] } }));
       out.push({ type: 'rhythm', prompt: tx('Tapez : noire, soupir, noire, noire (70 bpm) — ne tapez rien pendant le soupir.'), pattern: [1, -1, 1, 1], bpm: 70, staff: { clef: 'treble', time: [4, 4], notes: [{ pitch: 71, dur: 'q' }, { rest: true, dur: 'q' }, { pitch: 71, dur: 'q' }, { pitch: 71, dur: 'q' }] } });

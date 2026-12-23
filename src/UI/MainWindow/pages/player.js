@@ -3,7 +3,7 @@
 // plage de notes réglable, panneaux masquables, boucle intelligente et boucle A–B, répétition, retour intelligent,
 // métronome, décompte, enregistrement audio / vidéo, coach (tempo adaptatif, analyse des erreurs) et bilan.
 
-import { i18n, tx, PERCENT, COLON } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, txc, PERCENT, COLON } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { motionAllowed } from '../../Themes/themes.js';
 import { esc, el, modal, toast, ring, levelBadge, promptDialog } from '../../Components/ui.js';
@@ -64,7 +64,7 @@ const keyLabelOf = (code) => String(code || '').replace(/^Key/, '').replace(/^Di
   .replace('BracketLeft', '[').replace('BracketRight', ']');
 
 export default {
-  title: tx('Lecture'),
+  title: txc('lecteur', 'Lecture'),
   handlesMidi: true,
   async mount(view, ctx, params) {
     const s = ctx.settings;
@@ -376,7 +376,7 @@ export default {
       $('[data-title]').textContent = title;
       $('[data-sub]').textContent = sub;
       $('[data-dur]').textContent = formatDuration(song.duration);
-      document.getElementById('page-title').textContent = tx('Lecture');
+      document.getElementById('page-title').textContent = txc('lecteur', 'Lecture');
       player.load(song);
       stage.setSong(song);
       score.setSong(song);
@@ -934,7 +934,7 @@ export default {
     player.on('state', ({ playing }) => {
       $('[data-a="play"]').innerHTML = icon(playing ? 'pause' : 'play', 22);
       const ib = immSlot?.querySelector('[data-ib="play"]');
-      if (ib) ib.innerHTML = `${icon(playing ? 'pause' : 'play', 16)}<span>${playing ? tx('Pause') : tx('Lecture')}</span>`;
+      if (ib) ib.innerHTML = `${icon(playing ? 'pause' : 'play', 16)}<span>${playing ? tx('Pause') : txc('bouton', 'Lecture')}</span>`;
     });
     player.on('blocked', (b) => hud(b.text, 'bad'));
     player.on('end', ({ repeat }) => {

@@ -245,7 +245,7 @@ export function clickPlan({ barBeats = 0, clickEvery = 1 } = {}) {
 
 // ——— Valeurs rythmiques ———
 export const VALUES = [
-  { fr: tx('Ronde'), beats: 4, rest: tx('Pause') },
+  { fr: tx('Ronde'), beats: 4, rest: txc('silence', 'Pause') },
   { fr: tx('Blanche'), beats: 2, rest: tx('Demi-pause') },
   { fr: tx('Noire'), beats: 1, rest: tx('Soupir') },
   { fr: tx('Croche'), beats: 0.5, rest: tx('Demi-soupir') },
@@ -405,7 +405,7 @@ export const COURSE = [
     steps: (r) => {
       const out = [];
       for (const v of shuffle(r, VALUES).slice(0, 4)) out.push(quiz(tx`Combien dure une ${v.fr.toLowerCase()} ?`, choicesWith(r, beatsText(v.beats), VALUES.map((x) => beatsText(x.beats))), beatsText(v.beats), `${v.fr} = ${beatsText(v.beats)}.`));
-      out.push(quiz(tx('Quel silence dure autant qu\'une noire ?'), [tx('Soupir'), tx('Pause'), tx('Demi-pause'), tx('Demi-soupir')], tx('Soupir'), tx('Soupir = 1 temps, comme la noire.')));
+      out.push(quiz(tx('Quel silence dure autant qu\'une noire ?'), [tx('Soupir'), txc('silence', 'Pause'), tx('Demi-pause'), tx('Demi-soupir')], tx('Soupir'), tx('Soupir = 1 temps, comme la noire.')));
       out.push(quiz(tx('Combien dure une blanche pointée ?'), [tx('3 temps'), tx('2 temps'), tx('2 temps ½'), tx('4 temps')], tx('3 temps'), tx('2 temps + la moitié (1 temps) = 3 temps.')));
       out.push(quiz(tx('Combien de croches dans une blanche ?'), ['4', '2', '8', '3'], '4', tx('Une blanche = 2 temps = 4 demi-temps.')));
       out.push({ type: 'rhythm', prompt: tx('Tapez ce rythme : noire, noire, blanche (4 temps, tempo 70).'), pattern: [1, 1, 2], bpm: 70 });
