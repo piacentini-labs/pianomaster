@@ -3,6 +3,7 @@
 // Entrées acceptées : clavier MIDI, clavier d'ordinateur, souris / toucher sur le petit clavier.
 
 import { tx } from '../../../Core/I18n/i18n.js';
+import { shownCatalogEntry } from '../../../Core/Services/shown-piece.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
@@ -17,7 +18,7 @@ import { stepCapacity } from '../../../Learning/Progression/competencies.js';
 
 /** Catalogue (métadonnées seulement), calculé une fois : sert aux propositions de répertoire des leçons. */
 let catalogCache = null;
-const catalogList = () => (catalogCache ||= (() => { try { return fullCatalog().map(({ build, ...p }) => p); } catch { return []; } })());
+const catalogList = () => (catalogCache ||= (() => { try { return fullCatalog().map(({ build, ...p }) => shownCatalogEntry(p)); } catch { return []; } })());
 import { staffSvg } from '../../Components/staff.js';
 import { createPlayback } from '../../Components/playback.js';
 import { createLessonStage } from '../../Components/lesson-stage.js';

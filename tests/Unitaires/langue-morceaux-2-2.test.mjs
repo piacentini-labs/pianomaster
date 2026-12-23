@@ -22,3 +22,13 @@ test('défi enregistré en français par une version antérieure : activité ret
     console.log(JSON.stringify(${JSON.stringify(fr)}.filter(([id, title]) => stepActivity({ title: '2. ' + title })?.title !== ACTIVITIES.find((a) => a.id === id).title)));`);
   assert.deepEqual(r, []);
 });
+
+test('tonalité enregistrée : même nom dans la base en anglais et en français ; « Re » seulement à l\'affichage', () => {
+  const code = `import { storedKeyName } from './src/Piano/Scales/scales.js'; import { noteName } from './src/Piano/Notes/notes.js';
+    console.log(JSON.stringify([[...Array(24).keys()].map((i) => storedKeyName(i % 12, i > 11)), noteName(62, { lang: 'fr', octave: false })]));`;
+  const en = english(code);
+  const fr = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, PIANOMASTER_LANG: 'fr', NODE_OPTIONS: '' }, encoding: 'utf8' }));
+  assert.deepEqual(en[0], fr[0]);
+  assert.equal(fr[0][2], 'Ré majeur');
+  assert.deepEqual([en[1], fr[1]], ['Re', 'Ré']);
+});

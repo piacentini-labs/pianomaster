@@ -2,10 +2,14 @@
 // Noms de notes, octaves, touches noires. Référence unique de la notation dans tout le logiciel :
 // numéro MIDI 60 = Do central = C4 en notation internationale (Do3 dans l'usage français traditionnel).
 
-import { tx, i18n } from '../../Core/I18n/i18n.js';
+import { tx, txc, i18n } from '../../Core/I18n/i18n.js';
 
-const SHARP_FR = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
-const FLAT_FR = ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+const STORED_SHARP = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
+const STORED_FLAT = ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+// noms affichés : « Re » en anglais, en espagnol, en italien… ; les noms enregistrés restent ceux du français
+const shownName = (n) => n.replace('Ré', txc('solfège', 'Ré'));
+const SHARP_FR = STORED_SHARP.map(shownName);
+const FLAT_FR = STORED_FLAT.map(shownName);
 const SHARP_EN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const FLAT_EN = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 const BLACK = new Set([1, 3, 6, 8, 10]);
@@ -61,6 +65,9 @@ export function keyboardNotation(settings = {}) {
 export function namesShown(lang) {
   return lang !== 'none';
 }
+
+/** Nom enregistré dans la base (tonalité d'un morceau) : identique quelle que soit la langue de l'interface. */
+export const storedPitchName = (pc, flats = false) => (flats ? STORED_FLAT : STORED_SHARP)[mod12(pc)];
 
 export function pitchClassName(pc, { lang = TEXT_NOTATION, flats = false } = {}) {
   const i = mod12(pc);

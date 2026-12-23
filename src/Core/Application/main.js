@@ -2,7 +2,7 @@
 // Démarrage, fenêtre, sécurité, accès MIDI, services (base, bibliothèque, sauvegardes, Knowledge Base) et canal IPC.
 
 import { appRoot, pkg, portableDir, dataDir, personalDir, candidate, usesPersonalData, refused, languageFor } from './demarrage.js'; // en premier : fixe la langue
-import { i18n, t, tx, selectableLanguages } from '../I18n/i18n.js';
+import { i18n, t, tx, selectableLanguages, REFERENCE } from '../I18n/i18n.js';
 import { app, BrowserWindow, ipcMain, dialog, shell, session, Menu, nativeTheme, screen } from 'electron';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -427,6 +427,10 @@ function notionsOf(pid) {
   return notionsProfile({ lessonProgress: db.getLessonProgress(pid), competencyMap: competencyMap(activities, localDay()), examParts: db.listExamParts(pid), sessions: db.listSessions(pid, { limit: 3000 }) });
 }
 
+/** Un défi est enregistré avec ses textes ; hors du français, la langue employée est notée (`lang`). */
+const inLanguage = (c) => (i18n.language === REFERENCE ? c : { ...c, lang: i18n.language });
+const sameLanguage = (c) => (c.lang || REFERENCE) === i18n.language;
+
 /**
  * Défi du jour du profil : figé dès sa première consultation (le premier enregistré fait foi). Exception : un défi
  * produit par une version antérieure du moteur et non réussi est recalculé s'il n'a pas encore été tenté, ou s'il ne
@@ -438,17 +442,19 @@ function todayChallenge(hardware) {
   const pid = profileId();
   const day = localDay();
   const existing = db.getChallenge(pid, day);
-  if (existing && (existing.completed || (existing.engine ?? 1) >= ENGINE_VERSION)) return existing;
+  if (existing && (existing.completed || ((existing.engine ?? 1) >= ENGINE_VERSION && (sameLanguage(existing) || existing.attempts > 0)))) return existing;
   const profile = learnerProfile(pid);
+  // langue changée dans la journée, défi pas encore tenté : le même défi, réécrit dans la nouvelle langue
+  if (existing && (existing.engine ?? 1) >= ENGINE_VERSION) return db.replaceChallenge(pid, day, inLanguage(adaptiveChallenge({ profile, profileId: pid, day, lessonTitle, program: programLessons() })));
   if (existing) {
     const fit = challengeSuitable(existing, profile, [], lessonTitle);
     if (existing.attempts > 0 && fit.ok) return existing;
     const next = adaptiveChallenge({ profile, profileId: pid, day, lessonTitle, program: programLessons() });
     next.replaced = { title: existing.title, description: existing.description || '', reason: fit.ok ? tx('défi d\'une version antérieure, pas encore tenté') : fit.reason };
     logger.info(`Défi du jour recalculé (${existing.title} → ${next.title}) : ${next.replaced.reason}`);
-    return db.replaceChallenge(pid, day, next);
+    return db.replaceChallenge(pid, day, inLanguage(next));
   }
-  return db.ensureChallenge(pid, day, adaptiveChallenge({ profile, profileId: pid, day, lessonTitle, program: programLessons() }));
+  return db.ensureChallenge(pid, day, inLanguage(adaptiveChallenge({ profile, profileId: pid, day, lessonTitle, program: programLessons() })));
 }
 
 /**
@@ -460,15 +466,16 @@ function weekChallenge() {
   const pid = profileId();
   const week = weekOf(localDay());
   const existing = db.getWeekly(pid, week);
-  if (existing && (existing.engine ?? 1) >= ENGINE_VERSION) return existing;
-  if (existing && Object.keys(existing.done || {}).length) {
+  const begun = Object.keys(existing?.done || {}).length > 0;
+  if (existing && (existing.engine ?? 1) >= ENGINE_VERSION && (existing.completed || begun || sameLanguage(existing))) return existing;
+  if (existing && begun) {
     if (existing.completed) return existing;
     const r = reviseWeekly(existing, { profile: learnerProfile(pid), lessonTitle, program: programLessons() });
     if (!r.changed) return existing;
     logger.info(`Défi de la semaine révisé : ${r.weekly.steps.filter((s) => s.replaced).map((s) => `${s.replaced.title} → ${s.title} (${s.replaced.reason})`).join(' ; ')}`);
     return db.reviseWeekly(pid, week, r.weekly);
   }
-  const next = adaptiveWeekly({ profile: learnerProfile(pid), profileId: pid, week, lessonTitle, program: programLessons() });
+  const next = inLanguage(adaptiveWeekly({ profile: learnerProfile(pid), profileId: pid, week, lessonTitle, program: programLessons() }));
   return existing ? db.replaceWeekly(pid, week, next) : db.ensureWeekly(pid, week, next);
 }
 

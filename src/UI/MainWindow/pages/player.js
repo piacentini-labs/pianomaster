@@ -33,6 +33,9 @@ import { pieceRow } from './home.js';
 import { computerKeysDialog } from '../../Components/computer-keys.js';
 import { levelById, EXAM_TOLERANCE } from '../../../Learning/Progression/levels.js';
 
+/** Pistes écrites par PianoMaster : nom enregistré en français, traduit à l'affichage. */
+const trackName = (name) => ({ 'Main droite': tx('Main droite'), 'Main gauche': tx('Main gauche') }[name] || name);
+
 const MODES = [
   { id: 'listen', label: tx('Écoute'), icon: 'volume', help: tx('Le morceau est joué entièrement : écoutez et observez.') },
   { id: 'wait', label: tx('Attente'), icon: 'target', help: tx('Le morceau attend que vous jouiez la bonne note (ou le bon accord).') },
@@ -1022,12 +1025,12 @@ export default {
           <button class="btn sm" data-a="addnote" style="margin-top:6px">${icon('edit', 13)}${tx`Note sur la mesure actuelle`}</button></div>` : ''}
         <div class="adult-only"><h3>${tx`Pistes et mains`}</h3>${tracks.map((t) => {
           const role = st.roles[t.index] ?? 'A';
-          return `<div class="track-row"><span class="dot" style="background:${role === 'R' ? 'var(--right-hand)' : role === 'L' ? 'var(--left-hand)' : role === 'S' ? 'linear-gradient(90deg,var(--left-hand),var(--right-hand))' : 'var(--accomp)'}"></span><span class="name" title="${esc(t.name)}">${esc(t.name || tx`Piste ${t.index + 1}`)} <span class="faint">(${t.noteCount})</span></span>
-            <select class="select" data-role="${t.index}" aria-label="${tx`Rôle de la piste ${esc(t.name || tx`Piste ${t.index + 1}`)}`}">${ROLES.map(([id, l]) => `<option value="${id}" ${id === role ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
+          return `<div class="track-row"><span class="dot" style="background:${role === 'R' ? 'var(--right-hand)' : role === 'L' ? 'var(--left-hand)' : role === 'S' ? 'linear-gradient(90deg,var(--left-hand),var(--right-hand))' : 'var(--accomp)'}"></span><span class="name" title="${esc(trackName(t.name))}">${esc(trackName(t.name) || tx`Piste ${t.index + 1}`)} <span class="faint">(${t.noteCount})</span></span>
+            <select class="select" data-role="${t.index}" aria-label="${tx`Rôle de la piste ${esc(trackName(t.name) || tx`Piste ${t.index + 1}`)}`}">${ROLES.map(([id, l]) => `<option value="${id}" ${id === role ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
         }).join('')}
         <p class="faint" style="font-size:.85em;margin:6px 0 0">${tx`Main droite / gauche : pistes à apprendre. Accompagnement : joué par le logiciel. Muet : ni affiché ni joué.`}</p>
         ${Object.values(st.roles).includes('S') ? `<label class="field" style="margin-top:10px">${tx`Point de partage des mains :`} <strong data-splitv>${esc(nn(cfg.splitPoint))}</strong><input type="range" min="48" max="72" value="${cfg.splitPoint}" data-split></label>` : ''}</div>
-        ${st.piece ? `<div><h3>${tx`Morceau`}</h3><div class="row wrap">${levelBadge(st.piece.level)}${st.piece.key_name ? `<span class="chip" title="${tx`Tonalité estimée automatiquement`}">${esc(st.piece.key_name)} (estimation)</span>` : ''}${st.piece.tempo ? `<span class="chip">${tx`${Math.round(st.piece.tempo)} bpm`}</span>` : ''}${st.progress ? `<span class="chip">${tx`Progression ${Math.round(st.progress.progress)} %`}</span>` : ''}</div></div>` : ''}
+        ${st.piece ? `<div><h3>${tx`Morceau`}</h3><div class="row wrap">${levelBadge(st.piece.level)}${st.piece.key_name ? `<span class="chip" title="${tx`Tonalité estimée automatiquement`}">${esc(st.piece.key_name)} ${tx`(estimation)`}</span>` : ''}${st.piece.tempo ? `<span class="chip">${tx`${Math.round(st.piece.tempo)} bpm`}</span>` : ''}${st.progress ? `<span class="chip">${tx`Progression ${Math.round(st.progress.progress)} %`}</span>` : ''}</div></div>` : ''}
         <div><h3>${tx`Raccourcis`}</h3><div class="shortcut-list muted" style="font-size:.88em">${[
           ['playPause', tx('Lecture / pause')], ['stop', tx('Arrêt (retour au début)')], ['back', tx('Mesure précédente')], ['forward', tx('Mesure suivante')], ['rewind', tx('Retour rapide')], ['fastForward', tx('Avance rapide')],
           ['slower', tx('Ralentir')], ['faster', tx('Accélérer')], ['loop', tx('Boucle intelligente')], ['setA', tx('Point A')], ['setB', tx('Point B')], ['repeat', tx('Répétition')], ['toggleNav', tx('Menu')], ['togglePanel', tx('Ce panneau')], ['immersive', tx('Mode immersif')], ['toggleControls', tx('Commandes (immersif)')], ['record', tx('Enregistrer')],

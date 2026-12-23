@@ -2,11 +2,11 @@
 // Orthographe exacte des gammes (chaque lettre une seule fois : Fa♯ majeur contient Mi♯, pas Fa), armures,
 // accords sur les degrés, renversements, noms latins et anglo-saxons.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, txc } from '../../Core/I18n/i18n.js';
 import { TEXT_NOTATION } from '../Notes/notes.js';
 import { scaleFingering, arpeggioFingering, FINGERING_SOURCE } from './scales.js';
 
-const LETTERS_FR = ['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
+const LETTERS_FR = ['Do', txc('solfège', 'Ré'), 'Mi', 'Fa', 'Sol', 'La', 'Si'];
 const LETTERS_EN = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
 const ACC = { '-2': '𝄫', '-1': '♭', 0: '', 1: '♯', 2: '𝄪' };
@@ -51,8 +51,8 @@ export function keySignature(letter, acc, minor = false) {
   const notes = spelledScale(letter, acc, minor ? 'minor' : 'major');
   const sharps = notes.filter((n) => n.acc > 0);
   const flats = notes.filter((n) => n.acc < 0);
-  const order = sharps.length ? ['Fa', 'Do', 'Sol', 'Ré', 'La', 'Mi', 'Si'] : ['Si', 'Mi', 'La', 'Ré', 'Sol', 'Do', 'Fa'];
-  const list = (sharps.length ? sharps : flats).sort((a, b) => order.indexOf(a.fr.replace(/[♯♭]/g, '')) - order.indexOf(b.fr.replace(/[♯♭]/g, ''))).map((n) => n.name);
+  const order = sharps.length ? ['F', 'C', 'G', 'D', 'A', 'E', 'B'] : ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
+  const list = (sharps.length ? sharps : flats).sort((a, b) => order.indexOf(a.en[0]) - order.indexOf(b.en[0])).map((n) => n.name);
   const count = sharps.length || flats.length;
   return { count, kind: sharps.length ? 'sharp' : flats.length ? 'flat' : null, list, text: count ? tx`${alterations(count, sharps.length ? 'sharp' : 'flat')} : ${list.join(', ')}` : tx('aucune altération') };
 }

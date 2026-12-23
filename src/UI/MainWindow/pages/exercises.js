@@ -1,6 +1,6 @@
 // PianoMaster — Exercices générés automatiquement
 
-import { tx, COLON } from '../../../Core/I18n/i18n.js';
+import { tx, COLON, txc } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
 import { EXERCISE_TYPES, generateExercise, PROGRESSIONS } from '../../../Learning/Exercises/generator.js';
@@ -138,7 +138,7 @@ export default {
         <div class="card" style="margin-top:18px"><h2>${icon('library', 20)}${tx`Travailler un passage de vos morceaux`}</h2>
           <p class="muted" style="margin-top:0">${tx`Choisissez un morceau de la bibliothèque et les mesures à travailler : le passage est joué en boucle intelligente (ralenti, puis accélération progressive).`}</p>
           <div class="row wrap"><select class="select" data-pp aria-label="${tx`Morceau du passage`}" style="min-width:260px">${ctx.pieces.filter((p) => !p.missing).sort((a, b) => a.title.localeCompare(b.title, 'fr')).map((p) => `<option value="${p.id}" ${p.id === passage.piece ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select>
-          <label class="row" style="gap:6px">${tx`Mesures`} <input class="input" type="number" min="1" data-pa value="${passage.a}" style="width:70px"> à <input class="input" type="number" min="1" data-pb aria-label="${tx`Dernière mesure du passage`}" value="${passage.b}" style="width:70px"></label>
+          <label class="row" style="gap:6px">${tx`Mesures`} <input class="input" type="number" min="1" data-pa value="${passage.a}" style="width:70px"> ${txc('intervalle', 'à')} <input class="input" type="number" min="1" data-pb aria-label="${tx`Dernière mesure du passage`}" value="${passage.b}" style="width:70px"></label>
           <div class="seg" data-ph>${[['R', tx('Main droite')], ['L', tx('Main gauche')], ['both', tx('Deux mains')]].map(([v, l]) => `<button data-v="${v}" class="${passage.hands === v ? 'on' : ''}">${l}</button>`).join('')}</div>
           <button class="btn primary" data-passage>${icon('repeat', 15)}${tx`Travailler ce passage`}</button></div>
           ${hardList.length ? `<div style="margin-top:12px">${tx`<strong>Passages difficiles relevés lors de vos séances :</strong>`}<div class="row wrap" style="margin-top:6px">${hardList.map((h) => `<button class="btn sm" data-hard="${h.id}:${h.a}:${h.b}">${icon('target', 13)}${tx`${esc(h.title)} — mesures ${h.a}–${h.b}`}</button>`).join('')}</div></div>` : ''}

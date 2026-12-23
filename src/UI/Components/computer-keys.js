@@ -29,5 +29,5 @@ export async function computerKeysDialog(ctx, octave) {
     ${computerKeysHtml({ octave, labelOf, settings: ctx.settings })}
     <p>${tx`Octave :`} <span class="kbd">${esc(labelOf(sc.octaveDown))}</span> ${tx`plus grave,`} <span class="kbd">${esc(labelOf(sc.octaveUp))}</span> ${tx`plus aiguë. Les touches de jeu ne déclenchent jamais de commande ; les raccourcis (Espace, flèches…) restent disponibles.`}</p>
     <p class="faint">${tx`Deux mains : utilisez les deux moitiés de la rangée (main gauche sur ${esc(labelOf('KeyA'))} ${esc(labelOf('KeyS'))} ${esc(labelOf('KeyD'))} ${esc(labelOf('KeyF'))}, main droite sur ${esc(labelOf('KeyH'))} ${esc(labelOf('KeyJ'))} ${esc(labelOf('KeyK'))} ${esc(labelOf('KeyL'))}). Le clavier d'ordinateur ne mesure pas la force de frappe : pour une pratique réaliste, un clavier MIDI reste indispensable.`}</p>`;
-  return modal({ title: tx('Jouer avec le clavier de l\'ordinateur'), icon: 'keyboard', wide: true, body, actions: [{ label: 'Fermer', kind: 'primary', icon: 'check' }] });
+  return modal({ title: tx('Jouer avec le clavier de l\'ordinateur'), icon: 'keyboard', wide: true, body, actions: [{ label: tx('Fermer'), kind: 'primary', icon: 'check' }] });
 }

@@ -7,7 +7,7 @@ import { esc } from '../../Components/ui.js';
 import { MODULES, findLesson, pageOf, allCourseLessons } from '../../../Learning/Course/registry.js';
 
 export default {
-  title: 'Programme',
+  title: tx('Programme'),
   async mount(view, ctx, params) {
     const progress = await ctx.api('lessons:progress').catch(() => ({}));
     const done = (id) => Boolean(progress[id]?.completed);
@@ -25,7 +25,7 @@ export default {
           ${items.length ? `<span class="chip ${n === items.length ? 'on' : ''}">${n} / ${items.length}</span>` : ''}</div>
         <p class="muted" style="margin:4px 0 8px">${esc(m.text)}</p>
         ${items.length ? `<div class="progress-line"><div style="width:${(n / items.length) * 100}%"></div></div>
-          <div class="row wrap"><button class="btn sm ${next ? 'primary' : ''}" data-go="${next ? `${next.course}|${next.lesson.id}` : `${items[0].course}|${items[0].lesson.id}`}">${icon('play', 14)}${next ? (n ? 'Continuer' : 'Commencer') : 'Revoir'}</button>
+          <div class="row wrap"><button class="btn sm ${next ? 'primary' : ''}" data-go="${next ? `${next.course}|${next.lesson.id}` : `${items[0].course}|${items[0].lesson.id}`}">${icon('play', 14)}${next ? (n ? tx('Continuer') : tx('Commencer')) : tx('Revoir')}</button>
           <button class="btn sm ghost" data-toggle="${m.id}">${icon(open === m.id ? 'chevronDown' : 'chevronRight', 14)}${tx`${items.length} leçon${items.length > 1 ? 's' : ''} · ≈ ${minutes} min`}</button></div>
           ${open === m.id ? `<div class="col" style="gap:2px;margin-top:8px">${items.map((x) => `<div class="lesson ${done(x.lesson.id) ? 'done' : ''}" data-go="${x.course}|${x.lesson.id}"><span class="num">${done(x.lesson.id) ? '✓' : ''}</span><div class="grow"><div style="font-weight:600;font-size:.94em">${esc(x.lesson.title)}</div><div class="faint" style="font-size:.8em">${tx`Niveau ${x.lesson.level} · ${x.lesson.minutes} min${progress[x.lesson.id] ? ` ${tx`· meilleur ${Math.round(progress[x.lesson.id].best_accuracy)} %`}` : ''}`}</div></div></div>`).join('')}</div>` : ''}`
           : ''}
