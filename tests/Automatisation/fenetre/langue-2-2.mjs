@@ -5,7 +5,7 @@ import path from 'node:path';
 import { launch, connect, reporter, sleep, removeTempData } from './lib-cdp.mjs';
 
 const out = process.argv[2] || null;
-const PORT = 9497;
+const PORT = 9511;
 const R = reporter('Langue : anglais à l\'essai');
 const first = await launch({ port: PORT, env: { PIANOMASTER_LANG: '' } });
 let cdp = first;
