@@ -4,7 +4,9 @@
 
 **Apprendre et pratiquer le piano avec un clavier MIDI, hors ligne, sous Windows et Linux.**
 
-*A [Piacentini Labs](https://github.com/piacentini-labs) product · Music*
+**Créateur et concepteur :** Jessy Piacentini · **Éditeur :** [Piacentini Labs](https://github.com/piacentini-labs)
+
+*A Piacentini Labs product · Music*
 
 PianoMaster est un logiciel libre d'apprentissage du piano. Il affiche les notes à jouer, attend la bonne touche, mesure
 la justesse et le rythme, puis propose la leçon, l'exercice ou le morceau qui convient. Il fonctionne sans connexion
@@ -29,6 +31,26 @@ Sans clavier MIDI, on peut jouer avec le clavier de l'ordinateur ou la souris. L
 [Fonctionnalités](Documentation/sources/03-fonctionnalites.md).
 
 ![Le lecteur : notes descendantes et clavier](Documentation/sources/images/lecteur.png)
+
+## Histoire du projet
+
+PianoMaster est une création de **Jessy Piacentini**, à l'origine du concept et des fonctionnalités. Il en a défini les
+besoins et les objectifs, oriente les choix fonctionnels et teste personnellement le logiciel.
+
+- **L'idée** mûrit depuis plusieurs années.
+- **La conception** occupe Jessy Piacentini sérieusement depuis environ deux ans. Il a étudié des applications
+  d'apprentissage du piano, gratuites et payantes : leurs possibilités, leurs limites et ce qui lui semblait manquer.
+  En les comparant à ses propres besoins, il a défini peu à peu les fonctions qu'il voulait trouver dans son logiciel.
+- **La construction** progresse depuis environ un an et demi, fonction après fonction, avec des essais à chaque étape.
+
+L'objectif est resté le même : réunir dans un seul environnement les outils qu'il juge importants pour apprendre,
+pratiquer et progresser au piano. La version 2.1.0, première version publique, est l'aboutissement de ce travail.
+
+## Prochaine étape : une version multilingue
+
+La version 2.1.0 est **en français uniquement**. La prochaine évolution importante sera une version multilingue ; ses
+adaptations sont en cours de vérification avant d'être intégrées au logiciel. Langues envisagées : français, anglais,
+néerlandais, allemand et espagnol. Aucune date n'est annoncée.
 
 ## Télécharger
 
@@ -94,5 +116,7 @@ node --test "tests/Unitaires/*.test.mjs" "tests/Integration/*.test.mjs"
 PianoMaster est distribué sous licence [GNU GPL version 3 uniquement](LICENSE) (`GPL-3.0-only`), sans aucune garantie.
 Les composants tiers et les fichiers MIDI gardent leur propre licence : [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
 et [inventaire](docs/inventaire-dependances.md). Le nom et le logo : [NOTICE.md](NOTICE.md).
+
+PianoMaster a été créé et conçu par Jessy Piacentini. Il est édité par Piacentini Labs.
 
 © 2026 Piacentini Labs

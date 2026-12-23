@@ -2,6 +2,11 @@
 
 Les versions suivent la [gestion sémantique](https://semver.org/lang/fr/).
 
+## À venir
+
+- Version multilingue : adaptations en cours de vérification avant intégration. Langues envisagées : français, anglais,
+  néerlandais, allemand et espagnol. La version 2.1.0 reste en français uniquement.
+
 ## 2.1.0 — 22 décembre 2026
 
 Première version publique, éditée par Piacentini Labs sous licence GPL-3.0-only.

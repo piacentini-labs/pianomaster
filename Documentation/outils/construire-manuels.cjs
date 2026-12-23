@@ -1,11 +1,14 @@
 'use strict';
 // Fabrique les manuels : sources Markdown -> pages HTML consultables hors ligne -> PDF (moteur d'impression de Chromium, fourni par Electron).
 // Usage (racine du dépôt) : <electron> Documentation/outils/construire-manuels.cjs
+// Quelques documents seulement : SEULS=01-presentation,10-licences-et-credits <electron> Documentation/outils/construire-manuels.cjs
 // Aucun accès au réseau, aucune dépendance supplémentaire. Les PDF sont balisés (accessibilité) et ont des signets.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), SRC = path.join(ROOT, 'sources'), HTML = path.join(ROOT, 'html'), PDF = path.join(ROOT, 'pdf');
 const pkg = JSON.parse(fs.readFileSync(path.resolve(ROOT, '..', 'src', 'package.json'), 'utf8'));
-const VERSION = pkg.version, DATE = '22/12/2026';
+const VERSION = pkg.version;
+const DATES = { '01-presentation': '23/12/2026', '10-licences-et-credits': '23/12/2026' }, dateDe = (id) => DATES[id] || '22/12/2026';
+const SEULS = (process.env.SEULS || '').split(',').filter(Boolean), voulu = (id) => !SEULS.length || SEULS.includes(id);
 const DOCS = [
   ["01-presentation", "Présentation", "Presentation"],
   ["02-manuel-utilisateur", "Manuel de l'utilisateur", "Manuel-utilisateur"],
@@ -79,8 +82,8 @@ function page(d, idx, docs) {
   const toc = d.heads.filter(h => h.n <= 3);
   const sommaire = '<nav class="sommaire"><h2>Sommaire</h2><ul>' + toc.map(h => '<li style="margin-left:' + (h.n - 2) * 16 + 'px"><a href="#' + h.id + '">' + esc(h.text) + '</a></li>').join('') + '</ul></nav>';
   return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>' + esc(d.title) + ' — PianoMaster ' + VERSION + '</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head><body><div class="page">' + top +
-    '<header class="couv"><img src="images/pianomaster.png" alt="PianoMaster"><h1>' + esc(d.title) + '</h1><p><strong>PianoMaster ' + VERSION + '</strong> · mis à jour le ' + DATE + ' · Piacentini Labs · licence GPL-3.0</p></header>' + sommaire + d.body +
-    '<footer class="pied">PianoMaster ' + VERSION + ' · document mis à jour le ' + DATE + '. A Piacentini Labs product. Les captures d’écran utilisent des données d’essai.</footer></div></body></html>';
+    '<header class="couv"><img src="images/pianomaster.png" alt="PianoMaster"><h1>' + esc(d.title) + '</h1><p><strong>PianoMaster ' + VERSION + '</strong> · mis à jour le ' + dateDe(idx) + ' · Piacentini Labs · licence GPL-3.0</p></header>' + sommaire + d.body +
+    '<footer class="pied">PianoMaster ' + VERSION + ' · document mis à jour le ' + dateDe(idx) + '. A Piacentini Labs product. Les captures d’écran utilisent des données d’essai.</footer></div></body></html>';
 }
 async function main() {
   const { app, BrowserWindow } = require('electron'); app.on('window-all-closed', () => {}); await app.whenReady();
@@ -91,12 +94,13 @@ async function main() {
   const conv = {};
   for (const [id, , ] of DOCS) { conv[id] = convert(fs.readFileSync(path.join(SRC, id + '.md'), 'utf8')); }
   const list = DOCS.map(([id, titre]) => [id, titre]);
-  for (const [id] of DOCS) fs.writeFileSync(path.join(HTML, id + '.html'), page(conv[id], id, list));
-  const idx = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Documentation de PianoMaster ' + VERSION + '</title><link rel="stylesheet" href="style.css"></head><body><div class="page"><header class="couv"><img src="images/pianomaster.png" alt="PianoMaster"><h1>Documentation de PianoMaster</h1><p><strong>Version ' + VERSION + '</strong> · mis à jour le ' + DATE + '</p></header><p>Ces documents sont consultables hors ligne : ouvrez simplement ce fichier dans votre navigateur. Les versions PDF sont dans le dossier « pdf ».</p><ol>' +
+  for (const [id] of DOCS) if (voulu(id)) fs.writeFileSync(path.join(HTML, id + '.html'), page(conv[id], id, list));
+  const idx = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Documentation de PianoMaster ' + VERSION + '</title><link rel="stylesheet" href="style.css"></head><body><div class="page"><header class="couv"><img src="images/pianomaster.png" alt="PianoMaster"><h1>Documentation de PianoMaster</h1><p><strong>Version ' + VERSION + '</strong> · mis à jour le ' + dateDe('index') + '</p></header><p>Ces documents sont consultables hors ligne : ouvrez simplement ce fichier dans votre navigateur. Les versions PDF sont dans le dossier « pdf ».</p><ol>' +
     DOCS.map(([id, t]) => '<li><a href="' + id + '.html">' + esc(t) + '</a></li>').join('') + '</ol></div></body></html>';
   fs.writeFileSync(path.join(HTML, 'index.html'), idx);
   const fmt = (n) => n; const res = [];
   for (const [id, titre, court] of DOCS) {
+    if (!voulu(id)) continue;
     const w = new BrowserWindow({ show: false, width: 1000, height: 1300, webPreferences: { offscreen: false } });
     await w.loadFile(path.join(HTML, id + '.html')); await new Promise(r => setTimeout(r, 600));
     // PDF : un lien relatif deviendrait file:///<dossier de construction>/… (chemin personnel, lien mort) → page publique

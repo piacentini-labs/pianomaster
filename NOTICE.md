@@ -1,5 +1,8 @@
 # PianoMaster — Notice
 
+- Créateur et concepteur : **Jessy Piacentini**
+- Éditeur : **Piacentini Labs**
+
 © 2026 Piacentini Labs. PianoMaster est un logiciel libre distribué sous licence GNU GPL version 3 uniquement
 (`GPL-3.0-only`), sans aucune garantie. Texte complet : [LICENSE](LICENSE).
 
