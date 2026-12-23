@@ -18,6 +18,10 @@ let root = portable ? path.resolve(target) : null;
 const exe = () => (portable ? path.join(root, win ? 'PianoMaster.exe' : 'lancer-pianomaster.sh') : target);
 const dataDir = () => (portable ? path.join(root, 'Donnees') : path.resolve(expected));
 if (!portable && fs.existsSync(path.join(dataDir(), 'pianomaster.db'))) { console.error('Refus : ce compte contient déjà des données PianoMaster.'); process.exit(2); }
+// quel que soit le dossier indiqué : jamais sur un compte qui a de vraies données, ni avec une fausse version portable
+const personal = win ? path.join(process.env.APPDATA || '', 'PianoMaster') : path.join(process.env.XDG_CONFIG_HOME || path.join(process.env.HOME || '', '.config'), 'PianoMaster');
+if (!portable && fs.existsSync(path.join(personal, 'pianomaster.db'))) { console.error('Refus : ce compte contient des données personnelles PianoMaster. Employez un compte d\'essai.'); process.exit(2); }
+if (portable && !fs.existsSync(path.join(root, 'PianoMaster-portable.txt'))) { console.error('Refus : ce dossier n\'est pas une version portable, il ouvrirait les données du compte.'); process.exit(2); }
 
 const env = { ...process.env, PIANOMASTER_CDP_PORT: String(PORT), PIANOMASTER_ALLOW_REMOTE_DEBUG: '1', PIANOMASTER_MAXIMIZE: '0' };
 delete env.PIANOMASTER_HOME; // l'emplacement par défaut est justement ce que l'on vérifie

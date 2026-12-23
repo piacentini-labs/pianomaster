@@ -22,6 +22,8 @@ export function findExe() {
 /** Lance PianoMaster avec un dossier de données temporaire neuf et retourne une session CDP. */
 export async function launch({ port = 9461, home = null, env = {}, keepWelcome = false } = {}) {
   const dataDir = home || fs.mkdtempSync(path.join(os.tmpdir(), 'pianomaster-essai-'));
+  const chosen = path.resolve(env.PIANOMASTER_HOME || dataDir).toLowerCase();
+  if (process.env.APPDATA && chosen === path.join(process.env.APPDATA, 'PianoMaster').toLowerCase()) throw new Error('Refus : un essai ne peut pas employer le dossier de données personnel.');
   const child = spawn(findExe(), [], {
     env: { ...process.env, PIANOMASTER_HOME: dataDir, PIANOMASTER_CDP_PORT: String(port), PIANOMASTER_ALLOW_REMOTE_DEBUG: '1', PIANOMASTER_MAXIMIZE: '0', ...env },
     stdio: 'ignore',

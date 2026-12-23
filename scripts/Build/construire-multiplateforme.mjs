@@ -80,6 +80,14 @@ if (!flag('--sans-tests')) {
   log(`Tests automatiques : OK (${summary})`);
 }
 
+// version de développement : la protection des données personnelles est contrôlée à CHAQUE construction, même avec --sans-tests
+const isDev = /-dev$/.test(version);
+if (isDev) {
+  const t = spawnSync(process.execPath, ['--test', 'tests/Unitaires/candidate-2-1.test.mjs', 'tests/Unitaires/gardes-securite-2-2.test.mjs'], { cwd: root, encoding: 'utf8' });
+  if (t.status !== 0) { console.error('Protection des données personnelles en échec : construction annulée.'); process.exit(1); }
+  log('Protection des données personnelles : règles vérifiées.');
+}
+
 // 2. Moteurs Electron officiels : empreintes contrôlées
 const sums = Object.fromEntries(fs.readFileSync(path.join(electronDir, 'SHASUMS256.txt'), 'utf8').split('\n').filter(Boolean).map((l) => { const [h, n] = l.trim().split(/\s+\*?/); return [n.replace(/^\*/, ''), h]; }));
 const engine = (t) => {
@@ -219,6 +227,14 @@ for (const t of targets) {
     fs.writeFileSync(zip, zipBuffer(all, { unix: true }));
     record(zip, { system: `macOS 13 ou plus récent (${t.slice(7)})`, format: 'zip d\'essai, non signé, jamais lancé sur un Mac' });
   } else throw new Error(`Cible inconnue : ${t}`);
+}
+
+// 3 bis. Même contrôle sur le programme construit (faux %APPDATA%), avant d'écrire les empreintes
+if (isDev && targets.includes('win32-x64') && process.platform === 'win32') {
+  const built = fs.readdirSync(buildDir, { recursive: true }).map((f) => path.join(buildDir, f)).filter((f) => path.basename(f) === 'PianoMaster.exe' && !fs.existsSync(path.join(path.dirname(f), 'PianoMaster-portable.txt')));
+  const t = spawnSync(process.execPath, ['tests/Distribution/protection-donnees.mjs', built[0] || ''], { cwd: root, encoding: 'utf8' });
+  log((t.stdout || '').trim());
+  if (built.length !== 1 || t.status !== 0) { console.error(`Protection des données personnelles en échec sur le programme construit : version à ne pas utiliser. ${t.stderr || ''}`); process.exit(1); }
 }
 
 // 4. Empreintes
