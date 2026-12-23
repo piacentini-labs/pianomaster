@@ -16,7 +16,8 @@ let cdp = await launch({ port: PORT });
 const dataDir = cdp.dataDir;
 const dbFile = path.join(dataDir, 'pianomaster.db');
 const closeApp = async (session) => {
-  await session.ev("window.pm.call('win:close').catch(() => true)").catch(() => true);
+  // la fenêtre peut se fermer avant d'avoir répondu : on n'attend pas la réponse indéfiniment
+  await Promise.race([session.ev("window.pm.call('win:close').catch(() => true)").catch(() => true), sleep(3000)]);
   session.close();
   await sleep(2500);
 };
