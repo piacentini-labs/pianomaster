@@ -13,6 +13,10 @@ export class MidiParseError extends Error {
 
 const SUSTAIN_CC = 64;
 const DRUM_CHANNEL = 9;
+/** Limites de la grille : un fichier abîmé (chiffrage ou position absurdes) ne doit ni bloquer le logiciel, ni remplir la mémoire. */
+const MAX_MEASURES = 20000;
+const MAX_BEATS = 200000;
+const MAX_DENOMINATOR_POWER = 6; // 64e de ronde : la plus petite unité de mesure en usage
 
 /** Lit un fichier MIDI (ArrayBuffer | Uint8Array | Buffer) et retourne un objet « morceau » exprimé en secondes. */
 export function parseMidi(input, options = {}) {
@@ -180,8 +184,9 @@ function readTrack(bytes, start, end, index) {
           case 0x58:
             if (len >= 2) {
               const numerator = r.u8();
-              const denominator = 2 ** r.u8();
-              if (numerator > 0 && denominator > 0) track.timeSignatures.push({ tick, numerator, denominator });
+              const power = r.u8();
+              const denominator = 2 ** power;
+              if (numerator > 0 && power <= MAX_DENOMINATOR_POWER) track.timeSignatures.push({ tick, numerator, denominator });
             }
             break;
           case 0x59:
@@ -408,10 +413,10 @@ function buildGrid(timeSignatures, ppq, sec, endTick) {
     const beatTicks = (ppq * 4) / ts.denominator;
     const barTicks = beatTicks * ts.numerator;
     for (let t = ts.tick; t < nextTick && t <= endTick + barTicks; t += barTicks) {
+      if (measures.length >= MAX_MEASURES || beats.length >= MAX_BEATS) return { measures, beats };
       const mNumber = number++;
       measures.push({ number: mNumber, time: sec(t), tick: t, numerator: ts.numerator, denominator: ts.denominator });
       for (let b = 0; b < ts.numerator; b++) beats.push({ time: sec(t + b * beatTicks), downbeat: b === 0, measure: mNumber, beat: b + 1 });
-      if (measures.length > 20000) break;
     }
   }
   return { measures, beats };
@@ -420,7 +425,7 @@ function buildGrid(timeSignatures, ppq, sec, endTick) {
 function buildGridSeconds(duration) {
   const measures = [];
   const beats = [];
-  for (let t = 0, n = 1; t <= duration + 2; t += 2, n++) {
+  for (let t = 0, n = 1; t <= duration + 2 && n <= MAX_MEASURES; t += 2, n++) {
     measures.push({ number: n, time: t, numerator: 4, denominator: 4 });
     for (let b = 0; b < 4; b++) beats.push({ time: t + b * 0.5, downbeat: b === 0, measure: n, beat: b + 1 });
   }

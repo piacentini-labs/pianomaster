@@ -15,14 +15,43 @@ const PPQ = 480;
 
 export class MusicXmlError extends Error {}
 
+/** Taille maximale d'une partition décompressée : au-delà, l'archive est anormale (une très grande partition pèse quelques Mo). */
+export const MAX_SCORE_BYTES = 64 * 1024 * 1024;
+
+const damaged = () => new MusicXmlError(tx('Archive .mxl illisible (zip endommagé).'));
+
+/** Décompresse en s'arrêtant à `max` octets : une petite archive piégée peut sinon remplir la mémoire. */
+async function inflate(data, max) {
+  const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const dec = new TextDecoder();
+  let text = '';
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + dec.decode();
+    total += value.byteLength;
+    if (total > max) { reader.cancel().catch(() => {}); throw new MusicXmlError(tx('Partition trop volumineuse.')); }
+    text += dec.decode(value, { stream: true });
+  }
+}
+
 /** Extrait le fichier principal d'une archive .mxl (zip) — DecompressionStream est disponible dans Electron et Node. */
-export async function unzipMusicXml(bytes) {
+export async function unzipMusicXml(bytes, max = MAX_SCORE_BYTES) {
+  try {
+    return await extractScore(bytes, max);
+  } catch (error) {
+    // décalages hors du fichier, données compressées abîmées : un message clair plutôt que l'erreur interne
+    throw error instanceof MusicXmlError ? error : damaged();
+  }
+}
+
+async function extractScore(bytes, max) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   // fin du répertoire central
   let eocd = -1;
   for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new MusicXmlError(tx('Archive .mxl illisible (zip endommagé).'));
+  if (eocd < 0) throw damaged();
   const count = dv.getUint16(eocd + 10, true);
   let p = dv.getUint32(eocd + 16, true);
   const entries = [];
@@ -44,8 +73,7 @@ export async function unzipMusicXml(bytes) {
     const data = u8.subarray(e.off + 30 + lnlen + lxlen, e.off + 30 + lnlen + lxlen + e.csize);
     if (e.method === 0) return dec.decode(data);
     if (e.method !== 8) throw new MusicXmlError(tx('Méthode de compression non prise en charge.'));
-    const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    return new Response(stream).text();
+    return inflate(data, max);
   };
   const container = entries.find((e) => e.name === 'META-INF/container.xml');
   let main = null;

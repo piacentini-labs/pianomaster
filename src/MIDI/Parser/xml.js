@@ -3,7 +3,10 @@
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => {
-  if (e[0] === '#') return String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+  if (e[0] === '#') {
+    const code = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    return code <= 0x10ffff ? String.fromCodePoint(code) : ''; // au-delà : caractère inexistant (fichier abîmé)
+  }
   return ENTITIES[e] ?? m;
 });
 
@@ -22,6 +25,7 @@ export function parseXml(text) {
     if (text.startsWith('<!--', lt)) { i = text.indexOf('-->', lt) + 3; if (i < 3) break; continue; }
     if (text.startsWith('<![CDATA[', lt)) {
       const end = text.indexOf(']]>', lt);
+      if (end < 0) break; // section jamais refermée (fichier tronqué) : sans cet arrêt, la lecture repartait du début, sans fin
       stack[stack.length - 1].text += text.slice(lt + 9, end);
       i = end + 3;
       continue;
