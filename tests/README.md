@@ -6,7 +6,7 @@
 |---|---|---|
 | `Unitaires/` | Fichiers `*.test.mjs` : fonctions pures et modules métier | Node.js ≥ 22, aucun écran, aucune base réelle |
 | `Integration/` | 4 fichiers : catalogue, données (dossiers temporaires, vérifié) | Node.js ≥ 22 ; lancer depuis la racine du dépôt |
-| `Distribution/` | `verifier-artefacts.mjs` : contrôle des fichiers d'une version (sans les exécuter) ; `essai-distribution.mjs` : démarrage, sauvegarde, restauration et déplacement d'une distribution | dossier de version construit |
+| `Distribution/` | `verifier-artefacts.mjs` : contrôle des fichiers d'une version (sans les exécuter) ; `essai-distribution.mjs` : démarrage, sauvegarde, restauration et déplacement d'une distribution ; `protection-donnees.mjs` : une version `-dev` n'ouvre pas les données personnelles | dossier de version construit |
 | `Automatisation/` | scénarios qui pilotent **l'application réelle** par le débogage Chromium | Electron, écran, copie isolée |
 
 ## Commandes

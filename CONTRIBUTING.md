@@ -28,7 +28,9 @@ node --test "tests/Unitaires/*.test.mjs" "tests/Integration/*.test.mjs"
 ## Règles du projet
 
 - Aucune dépendance npm sans discussion préalable.
-- Interface et documentation en français ; toute action doit rester possible au clavier.
+- Le français est la langue de référence. Tout texte affiché passe par `tx` ou `txc`
+  ([architecture multilingue](docs/architecture-multilingue.md)) ; toute action doit rester possible au clavier.
+- Une traduction n'est proposée au public qu'après la relecture d'une personne qui maîtrise la langue et le piano.
 - Aucun contenu dont la licence n'est pas établie. Un morceau ajouté doit avoir sa source, sa licence et son empreinte
   dans `docs/provenance-catalogue.md` : une œuvre du domaine public ne rend pas son édition libre.
 - Jamais de données personnelles, de base de données ou de clé dans un commit.

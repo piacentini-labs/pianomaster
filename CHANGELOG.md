@@ -6,7 +6,10 @@ Les versions suivent la [gestion sémantique](https://semver.org/lang/fr/).
 
 - Multilingue : tous les textes de l'interface et des 132 leçons passent par un catalogue. Traduction anglaise à l'essai,
   à relire : proposée seulement dans les versions de développement. Le français ne change pas.
-- Une version de développement (`-dev`) n'ouvre plus les données personnelles : elle a son propre dossier.
+- Une version de développement (`-dev`) n'ouvre plus les données personnelles : elle a son propre dossier. Cette
+  protection est contrôlée à chaque construction.
+- Fichiers abîmés : une partition MusicXML coupée ne bloque plus le logiciel ; une archive `.mxl` endommagée ou
+  anormalement volumineuse donne un message clair ; un fichier MIDI aux valeurs absurdes ne remplit plus la mémoire.
 - Leçon sur les armures : l'explication de Si♭, Mi♭ indique bien Si♭ majeur.
 - Programme de dextérité : étapes reconnues par un identifiant, et non plus par leur titre ; les séances déjà
   enregistrées restent reconnues.

@@ -61,7 +61,9 @@ Voir [BUILD.md](../BUILD.md).
 La branche `developpement` porte le numéro `2.2.0-dev`. Une version `-dev` range ses données dans
 `%APPDATA%\PianoMaster-dev` et refuse d'ouvrir le dossier personnel `%APPDATA%\PianoMaster`.
 Cette protection est contrôlée à chaque construction `-dev`, même avec `--sans-tests`, par les tests unitaires puis sur le
-programme construit (`tests/Distribution/protection-donnees.mjs`) ; un échec annule la construction. À la publication : retirer `-dev` dans `src/package.json` et
+programme construit (`tests/Distribution/protection-donnees.mjs`) ; un échec annule la construction.
+
+À la publication : retirer `-dev` dans `src/package.json` et
 `Documentation/sources`, régénérer les PDF, puis mettre à jour les fichiers et liens du `README.md`.
 
 ## 7. Variables d'environnement

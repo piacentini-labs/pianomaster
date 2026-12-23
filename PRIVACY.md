@@ -13,6 +13,9 @@ Profils, réglages, bibliothèque, résultats, compositions, enregistrements, sa
 | Installée, Linux | `~/.config/PianoMaster` |
 | Portable | dossier `Donnees`, à côté du programme |
 
+À partir de la 2.2.0, une version de développement (`-dev`) utilise un dossier séparé, `PianoMaster-dev`, et n'ouvre pas
+celui de la version installée.
+
 Le dossier `Donnees` d'une version portable qui a servi contient votre progression : ne le partagez pas.
 
 ## Micro, voix et fichiers

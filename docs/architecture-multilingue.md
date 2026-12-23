@@ -1,11 +1,11 @@
-# Architecture multilingue — proposition
+# Architecture multilingue
 
-État au 23 décembre 2026, branche `developpement` (2.2.0-dev) :
+État au 24 décembre 2026, branche `developpement` (2.2.0-dev) :
 
 | Langue | État |
 |---|---|
 | Français | référence, disponible |
-| Anglais (américain) | 7 661 textes sur 7 661 traduits et contrôlés automatiquement ; **relecture humaine à faire** ; visible seulement en version `-dev`, signalé « essai » |
+| Anglais (américain) | 7 666 textes sur 7 666 traduits et contrôlés automatiquement ; **relecture humaine à faire** ; visible seulement en version `-dev`, signalé « essai » |
 | Néerlandais, allemand, espagnol, italien, portugais | catalogues préparés dans `traductions/`, **vides** ; langues non proposées |
 
 La version publiée, 2.1.0, est en français uniquement.
@@ -58,6 +58,10 @@ txc('silence', 'Pause')                  // mot à plusieurs sens ; clé : « si
 
 Commandes : `node --expose-internals scripts/Langues/textes.mjs` contrôle les catalogues, `--details` montre les défauts,
 `--ecrire` les met à jour après une modification du français.
+
+**Faire relire** : `node --expose-internals scripts/Langues/relecture.mjs en --exporter <dossier>` crée quatre tableaux CSV
+(interface, leçons, lexique, progression). Le relecteur remplit la colonne « Correction ». `--reprendre <fichier>` contrôle ses
+corrections, puis `--ecrire` les applique ; une correction qui perd une variable ou une balise est refusée.
 
 **Ajouter une langue** : remplir `traductions/<code>.json` ; contrôler ; le placer dans `src/Resources/Langues/<code>/textes.json` ;
 déclarer `trial: true` ; faire relire ; ne passer à `available: true` qu'après la relecture.
