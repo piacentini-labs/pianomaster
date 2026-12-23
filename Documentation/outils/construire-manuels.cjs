@@ -7,6 +7,9 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), SRC = path.join(ROOT, 'sources'), HTML = path.join(ROOT, 'html'), PDF = path.join(ROOT, 'pdf');
 const pkg = JSON.parse(fs.readFileSync(path.resolve(ROOT, '..', 'src', 'package.json'), 'utf8'));
 const VERSION = pkg.version;
+// version en préparation : les fichiers cités n'existent pas encore au téléchargement, chaque document le signale
+const PUBLIEE = '2.1.0';
+const PREPARATOIRE = VERSION.includes('-') ? '<aside class="enc attention">⚠ Document préparatoire : la version ' + VERSION + ' n\'est pas publiée. La seule version à télécharger est la ' + PUBLIEE + ', avec ses propres manuels.</aside>' : '';
 const DATES = {}, dateDe = (id) => DATES[id] || '23/12/2026';
 const SEULS = (process.env.SEULS || '').split(',').filter(Boolean), voulu = (id) => !SEULS.length || SEULS.includes(id);
 const DOCS = [
@@ -82,7 +85,7 @@ function page(d, idx, docs) {
   const toc = d.heads.filter(h => h.n <= 3);
   const sommaire = '<nav class="sommaire"><h2>Sommaire</h2><ul>' + toc.map(h => '<li style="margin-left:' + (h.n - 2) * 16 + 'px"><a href="#' + h.id + '">' + esc(h.text) + '</a></li>').join('') + '</ul></nav>';
   return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>' + esc(d.title) + ' — PianoMaster ' + VERSION + '</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head><body><div class="page">' + top +
-    '<header class="couv"><img src="images/pianomaster.png" alt="PianoMaster"><h1>' + esc(d.title) + '</h1><p><strong>PianoMaster ' + VERSION + '</strong> · mis à jour le ' + dateDe(idx) + ' · Piacentini Labs · licence GPL-3.0</p></header>' + sommaire + d.body +
+    '<header class="couv"><img src="images/pianomaster.png" alt="PianoMaster"><h1>' + esc(d.title) + '</h1><p><strong>PianoMaster ' + VERSION + '</strong> · mis à jour le ' + dateDe(idx) + ' · Piacentini Labs · licence GPL-3.0-only</p></header>' + PREPARATOIRE + sommaire + d.body +
     '<footer class="pied">PianoMaster ' + VERSION + ' · document mis à jour le ' + dateDe(idx) + '. A Piacentini Labs product. Les captures d’écran utilisent des données d’essai.</footer></div></body></html>';
 }
 async function main() {

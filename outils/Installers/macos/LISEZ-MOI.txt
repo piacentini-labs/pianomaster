@@ -15,6 +15,10 @@ SIGNATURE
 
 DONNÉES
   ~/Library/Application Support/PianoMaster (conservées si vous supprimez l'application).
+  Version « -dev » : dossier PianoMaster-dev, séparé des données habituelles.
+
+VALIDER
+  Suivez la liste de contrôle du § 6 de docs/etude-macos.md.
 
 DÉSINSTALLER
   Glissez PianoMaster.app dans la Corbeille.

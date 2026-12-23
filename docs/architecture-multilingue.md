@@ -1,9 +1,14 @@
 # Architecture multilingue — proposition
 
-État : **étape 1 faite** sur la branche `developpement` ; première extraction commencée (menus, fenêtre principale,
-« À propos », menu macOS, dates). PianoMaster reste en français uniquement : aucune traduction n'est disponible.
+État au 23 décembre 2026, branche `developpement` (2.2.0-dev) :
 
-Langue de référence : français. Langues envisagées : anglais, néerlandais, allemand, espagnol, italien, portugais.
+| Langue | État |
+|---|---|
+| Français | référence, disponible |
+| Anglais (américain) | 7 661 textes sur 7 661 traduits et contrôlés automatiquement ; **relecture humaine à faire** ; visible seulement en version `-dev`, signalé « essai » |
+| Néerlandais, allemand, espagnol, italien, portugais | catalogues préparés dans `traductions/`, **vides** ; langues non proposées |
+
+La version publiée, 2.1.0, est en français uniquement.
 
 ## 1. Point de départ
 
@@ -29,34 +34,39 @@ Déjà en place : noms des notes en Do-Ré-Mi ou C-D-E, numérotation des octave
 4. **Langue de l'interface et noms des notes sont deux réglages distincts.**
 5. **Les données de l'élève ne changent pas** : elles sont rattachées à des identifiants, dans toutes les langues.
 
-## 3. Structure
+## 3. Fonctionnement
 
+Le texte français reste dans le code et sert de clé, comme avec gettext.
+
+```js
+tx('Leçon validée')                      // texte simple
+tx`Étape ${n} sur ${total}`              // clé : « Étape {0} sur {1} »
+txc('silence', 'Pause')                  // mot à plusieurs sens ; clé : « silence::Pause »
 ```
-src/Core/I18n/i18n.js          t(clé, variables), pluriels (Intl.PluralRules), nombres et dates (Intl)
-src/Resources/Langues/fr/      interface.json · progression.json · jeux.json · lexique.json · lecons/<module>.json
-src/Resources/Langues/en/      mêmes fichiers, mêmes clés
-```
 
-- `general.language` dans les réglages : `auto` (langue du système) ou un code ; français si la langue manque.
-- Le processus principal (menus, boîtes de dialogue) et l'interface utilisent le même module.
-- Les textes à variables emploient des paramètres nommés (`{note}`), pas des morceaux de phrase assemblés.
-- Une langue n'apparaît dans les Paramètres que lorsqu'elle est complète et relue.
+- En français, `tx` rend exactement le texte écrit : aucune lecture de catalogue, aucun changement visible.
+- Dans une traduction : `{0}`, `{0#singulier|pluriel}`, `{0?si non vide|si vide}`.
+- Un texte non traduit s'affiche en français.
+- La langue est fixée au démarrage ; en changer redémarre l'application (la fenêtre le demande).
 
-## 4. Points à corriger avant de traduire
+| Fichier | Rôle |
+|---|---|
+| `src/Core/I18n/i18n.js`, `langues.js` | traduction, nombres, dates ; liste des langues (`available`, `trial`) |
+| `src/Resources/Langues/<code>/` | catalogues livrés : `interface.json`, `textes.json` |
+| `traductions/reference-fr.json` | tous les textes à traduire, avec leur emplacement |
+| `traductions/<code>.json` | langue en préparation, non livrée |
 
-Ces passages comparent des textes. Traduits tels quels, ils casseraient des fonctions :
+Commandes : `node --expose-internals scripts/Langues/textes.mjs` contrôle les catalogues, `--details` montre les défauts,
+`--ecrire` les met à jour après une modification du français.
 
-| Endroit | Risque | État |
-|---|---|---|
-| `Learning/Exercises/dexterity.js` | étape reconnue par son titre | fait : `dexterityId` ; titre gardé pour les anciennes séances |
-| `Learning/Progression/challenges.js`, `daily-adaptive.js` | défi ou activité retrouvé par son titre | déjà réglé : identifiants ; le titre ne sert qu'aux données d'avant la 1.3 et la 2.1, en français |
-| `Piano/Scales/theory.js` | qualité d'accord comparée à « mineur », « diminué » | fait : codes `maj`, `min`, `dim`, `aug` |
-| `MIDI/Library/sorting.js`, `analysis.js`, `pages/library.js` | style « À trier » enregistré comme donnée | fait : constante `UNSORTED`, valeur enregistrée inchangée |
-| `MIDI/Library/midi-writer.js` | main reconnue par le nom de la piste | fait : constante interne `HAND_TRACKS` |
-| Questions à choix | la réponse juste est un texte | à faire à l'extraction des leçons : réponse et choix issus du même catalogue, contrôlés par un test |
-| `Learning/Glossary` | termes repérés par des expressions françaises | à faire : une expression par langue |
-| `UI/Components/voice.js` | seules les voix françaises sont proposées en premier | à faire avec la deuxième langue |
-| `MIDI/Library/sorting.js` | tri alphabétique français, nombre de mains lu dans un texte | à faire avec la deuxième langue |
+**Ajouter une langue** : remplir `traductions/<code>.json` ; contrôler ; le placer dans `src/Resources/Langues/<code>/textes.json` ;
+déclarer `trial: true` ; faire relire ; ne passer à `available: true` qu'après la relecture.
+
+## 4. Aucune logique ne dépend d'un texte affiché
+
+Les valeurs enregistrées (genre, tonalité, nom de piste, notions du catalogue) restent en français dans la base et sont
+traduites à l'affichage. Défis et étapes sont reconnus par identifiant. Un défi non tenté est réécrit dans la nouvelle
+langue ; un défi commencé garde ses textes.
 
 ## 5. Particularités musicales
 
@@ -66,18 +76,15 @@ Ces passages comparent des textes. Traduits tels quels, ils casseraient des fonc
 - La leçon « Notation française et anglaise » (`cours-05`) doit être **adaptée**, pas traduite mot à mot.
 - Les titres traditionnels gardent leur nom d'origine, avec une traduction éventuelle.
 
-## 6. Étapes
+## 6. Reste à faire
 
-1. Module `i18n`, réglage de langue et tests ; français seul, aucun changement visible.
-2. Corrections du § 4, avec essai de reprise des données d'un profil existant.
-3. Extraction des textes de l'interface, puis des jeux et de la progression, puis des leçons et du lexique.
-4. Fausse langue de contrôle (textes allongés et accentués) pour repérer les oublis et les débordements.
-5. Anglais complet, relu par une personne qui connaît le vocabulaire du piano.
-6. Autres langues, une par une, avec la même relecture.
+1. Anglais : relecture complète par une personne qui enseigne le piano dans cette langue, puis `available: true`.
+2. Allemand : notation H / B à créer. Autres langues : une par une, avec la même relecture.
+3. Manuels, voix du professeur et site : à traduire séparément.
 
-## 7. Contrôles à automatiser
+## 7. Contrôles automatiques
 
-- Mêmes clés et mêmes variables dans toutes les langues ; aucun texte vide.
-- Aucun texte français nouveau écrit hors des fichiers de langue.
-- Progression, résultats et défis identiques quand on change de langue.
-- Tous les scénarios de l'application réussis en français, puis dans chaque langue publiée.
+- `langue-anglaise-2-2` : 10 000 contenus comparés entre français et anglais (étapes, notes, nombre de choix, place de la
+  bonne réponse) ; aucun choix en double ; catalogue complet, mêmes balises et variables.
+- `langue-morceaux-2-2` : genre, tonalité et anciens défis enregistrés de la même façon dans les deux langues.
+- `tests/Automatisation/fenetre/langue-*.mjs` : application réelle en anglais, recherche de français restant.

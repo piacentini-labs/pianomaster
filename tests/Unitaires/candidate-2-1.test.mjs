@@ -34,6 +34,15 @@ test('version candidate : jamais le dossier personnel', () => {
   assert.match(resolveDataDir({ env: {}, appData: APPDATA, pkg: { version: '9.9.9', pianomaster: { channel: 'candidate' } } }).dataDir, /PianoMaster-Candidate-9\.9\.9$/);
 });
 
+test('version en développement (-dev) : son propre dossier, dossier personnel refusé', () => {
+  const DEV = { version: '2.2.0-dev' };
+  const r = resolveDataDir({ env: {}, appData: APPDATA, pkg: DEV });
+  assert.equal(r.dataDir, path.join(APPDATA, 'PianoMaster-dev'));
+  assert.deepEqual([r.personal, r.refused, r.candidate], [false, false, false]);
+  assert.equal(resolveDataDir({ env: { PIANOMASTER_HOME: path.join(APPDATA, 'PianoMaster') }, appData: APPDATA, pkg: DEV }).refused, true);
+  assert.equal(resolveDataDir({ env: {}, appData: APPDATA, pkg: { version: '2.2.0' } }).personal, true);
+});
+
 test('package.json des sources : candidate déclarée, version de pré-publication, dossier d\'essai séparé', () => {
   const pkg = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../../src/package.json', import.meta.url)), 'utf8'));
   // tant que les sources sont une candidate, elles ne peuvent pas ouvrir les données personnelles

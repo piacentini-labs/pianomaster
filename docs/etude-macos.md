@@ -48,3 +48,44 @@
 3. Faire essayer un paquet à au moins une personne équipée d'un Mac à puce Apple.
 4. Décider ensuite de l'adhésion Apple. Sans elle, ne proposer qu'une version d'essai clairement signalée.
 5. Donner la priorité aux puces Apple : la prise en charge d'Intel diminue.
+
+## 6. Procédure de validation sur un vrai Mac
+
+À faire sur un Mac à puce Apple (fichier `arm64`), macOS 13 ou plus récent. Rien n'est publié à l'issue de cet essai.
+Le paquet, `signer.sh` et `entitlements.plist` doivent être dans le même dossier.
+
+Le paquet conservé date du 23 décembre 2026, avant les dernières modifications : le reconstruire avec
+`node scripts/Build/construire-multiplateforme.mjs --essai-macos --cibles darwin-arm64 --sortie <dossier neuf>` avant l'essai.
+
+**Préparer**
+
+1. Noter le modèle du Mac et la version de macOS ; faire une sauvegarde Time Machine.
+2. Installer les outils de signature si besoin : `xcode-select --install`.
+3. Comparer l'empreinte : `shasum -a 256 -c SHA256SUMS.txt` (le fichier de l'autre processeur peut manquer).
+4. Décompresser avec le Finder ou `ditto -x -k <fichier>.zip .`, qui conservent les liens internes de l'application.
+5. Retirer la marque de téléchargement puis signer pour ce Mac seulement :
+   `xattr -dr com.apple.quarantine PianoMaster.app`, puis `sh signer.sh PianoMaster.app`.
+   Ne désactiver ni Gatekeeper ni aucune autre protection de macOS.
+
+**Contrôler** (noter réussi ou échec, avec une capture en cas de défaut)
+
+| N° | Contrôle | Attendu |
+|---|---|---|
+| 1 | `codesign --verify --deep --strict PianoMaster.app` | aucun message |
+| 2 | Première ouverture | fenêtre complète, icône et nom « PianoMaster », pas « Electron » |
+| 3 | Données | `~/Library/Application Support/PianoMaster-dev` (version `-dev`) créé ; rien ailleurs |
+| 4 | Menus et raccourcis | ⌘Q, ⌘W, ⌘M, copier-coller, plein écran, retour |
+| 5 | Son | synthétiseur, métronome, changement de sortie audio |
+| 6 | Voix du professeur | voix françaises de macOS proposées et audibles |
+| 7 | Clavier MIDI USB | branché avant puis après l'ouverture, débranché en jouant ; notes, vélocité, pédale |
+| 8 | Clavier de l'ordinateur | touches justes en AZERTY |
+| 9 | Micro ou caméra | aucune demande d'autorisation sans action de l'utilisateur |
+| 10 | Une leçon, un jeu, un morceau en mode Attente | résultats enregistrés, retrouvés après redémarrage |
+| 11 | Import MIDI et MusicXML, export, sauvegarde, restauration | fichiers lisibles |
+| 12 | Second écran, mise en veille puis réveil | affichage et son rétablis |
+| 13 | Scénarios automatiques | `PIANOMASTER_EXE=<…>/PianoMaster.app/Contents/MacOS/PianoMaster node tests/Automatisation/tout-lancer.mjs` |
+| 14 | Désinstallation | application à la Corbeille ; données conservées |
+
+**Décider** : la compatibilité ne peut être annoncée que si tous les contrôles réussissent sur un Mac à puce Apple, si le
+paquet essayé est celui qui sera publié, et si la question de la signature (§ 3) est tranchée. Intel : même procédure sur
+un Mac Intel, sinon ne pas proposer le fichier `x64`.
