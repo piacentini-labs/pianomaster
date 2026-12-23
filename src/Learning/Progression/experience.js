@@ -21,6 +21,8 @@
 //   - les XP gagnés avant la 2.0 sont CONSERVÉS tels quels (instantané, voir legacySnapshot) : seules les nouvelles
 //     activités suivent les nouvelles règles. Rien n'est jamais retiré.
 
+import { tx } from '../../Core/I18n/i18n.js';
+
 /** Règles 2.0 de l'expérience. */
 export const XP_RULES = Object.freeze({
   minute: 2, // par minute de pratique, plafonnée par jour
@@ -41,8 +43,8 @@ export const XP_RULES = Object.freeze({
 
 /** Paliers d'ENGAGEMENT (XP cumulés). Ils décrivent l'effort fourni, jamais un niveau de jeu. */
 export const ENGAGEMENT_TIERS = [
-  [0, 'Premiers pas'], [200, 'Curieux'], [600, 'Assidu'], [1200, 'Persévérant'], [2200, 'Passionné'],
-  [3600, 'Infatigable'], [5500, 'Pilier de la pratique'], [8000, 'Légende de la pratique'],
+  [0, tx('Premiers pas')], [200, tx('Curieux')], [600, tx('Assidu')], [1200, tx('Persévérant')], [2200, tx('Passionné')],
+  [3600, tx('Infatigable')], [5500, tx('Pilier de la pratique')], [8000, tx('Légende de la pratique')],
 ];
 /** Compatibilité : nom historique de la table des paliers. */
 export const RANKS = ENGAGEMENT_TIERS;

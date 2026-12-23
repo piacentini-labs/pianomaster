@@ -3,6 +3,7 @@
 // Les couleurs viennent des jetons du thème ; clés, altérations et silences utilisent la police libre Noto Music
 // (embarquée, identique sur tous les systèmes) avec les ajustements de Piano/Notation/glyphs.js (1.5).
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { staffPosition, ledgerLines, keySignaturePositions } from '../../Piano/Notation/staff.js';
 import { fitGlyph } from '../../Piano/Notation/glyphs.js';
 import { esc } from './ui.js';
@@ -101,5 +102,5 @@ export function staffSvg({ clef = 'treble', notes = [], keySig = 0, time = null,
       if ((k - k0) % 3 === 1) parts.push(`<text x="${x}" y="${bottomY(0) - 4.6 * S}" class="st-label" text-anchor="middle" font-weight="700" fill="${color}">3</text>`);
     }
   });
-  return `<svg class="staff" viewBox="0 0 ${w} ${height}" width="${w}" height="${height}" role="img" aria-label="Portée musicale">${parts.join('')}</svg>`;
+  return `<svg class="staff" viewBox="0 0 ${w} ${height}" width="${w}" height="${height}" role="img" aria-label="${tx`Portée musicale`}">${parts.join('')}</svg>`;
 }

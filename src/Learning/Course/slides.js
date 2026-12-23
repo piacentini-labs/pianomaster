@@ -5,6 +5,7 @@
 // Chaque étape porte le texte à lire à voix haute (narration) : le même que celui affiché (sous-titres), rien d'inventé.
 // Les illustrations écrites à la main (illustrations.js) remplacent l'illustration par défaut quand elles existent.
 
+import { i18n, REFERENCE, tx } from '../../Core/I18n/i18n.js';
 import { ILLUSTRATIONS } from './illustrations.js';
 
 const BLOCK = /<(p|table|ul|ol|div|h3|h4|blockquote)(?:\s[^>]*)?>[\s\S]*?<\/\1>/gi;
@@ -25,8 +26,21 @@ export function plainText(html = '') {
     .replace(/,$/, '.');
 }
 
+/** Texte prononçable hors du français : mêmes symboles, mots du catalogue ; les règles propres au français ne s'appliquent pas. */
+function spokenElsewhere(text) {
+  const say = (word) => () => ` ${word} `;
+  return String(text)
+    .replace(/𝄪/g, say(tx('double dièse'))).replace(/𝄫/g, say(tx('double bémol')))
+    .replace(/♯/g, say(tx('dièse'))).replace(/♭/g, say(tx('bémol'))).replace(/♮/g, say(tx('bécarre')))
+    .replace(/\bbpm\b/gi, say(tx('battements par minute'))).replace(/\bD\.C\./g, 'da capo').replace(/\bD\.S\./g, 'dal segno')
+    .replace(/½/g, say(tx('un demi'))).replace(/¼/g, say(tx('un quart'))).replace(/≈/g, say(tx('environ')))
+    .replace(/[<>]/g, '').replace(/\s*→\s*/g, `, ${tx('puis')} `).replace(/\s+–\s+/g, ', ').replace(/–/g, ' ')
+    .replace(/\s+/g, ' ').replace(/ ([.,;:!?)])/g, '$1').trim();
+}
+
 /** Texte prononçable : symboles musicaux et abréviations dits en mots (la voix ne lit pas « ♯ » ou « ≈ »). */
 export function speechText(text = '') {
+  if (i18n.language !== REFERENCE) return spokenElsewhere(text);
   return String(text)
     .replace(/𝄪/g, ' double dièse').replace(/𝄫/g, ' double bémol')
     .replace(/♯/g, ' dièse').replace(/♭/g, ' bémol').replace(/♮/g, ' bécarre')
@@ -92,40 +106,40 @@ export function lessonSlides(lesson, { mistakes = [], illustrations = ILLUSTRATI
   const blocks = lessonBlocks(lesson.explain);
   const slides = [];
   slides.push({
-    id: 'intro', kind: 'intro', title: 'Présentation',
+    id: 'intro', kind: 'intro', title: tx('Présentation'),
     html: `<p class="lead">${escText(lesson.objective || '')}</p>`,
-    speech: speechText(`Leçon : ${lesson.title}. Ce que vous allez apprendre : ${lesson.objective || ''}`),
+    speech: speechText(tx`Leçon : ${lesson.title}. Ce que vous allez apprendre : ${lesson.objective || ''}`),
     illustration: custom.intro || base,
   });
   blocks.forEach((b, i) => slides.push({
-    id: `explain-${i}`, kind: 'explain', title: blocks.length > 1 ? `Explication ${i + 1} / ${blocks.length}` : 'Explication',
+    id: `explain-${i}`, kind: 'explain', title: blocks.length > 1 ? tx`Explication ${i + 1} / ${blocks.length}` : tx('Explication'),
     html: b.html, speech: speechText(b.text), illustration: custom.explain?.[i] || base,
   }));
   (lesson.demo || []).forEach((d, i) => slides.push({
-    id: `demo-${i}`, kind: 'demo', title: (lesson.demo.length > 1 ? `Démonstration ${i + 1} / ${lesson.demo.length}` : 'Démonstration'),
-    html: `<p class="lead">Écoutez et regardez : <strong>${escText(d.label)}</strong>. Les touches s'allument au moment où elles sonnent. Réécoutez autant de fois que vous voulez, plus lentement si besoin.</p>`,
-    speech: speechText(`Écoutez bien l'exemple : ${d.label}. Regardez les touches : elles s'allument au moment où elles sonnent.`),
+    id: `demo-${i}`, kind: 'demo', title: (lesson.demo.length > 1 ? tx`Démonstration ${i + 1} / ${lesson.demo.length}` : tx('Démonstration')),
+    html: `<p class="lead">${tx`Écoutez et regardez : <strong>${escText(d.label)}</strong>. Les touches s'allument au moment où elles sonnent. Réécoutez autant de fois que vous voulez, plus lentement si besoin.`}</p>`,
+    speech: speechText(tx`Écoutez bien l'exemple : ${d.label}. Regardez les touches : elles s'allument au moment où elles sonnent.`),
     illustration: { ...(base || { low: (lesson.range || [48, 84])[0], high: (lesson.range || [48, 84])[1] }), ...(custom.demo?.[i] || {}), type: 'keyboard', marks: {}, names: [] }, demo: i,
   }));
   if (mistakes.length) {
     slides.push({
-      id: 'mistakes', kind: 'mistakes', title: 'Attention',
-      html: `<p>Les erreurs les plus fréquentes sur cette notion :</p><ul>${mistakes.map((m) => `<li>${escText(m)}</li>`).join('')}</ul>`,
-      speech: speechText(`Attention aux erreurs les plus fréquentes. ${mistakes.join(' ')}`),
+      id: 'mistakes', kind: 'mistakes', title: tx('Attention'),
+      html: `<p>${tx`Les erreurs les plus fréquentes sur cette notion :`}</p><ul>${mistakes.map((m) => `<li>${escText(m)}</li>`).join('')}</ul>`,
+      speech: speechText(tx`Attention aux erreurs les plus fréquentes. ${mistakes.join(' ')}`),
       illustration: custom.mistakes || null,
     });
   }
   slides.push({
-    id: 'practice', kind: 'practice', title: 'À vous de jouer',
-    html: '<p class="lead">C\'est à vous ! L\'exercice est juste en dessous : répondez ou jouez chaque étape. Chaque erreur est expliquée, et vous pouvez demander un indice.</p>',
-    speech: 'C\'est à vous ! Faites l\'exercice juste en dessous. Chaque erreur est expliquée, et vous pouvez demander un indice.',
+    id: 'practice', kind: 'practice', title: tx('À vous de jouer'),
+    html: `<p class="lead">${tx`C'est à vous ! L'exercice est juste en dessous : répondez ou jouez chaque étape. Chaque erreur est expliquée, et vous pouvez demander un indice.`}</p>`,
+    speech: tx('C\'est à vous ! Faites l\'exercice juste en dessous. Chaque erreur est expliquée, et vous pouvez demander un indice.'),
     illustration: null,
   });
   const keys = keySentences(lesson.explain);
   slides.push({
-    id: 'recap', kind: 'recap', title: 'Récapitulatif',
-    html: `<p><strong>Ce qu'il faut retenir :</strong></p><ul>${(keys.length ? keys : [plainText(lesson.objective || '')]).map((k) => `<li>${escText(k)}</li>`).join('')}</ul>`,
-    speech: speechText(`Pour résumer. ${(keys.length ? keys : [lesson.objective || '']).join(' ')}`),
+    id: 'recap', kind: 'recap', title: tx('Récapitulatif'),
+    html: `<p>${tx`<strong>Ce qu'il faut retenir :</strong>`}</p><ul>${(keys.length ? keys : [plainText(lesson.objective || '')]).map((k) => `<li>${escText(k)}</li>`).join('')}</ul>`,
+    speech: speechText(tx`Pour résumer. ${(keys.length ? keys : [lesson.objective || '']).join(' ')}`),
     illustration: custom.recap || base,
   });
   // textes écrits pour l'oral (leçon.oral[étape]) : le professeur reformule au lieu de lire l'écran mot à mot

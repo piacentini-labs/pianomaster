@@ -5,12 +5,13 @@
 // notion jamais enseignée). La séance varie d'une fois à l'autre (graine) et selon les choix : durée, thème, main,
 // difficulté.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { TEMPLATES, seedOf } from './challenges.js';
 
 export const DURATIONS = {
-  short: { label: 'Courte (≈ 10 min)', items: 3 },
-  medium: { label: 'Moyenne (≈ 20 min)', items: 5 },
-  deep: { label: 'Approfondie (≈ 35 min)', items: 7 },
+  short: { label: tx('Courte (≈ 10 min)'), items: 3 },
+  medium: { label: tx('Moyenne (≈ 20 min)'), items: 5 },
+  deep: { label: tx('Approfondie (≈ 35 min)'), items: 7 },
 };
 /** Intervalles de répétition espacée (jours), selon le nombre de révisions réussies successives. */
 export const INTERVALS = [1, 2, 4, 7, 14, 30];
@@ -83,44 +84,44 @@ export function revisionPlan({ lessons, progress = {}, activities = [], rank = 1
   const exercise = (t, k, kind, why, hard = false) => {
     const made = t.make(lvl, keys[r(k) % keys.length], r(k) % 1000);
     // main choisie (les exercices à deux mains restent à deux mains)
-    const spec = { ...made.spec, hands: made.spec.hands === 'both' ? 'both' : hand === 'L' ? 'L' : 'R', title: `Révision — ${t.title}`, revision: true };
+    const spec = { ...made.spec, hands: made.spec.hands === 'both' ? 'both' : hand === 'L' ? 'L' : 'R', title: tx`Révision — ${t.title}`, revision: true };
     if (spec.bpm) spec.bpm = Math.round(spec.bpm * (hard ? 1.1 : 0.85));
     return { kind, title: t.title, why, target: { route: 'player', params: { exercise: spec, mode: made.mode, returnTo: 'revision' } }, skills: t.skills };
   };
   // 1. échauffement : exercice facile
   const easy = templates.filter((t) => t.minRank <= Math.max(1, lvl - 1));
-  items.push(exercise(pick(easy, 'echauffement'), 'echauffement', 'warmup', 'Un exercice facile pour commencer en douceur.'));
+  items.push(exercise(pick(easy, 'echauffement'), 'echauffement', 'warmup', tx('Un exercice facile pour commencer en douceur.')));
   // 2. compétence fragile (dernière séance difficile ou leçon non validée)
   const fragile = known.filter((x) => state(x.lesson).fragile);
   const f = take(fragile, 'fragile');
-  if (f) items.push(lessonItem(f, 'fragile', 'Compétence fragile : vos derniers résultats montrent des erreurs.'));
+  if (f) items.push(lessonItem(f, 'fragile', tx('Compétence fragile : vos derniers résultats montrent des erreurs.')));
   // 3. notion récemment apprise, arrivée à échéance (premiers intervalles)
   const recent = known.filter((x) => { const st = state(x.lesson); return st.due && st.elapsed <= 7; });
   const rc = take(recent, 'recente');
-  if (rc) items.push(lessonItem(rc, 'recent', 'Notion apprise récemment : la revoir maintenant la fixe durablement.'));
+  if (rc) items.push(lessonItem(rc, 'recent', tx('Notion apprise récemment : la revoir maintenant la fixe durablement.')));
   // 4. ancienne notion à consolider (échéance de répétition espacée)
   const old = known.filter((x) => { const st = state(x.lesson); return st.due && st.elapsed > 7; }).sort((a, b) => state(b.lesson).elapsed - state(a.lesson).elapsed);
   const od = take(old.slice(0, 5), 'ancienne');
-  if (od) items.push(lessonItem(od, 'old', `Notion à consolider : pas revue depuis ${state(od.lesson).elapsed} jours.`));
+  if (od) items.push(lessonItem(od, 'old', tx`Notion à consolider : pas revue depuis ${state(od.lesson).elapsed} jours.`));
   // 5. exercice plus exigeant
   const hardT = templates.filter((t) => t.minRank >= Math.max(1, lvl - 1));
-  items.push(exercise(pick(hardT.length ? hardT : templates, 'exigeant'), 'exigeant', 'challenge', 'Un exercice plus exigeant, un peu plus rapide.', true));
+  items.push(exercise(pick(hardT.length ? hardT : templates, 'exigeant'), 'exigeant', 'challenge', tx('Un exercice plus exigeant, un peu plus rapide.'), true));
   // 6. synthèse : passage difficile d'un morceau, sinon mélodie / coordination
   const piece = hardPieces.length ? hardPieces[r('morceau') % hardPieces.length] : null;
   let synthesis;
   if (piece && !course) {
     const m = piece.hardMeasures[0];
-    synthesis = { kind: 'synthesis', title: `${piece.title} — mesures ${Math.max(1, m - 1)} à ${m + 1}`, why: 'Synthèse : un passage difficile de vos morceaux, au ralenti, en boucle.', target: { route: 'player', params: { pieceId: piece.id, mode: 'wait', loopMeasures: [Math.max(1, m - 1), m + 1] } } };
+    synthesis = { kind: 'synthesis', title: tx`${piece.title} — mesures ${Math.max(1, m - 1)} à ${m + 1}`, why: tx('Synthèse : un passage difficile de vos morceaux, au ralenti, en boucle.'), target: { route: 'player', params: { pieceId: piece.id, mode: 'wait', loopMeasures: [Math.max(1, m - 1), m + 1] } } };
   } else {
     const synth = templates.find((t) => t.kind === 'melody') || templates.find((t) => t.kind === 'hands') || pick(templates, 'synthese');
-    synthesis = exercise(synth, 'synthese', 'synthesis', 'Synthèse : plusieurs compétences réunies.');
+    synthesis = exercise(synth, 'synthese', 'synthesis', tx('Synthèse : plusieurs compétences réunies.'));
   }
   // assemblage : échauffement, puis les priorités (fragile, récente, ancienne, exigeante), complétées par des
   // révisions espacées ou une pratique variée, et la synthèse pour finir
   const [warmup, ...middle] = items;
   for (let k = 0; middle.length < n - 2 && k < 20; k++) {
     const extra = take(known.filter((x) => state(x.lesson).due), `extra${k}`) || take(known, `extra2${k}`);
-    middle.push(extra ? lessonItem(extra, 'review', 'Révision espacée.') : exercise(pick(templates, `ex${k}`), `ex${k}`, 'practice', 'Pratique variée.'));
+    middle.push(extra ? lessonItem(extra, 'review', tx('Révision espacée.')) : exercise(pick(templates, `ex${k}`), `ex${k}`, 'practice', tx('Pratique variée.')));
   }
   return [warmup, ...middle.slice(0, Math.max(1, n - 2)), synthesis];
 }

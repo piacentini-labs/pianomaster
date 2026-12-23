@@ -1,26 +1,14 @@
 // PianoMaster — Langue de l'interface (fonctions pures, testées ; utilisées par l'application et par l'interface)
 // Le français est la langue de référence et le repli : un texte absent d'une autre langue s'affiche en français.
 // La langue de l'interface est indépendante du nom des notes (general.noteNames).
-// Une langue n'est proposée à l'utilisateur que si `available` vaut true : catalogue complet ET relu.
+// Deux catalogues par langue (Resources/Langues/<code>/) :
+//   interface.json — clés nommées, lues par t(clé) ;
+//   textes.json    — le texte français sert de clé, lu par tx`Étape ${n} sur ${total}` (clé « Étape {0} sur {1} »).
+// La langue est fixée au démarrage (les cours sont construits au chargement) : en changer redémarre PianoMaster.
 import fr from '../../Resources/Langues/fr/interface.json' with { type: 'json' };
 
-export const REFERENCE = 'fr';
-export const LANGUAGES = Object.freeze({
-  fr: { name: 'Français', locale: 'fr-FR', available: true },
-  en: { name: 'English', locale: 'en-GB', available: false },
-  nl: { name: 'Nederlands', locale: 'nl-BE', available: false },
-  de: { name: 'Deutsch', locale: 'de-DE', available: false },
-  es: { name: 'Español', locale: 'es-ES', available: false },
-  it: { name: 'Italiano', locale: 'it-IT', available: false },
-  pt: { name: 'Português', locale: 'pt-PT', available: false },
-});
-export const availableLanguages = () => Object.keys(LANGUAGES).filter((c) => LANGUAGES[c].available);
-
-/** Langue à employer : réglage (`auto` = langue du système), sinon la langue de référence. */
-export function resolveLanguage(setting, system = '', available = availableLanguages()) {
-  const wanted = !setting || setting === 'auto' ? String(system).slice(0, 2).toLowerCase() : setting;
-  return available.includes(wanted) ? wanted : REFERENCE;
-}
+import { REFERENCE, LANGUAGES } from './langues.js';
+export { REFERENCE, LANGUAGES, availableLanguages, selectableLanguages, resolveLanguage } from './langues.js';
 
 const lookup = (catalog, key) => key.split('.').reduce((o, k) => (o != null && Object.hasOwn(Object(o), k) ? o[k] : undefined), catalog);
 
@@ -70,5 +58,57 @@ export function compareCatalogs(reference, other) {
   };
 }
 
+// ——— Langue de cette exécution : fixée avant le chargement des autres modules ———
+// fenêtre : paramètre `lang` de l'adresse ; programme principal : demarrage.js ; essais : PIANOMASTER_LANG
+function startLanguage() {
+  if (typeof location !== 'undefined' && location.search) return new URLSearchParams(location.search).get('lang');
+  return globalThis.PIANOMASTER_LANGUE || globalThis.process?.env?.PIANOMASTER_LANG;
+}
+const wanted = startLanguage();
+const code = wanted && wanted !== REFERENCE && Object.hasOwn(LANGUAGES, wanted) ? wanted : REFERENCE;
+
 export const i18n = createI18n();
 export const t = i18n.t;
+let texts = null; // catalogue de textes de la langue choisie ; null en français
+if (code !== REFERENCE) {
+  try {
+    const [a, b] = await Promise.all(['interface', 'textes'].map((f) => import(`../../Resources/Langues/${code}/${f}.json`, { with: { type: 'json' } })));
+    i18n.addCatalog(code, a.default);
+    i18n.setLanguage(code);
+    texts = b.default;
+  } catch (error) { console.warn(`Langue ${code} illisible : interface en français.`, error); }
+}
+
+/** Texte français d'origine → clé de catalogue : espaces et retours à la ligne réduits. */
+export const textKey = (s) => String(s).replace(/[ \t\r\n]+/g, ' ').trim();
+
+/** Valeurs d'une traduction : {0} ; {0#un|plusieurs} selon le nombre ; {0?oui|non} selon que la valeur est vide ou non. */
+export function fillText(text, values) {
+  return text.replace(/\{(\d+)(?:([#?])([^{}|]*)\|([^{}|]*))?\}/g, (all, i, kind, a, b) => {
+    const v = values[Number(i)];
+    if (kind === '#') return Number(String(v).replace(/<[^>]*>/g, '').replace(',', '.')) === 1 ? a : b;
+    if (kind === '?') return v ? a : b;
+    return String(v);
+  });
+}
+
+const around = (source, text) => /^\s*/.exec(source)[0] + text + (source.trim() ? /\s*$/.exec(source)[0] : '');
+const keys = new WeakMap(); // gabarit → clé (calculée une seule fois)
+
+/**
+ * Texte affiché, écrit en français dans le code : tx('Leçon validée') ou tx`Étape ${n} sur ${total}`.
+ * En français, rend exactement le texte écrit ; dans une autre langue, sa traduction, sinon le français.
+ */
+export function tx(source, ...values) {
+  if (typeof source === 'string') {
+    const found = texts?.[textKey(source)];
+    return found ? around(source, found) : source;
+  }
+  if (!texts) return String.raw({ raw: source }, ...values);
+  let key = keys.get(source);
+  if (key === undefined) { key = source.reduce((a, s, i) => a + (i ? `{${i - 1}}` : '') + s, ''); keys.set(source, key); }
+  const found = texts[textKey(key)];
+  return found ? around(key, fillText(found, values)) : String.raw({ raw: source }, ...values);
+}
+/** Mot à plusieurs sens (« majeur » : doigt ou mode) : le sens fait partie de la clé, jamais du texte affiché. */
+export const txc = (sense, source) => texts?.[`${sense}::${textKey(source)}`] || source;

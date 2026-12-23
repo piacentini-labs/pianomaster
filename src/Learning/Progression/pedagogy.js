@@ -14,18 +14,19 @@
 //   - quantité minimale de données pour conclure (EVIDENCE_RULES) : une tentative trop courte ne prouve rien.
 // Toutes les fonctions sont pures : elles ne lisent que les données qu'on leur passe.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { COMPETENCIES, competencyOf, SECURE } from './competencies.js';
 import { exerciseCompetency } from './evidence.js';
 import { LEVELS } from './levels.js';
 
 /** Phases d'apprentissage d'une notion (affichées à l'élève avec leur définition). */
 export const PHASES = {
-  decouverte: { order: 0, label: 'À découvrir', text: 'Notion jamais enseignée : elle n\'apparaît que dans une leçon ou une activité de découverte annoncée comme telle, jamais dans un défi d\'entraînement.' },
-  apprentissage: { order: 1, label: 'Apprentissage guidé', text: 'Notion enseignée (leçon validée ou épreuve réussie), pas encore pratiquée seul avec régularité.' },
-  entrainement: { order: 2, label: 'Entraînement', text: 'Premiers essais : réussites encore irrégulières ou sur un seul jour.' },
-  consolidation: { order: 3, label: 'Consolidation', text: 'Réussie du premier coup sur au moins deux jours ; à confirmer dans la durée.' },
-  validation: { order: 4, label: 'Validée', text: 'Consolidée sur une semaine ou plus, ou démontrée par une épreuve d\'examen.' },
-  reemploi: { order: 5, label: 'Réemployée', text: 'Validée et réussie dans au moins deux types d\'activités (leçon, jeu, exercice, morceau, examen).' },
+  decouverte: { order: 0, label: tx('À découvrir'), text: tx('Notion jamais enseignée : elle n\'apparaît que dans une leçon ou une activité de découverte annoncée comme telle, jamais dans un défi d\'entraînement.') },
+  apprentissage: { order: 1, label: tx('Apprentissage guidé'), text: tx('Notion enseignée (leçon validée ou épreuve réussie), pas encore pratiquée seul avec régularité.') },
+  entrainement: { order: 2, label: tx('Entraînement'), text: tx('Premiers essais : réussites encore irrégulières ou sur un seul jour.') },
+  consolidation: { order: 3, label: tx('Consolidation'), text: tx('Réussie du premier coup sur au moins deux jours ; à confirmer dans la durée.') },
+  validation: { order: 4, label: tx('Validée'), text: tx('Consolidée sur une semaine ou plus, ou démontrée par une épreuve d\'examen.') },
+  reemploi: { order: 5, label: tx('Réemployée'), text: tx('Validée et réussie dans au moins deux types d\'activités (leçon, jeu, exercice, morceau, examen).') },
 };
 
 /**
@@ -37,7 +38,7 @@ export const HAND_TEACHING = Object.freeze({
   L: ['doig-02', 'cours-11', 'dec-3', 'not-3'],
   both: ['co-01', 'cours-12', 'co-02', 'dm-1'],
 });
-export const HAND_LABELS = { R: 'main droite', L: 'main gauche', both: 'deux mains ensemble' };
+export const HAND_LABELS = { R: tx('main droite'), L: tx('main gauche'), both: tx('deux mains ensemble') };
 
 /** Compétences enseignées par les leçons du parcours (path.js), qui n'apparaissent pas dans la carte des compétences. */
 export const PATH_LESSON_COMPETENCIES = Object.freeze({
@@ -148,10 +149,10 @@ function safeParse(v) { try { return JSON.parse(v); } catch { return null; } }
 
 /** Phrase expliquant pourquoi une notion est considérée comme introduite (ou ce qui manque). */
 export function introductionText(entry, lessonTitle = (id) => id) {
-  if (!entry?.by) return 'notion pas encore enseignée';
-  if (entry.by.kind === 'lecon') return `enseignée dans la leçon « ${lessonTitle(entry.by.lesson)} » (validée)`;
-  if (entry.by.kind === 'examen') return `démontrée par une épreuve d'examen réussie`;
-  return 'démontrée par des réussites du premier coup sur plusieurs jours';
+  if (!entry?.by) return tx('notion pas encore enseignée');
+  if (entry.by.kind === 'lecon') return tx`enseignée dans la leçon « ${lessonTitle(entry.by.lesson)} » (validée)`;
+  if (entry.by.kind === 'examen') return tx`démontrée par une épreuve d'examen réussie`;
+  return tx('démontrée par des réussites du premier coup sur plusieurs jours');
 }
 
 /**
@@ -165,33 +166,33 @@ export function activityGate(activity, notions, lessonTitle = (id) => id) {
   const comps = activity.competencies || [];
   if (!comps.length) {
     // activité sans compétence de la carte : sa leçon de référence doit avoir été suivie
-    if (activity.learn && !notions.taught.has(activity.learn)) return { ok: false, reason: `leçon « ${lessonTitle(activity.learn)} » pas encore suivie` };
-    if (activity.learn) { proofs.push(`leçon « ${lessonTitle(activity.learn)} » validée`); lesson = activity.learn; }
+    if (activity.learn && !notions.taught.has(activity.learn)) return { ok: false, reason: tx`leçon « ${lessonTitle(activity.learn)} » pas encore suivie` };
+    if (activity.learn) { proofs.push(tx`leçon « ${lessonTitle(activity.learn)} » validée`); lesson = activity.learn; }
   }
   for (const id of comps) {
     const e = notions.competencies.get(id);
     if (!e?.introduced) {
       const teach = teachingLessons(id)[0];
-      return { ok: false, reason: `notion « ${competencyOf(id)?.title || id} » pas encore enseignée${teach ? ` (leçon « ${lessonTitle(teach)} »)` : ''}`, missing: id, teach };
+      return { ok: false, reason: tx`notion « ${competencyOf(id)?.title || id} » pas encore enseignée${teach ? ` ${tx`(leçon « ${lessonTitle(teach)} »)`}` : ''}`, missing: id, teach };
     }
     if (!lesson && e.by.kind === 'lecon') lesson = e.by.lesson;
     proofs.push(introductionText(e, lessonTitle));
   }
   const h = activity.hands || 'R';
   if (!notions.handIntroduced(h)) {
-    const missing = h === 'both' ? (notions.hands.both.missing?.length ? notions.hands.both.missing.map((x) => HAND_LABELS[x]).join(' et ') : 'la coordination des deux mains') : HAND_LABELS[h];
-    return { ok: false, reason: `${h === 'both' ? 'jeu à deux mains' : HAND_LABELS[h]} pas encore travaillé${h === 'both' ? ` (manque : ${missing})` : ''}`, hands: h };
+    const missing = h === 'both' ? (notions.hands.both.missing?.length ? notions.hands.both.missing.map((x) => HAND_LABELS[x]).join(' et ') : tx('la coordination des deux mains')) : HAND_LABELS[h];
+    return { ok: false, reason: tx`${h === 'both' ? tx('jeu à deux mains') : HAND_LABELS[h]} pas encore travaillé${h === 'both' ? ` ${tx`(manque : ${missing})`}` : ''}`, hands: h };
   }
   return { ok: true, proofs: [...new Set(proofs)], lesson };
 }
 
 /** Une séance apporte-t-elle assez de données pour conclure (réussite ou échec) ? */
 export function sessionSufficient(s, rules = EVIDENCE_RULES) {
-  if (!s || s.mode === 'listen') return { ok: false, reason: 'écoute seule' };
+  if (!s || s.mode === 'listen') return { ok: false, reason: tx('écoute seule') };
   const played = (s.hits ?? 0) + (s.wrong ?? 0);
-  if ((s.expected ?? 0) < rules.minNotes) return { ok: false, reason: `${s.expected ?? 0} note${(s.expected ?? 0) > 1 ? 's' : ''} attendue${(s.expected ?? 0) > 1 ? 's' : ''} : il en faut au moins ${rules.minNotes} pour conclure` };
-  if (played < rules.minNotes) return { ok: false, reason: `${played} note${played > 1 ? 's' : ''} jouée${played > 1 ? 's' : ''} : il en faut au moins ${rules.minNotes}` };
-  if ((s.coverage ?? 0) < rules.partialCoverage) return { ok: false, reason: `${Math.round((s.coverage ?? 0) * 100)} % de l'exercice joué : il faut au moins ${Math.round(rules.partialCoverage * 100)} %` };
+  if ((s.expected ?? 0) < rules.minNotes) return { ok: false, reason: tx`${s.expected ?? 0} note${(s.expected ?? 0) > 1 ? 's' : ''} attendue${(s.expected ?? 0) > 1 ? 's' : ''} : il en faut au moins ${rules.minNotes} pour conclure` };
+  if (played < rules.minNotes) return { ok: false, reason: tx`${played} note${played > 1 ? 's' : ''} jouée${played > 1 ? 's' : ''} : il en faut au moins ${rules.minNotes}` };
+  if ((s.coverage ?? 0) < rules.partialCoverage) return { ok: false, reason: tx`${Math.round((s.coverage ?? 0) * 100)} % de l'exercice joué : il faut au moins ${Math.round(rules.partialCoverage * 100)} %` };
   return { ok: true, complete: (s.coverage ?? 0) >= rules.minCoverage };
 }
 

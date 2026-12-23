@@ -1,10 +1,14 @@
 // PianoMaster — Base de données (SQLite intégré, aucune installation)
 // La base ne stocke jamais les fichiers MIDI : uniquement leurs informations, la progression et les statistiques.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { normalizeGameResult, normalizeComposition, normalizeAnnotationPosition, normalizeColor, normalizeAvatar, boundDetail, ACTIVITY_ID_MAX } from './sanitize.js';
+
+/** Nom du premier profil dans la base ; traduit à l'affichage. */
+export const DEFAULT_PROFILE_NAME = 'Moi';
 
 export const MIGRATIONS = [
   // v1 — schéma initial
@@ -266,12 +270,12 @@ export const SCHEMA_VERSION = MIGRATIONS.length;
 // laissée en place.
 export const isCorruptionError = (error) => [11, 26].includes(error?.errcode) || /not a database|malformed/i.test(error?.message || '');
 export const RESOURCE_KINDS = {
-  midi: { label: 'Fichier MIDI (autre version)', ext: ['mid', 'midi', 'kar', 'rmi'] },
-  musicxml: { label: 'Partition MusicXML', ext: ['musicxml', 'xml', 'mxl'] },
-  pdf: { label: 'Partition PDF', ext: ['pdf'] },
-  audio: { label: 'Audio de référence', ext: ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'opus'] },
-  video: { label: 'Vidéo de référence', ext: ['mp4', 'webm', 'mkv', 'mov', 'avi'] },
-  other: { label: 'Autre document', ext: [] },
+  midi: { label: tx('Fichier MIDI (autre version)'), ext: ['mid', 'midi', 'kar', 'rmi'] },
+  musicxml: { label: tx('Partition MusicXML'), ext: ['musicxml', 'xml', 'mxl'] },
+  pdf: { label: tx('Partition PDF'), ext: ['pdf'] },
+  audio: { label: tx('Audio de référence'), ext: ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'opus'] },
+  video: { label: tx('Vidéo de référence'), ext: ['mp4', 'webm', 'mkv', 'mov', 'avi'] },
+  other: { label: tx('Autre document'), ext: [] },
 };
 export function resourceKind(file) {
   const ext = String(file).split('.').pop().toLowerCase();
@@ -298,7 +302,7 @@ export class PianoDatabase {
       this.refuseNewerSchema();
       this.db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA synchronous = NORMAL;');
       this.migrate();
-      if (!this.db.prepare('SELECT COUNT(*) AS n FROM profiles').get().n) this.createProfile({ name: 'Moi', avatar: '🎹' });
+      if (!this.db.prepare('SELECT COUNT(*) AS n FROM profiles').get().n) this.createProfile({ name: DEFAULT_PROFILE_NAME, avatar: '🎹' });
     } catch (error) {
       // Fichier illisible : on libère le verrou Windows pour permettre sa mise de côté par l'appelant.
       this.close();
@@ -311,7 +315,7 @@ export class PianoDatabase {
   refuseNewerSchema() {
     const version = this.db.prepare('PRAGMA user_version').get().user_version;
     if (version > MIGRATIONS.length) {
-      const error = new Error(`Cette base de données provient d'une version plus récente de PianoMaster (schéma ${version}, cette version gère jusqu'au schéma ${MIGRATIONS.length}). Aucune donnée n'a été modifiée : installez la version récente.`);
+      const error = new Error(tx`Cette base de données provient d'une version plus récente de PianoMaster (schéma ${version}, cette version gère jusqu'au schéma ${MIGRATIONS.length}). Aucune donnée n'a été modifiée : installez la version récente.`);
       error.code = 'SCHEMA_TOO_NEW';
       throw error;
     }
@@ -503,7 +507,7 @@ export class PianoDatabase {
 
   createCollection(name, color = '', icon = '') {
     const clean = String(name || '').trim().slice(0, 80);
-    if (!clean) throw new Error('Le nom de la collection est vide.');
+    if (!clean) throw new Error(tx('Le nom de la collection est vide.'));
     const r = this.db.prepare('INSERT INTO collections (name, color, icon, created_at) VALUES (?, ?, ?, ?)').run(clean, color, icon, now());
     return Number(r.lastInsertRowid);
   }
@@ -533,7 +537,7 @@ export class PianoDatabase {
   }
 
   createProfile({ name, avatar = '🎹', color = '#8b5cf6' }) {
-    const r = this.db.prepare('INSERT INTO profiles (name, avatar, color, created_at) VALUES (?, ?, ?, ?)').run(String(name || 'Profil').trim().slice(0, 40), normalizeAvatar(avatar, '🎹'), normalizeColor(color, '#8b5cf6'), now());
+    const r = this.db.prepare('INSERT INTO profiles (name, avatar, color, created_at) VALUES (?, ?, ?, ?)').run(String(name || tx('Profil')).trim().slice(0, 40), normalizeAvatar(avatar, '🎹'), normalizeColor(color, '#8b5cf6'), now());
     return Number(r.lastInsertRowid);
   }
 
@@ -554,7 +558,7 @@ export class PianoDatabase {
   }
 
   deleteProfile(id) {
-    if (this.db.prepare('SELECT COUNT(*) AS n FROM profiles').get().n <= 1) throw new Error('Impossible de supprimer le dernier profil.');
+    if (this.db.prepare('SELECT COUNT(*) AS n FROM profiles').get().n <= 1) throw new Error(tx('Impossible de supprimer le dernier profil.'));
     this.db.prepare('DELETE FROM profiles WHERE id = ?').run(id);
   }
 
@@ -702,7 +706,7 @@ export class PianoDatabase {
 
   /** Enregistre une composition (création si pas d'identifiant) ; retourne son identifiant. */
   saveComposition(profileId, c) {
-    const title = String(c.title || 'Ma composition').trim().slice(0, 120) || 'Ma composition';
+    const title = String(c.title || tx('Ma composition')).trim().slice(0, 120) || tx('Ma composition');
     // 2.2 : valeurs non numériques ramenées aux défauts (un tempo texte était enregistré et rendait la lecture impossible) ;
     // un nombre écrit en texte (« 120 ») et un tempo d'import au-delà de la borne de saisie restent acceptés ; une note
     // injouable (hauteur ou position non numérique, hors plage MIDI) est écartée (sanitize.js)
@@ -789,9 +793,9 @@ export class PianoDatabase {
   // ——— Résultats détaillés des activités et des jeux ———
   addActivityResult(profileId, { skill, activity, outcome, correct, detail = null }) {
     // 2.2 : un champ manquant était enregistré comme le texte « undefined » (compétence fantôme dans la carte)
-    if (![skill, activity, outcome].every((v) => typeof v === 'string' && v.trim())) throw new Error('Résultat d\'activité invalide : compétence, activité et issue sont requises.');
+    if (![skill, activity, outcome].every((v) => typeof v === 'string' && v.trim())) throw new Error(tx('Résultat d\'activité invalide : compétence, activité et issue sont requises.'));
     // identifiants réels : moins de 60 caractères ; détail élagué s'il est démesuré, jamais refusé (sanitize.js)
-    if ([skill, activity, outcome].some((v) => v.length > ACTIVITY_ID_MAX)) throw new Error('Résultat d\'activité invalide : identifiant trop long.');
+    if ([skill, activity, outcome].some((v) => v.length > ACTIVITY_ID_MAX)) throw new Error(tx('Résultat d\'activité invalide : identifiant trop long.'));
     return Number(this.db.prepare('INSERT INTO activity_results (profile_id, skill, activity, outcome, correct, at, detail) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(profileId, String(skill), String(activity), String(outcome), correct ? 1 : 0, now(), json(boundDetail(detail))).lastInsertRowid);
   }
@@ -899,7 +903,7 @@ export class PianoDatabase {
 
   addAnnotation(pieceId, profileId, { measure = null, time = null, text }) {
     const t = String(text || '').trim().slice(0, 2000);
-    if (!t) throw new Error('L\'annotation est vide.');
+    if (!t) throw new Error(tx('L\'annotation est vide.'));
     const pos = normalizeAnnotationPosition({ measure, time }); // mesure entière ≥ 1 ou absente, temps ≥ 0
     return Number(this.db.prepare('INSERT INTO annotations (piece_id, profile_id, measure, time, text, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(pieceId, profileId, pos.measure, pos.time, t, now(), now()).lastInsertRowid);
   }
@@ -917,8 +921,8 @@ export class PianoDatabase {
   }
 
   addMarker(pieceId, { name, start, end = null }) {
-    const n = String(name || '').trim().slice(0, 80) || 'Passage';
-    if (!Number.isFinite(start)) throw new Error('Position du marqueur invalide.');
+    const n = String(name || '').trim().slice(0, 80) || tx('Passage');
+    if (!Number.isFinite(start)) throw new Error(tx('Position du marqueur invalide.'));
     return Number(this.db.prepare('INSERT INTO markers (piece_id, name, start, end, created_at) VALUES (?, ?, ?, ?, ?)').run(pieceId, n, start, Number.isFinite(end) ? end : null, now()).lastInsertRowid);
   }
 

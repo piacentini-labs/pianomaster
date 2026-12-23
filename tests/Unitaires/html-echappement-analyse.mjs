@@ -9,6 +9,13 @@ const root = fileURLToPath(new URL('../../src/', import.meta.url));
 const DATA = /\.(title|name|composer|artist|arranger|label|comment|text|message|path|file_name|fileName|tags|genre|subgenre|description|prompt|reason|error|note|detail|source|version_label|original_title)\b/;
 const SAFE = /^(esc|escAttr|icon|Number|Math\.|String\(Math|fmt|format|formatDuration|levelBadge|switchHtml|ring|barChart|lineChart|pct|nn|noteName|initials|coverStyle|plural|t\(|tip)/;
 
+/** Même expression sans les balises de traduction : la revue reste comparable d'une version à l'autre. */
+function flat(text) {
+  let out = text;
+  for (let before = ''; before !== out;) { before = out; out = out.replace(/\$\{tx`((?:[^`$\\]|\\.|\$(?!\{)|\$\{[^{}`]*\})*)`\}/g, '$1').replace(/\btx\(('(?:[^'\\]|\\.)*')\)/g, '$1'); }
+  return out.replace(/\btx`/g, '`');
+}
+
 /** Expressions ${…} des gabarits HTML (imbrication gérée) qui lisent un champ de donnée hors esc(). */
 export function unescapedDataExpressions(src) {
   const exprs = [];
@@ -21,6 +28,16 @@ export function unescapedDataExpressions(src) {
       const c = src[j];
       if (c === '\\') { raw += src.slice(j, j + 2); j += 2; continue; }
       if (c === '`') break;
+      // 2.2 — texte balisé pour la traduction (${tx`…`}) : ses expressions appartiennent au gabarit HTML qui le contient
+      const inlineText = c === '$' && /^\$\{tx`/.test(src.slice(j, j + 5));
+      if (inlineText) {
+        const before = exprs.length;
+        const end = template(j + 4);
+        for (let k = before; k < exprs.length; k++) if (exprs[k].tpl === j + 4) exprs[k].tpl = start;
+        raw += tpls.at(-1).raw;
+        j = end + 2;
+        continue;
+      }
       if (c === '$' && src[j + 1] === '{') {
         const e = expr(j + 2);
         exprs.push({ text: e.text.trim(), tpl: start });
@@ -60,7 +77,7 @@ export function unescapedDataExpressions(src) {
   return exprs
     .filter((e) => html.get(e.tpl) && DATA.test(e.text) && !SAFE.test(e.text))
     .filter((e) => DATA.test(e.text.replace(/esc\((?:[^()]|\([^()]*\))*\)/g, 'E')))
-    .map((e) => e.text.replace(/\s+/g, ' ').slice(0, 150));
+    .map((e) => flat(e.text).replace(/\s+/g, ' ').slice(0, 150));
 }
 
 export const uiFiles = () => {

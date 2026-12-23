@@ -3,6 +3,7 @@
 // PianoMaster LIT la base (fiches œuvres + ressources MIDI) et ne la modifie jamais directement :
 // pour l'enrichir, il dépose un fichier dans la boîte d'import « 09-Import/MIDI » (traitée par les scripts Python de la base).
 
+import { tx } from '../I18n/i18n.js';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -53,7 +54,7 @@ async function readWorks(root) {
             composer: w.compositeur || undefined,
             genre: w.genre || undefined,
             level_manual: Number.isInteger(w.niveau) ? w.niveau : undefined,
-            tags: ['Knowledge Base', w.id].filter(Boolean).join(', '),
+            tags: [tx('Knowledge Base'), w.id].filter(Boolean).join(', '),
           });
         }
       }
@@ -88,7 +89,7 @@ export class KnowledgeBaseService {
   /** Importe dans la bibliothèque les ressources MIDI de la base (avec les métadonnées des fiches œuvres). */
   async importAll(library, onProgress) {
     const root = this.root();
-    if (!root) throw new Error('MIDI Knowledge Base introuvable. Indiquez son dossier dans Paramètres › Knowledge Base.');
+    if (!root) throw new Error(tx('MIDI Knowledge Base introuvable. Indiquez son dossier dans Paramètres › Knowledge Base.'));
     const { byResource } = await readWorks(root);
     return library.importPaths([path.join(root, '04-Ressources', 'MIDI')], {
       source: 'kb',
@@ -100,7 +101,7 @@ export class KnowledgeBaseService {
   /** Dépose un morceau dans la boîte d'import de la base, avec ses métadonnées PianoMaster en fichier compagnon. */
   async sendToInbox(piece) {
     const root = this.root();
-    if (!root) throw new Error('MIDI Knowledge Base introuvable.');
+    if (!root) throw new Error(tx('MIDI Knowledge Base introuvable.'));
     const inbox = path.join(root, '09-Import', 'MIDI');
     await fsp.mkdir(inbox, { recursive: true });
     const target = path.join(inbox, path.basename(piece.path));

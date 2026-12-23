@@ -8,6 +8,7 @@
 // bibliothèque de gravure (VexFlow, document 21 § S2) sans toucher au modèle ni à la synchronisation.
 // Non dessiné : liaisons d'expression, nuances, articulations, pédale, ornements, changements de clé en cours de portée.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { fitGlyph, MUSIC_FONT } from '../Notation/glyphs.js';
 import { keySignaturePositions } from '../Notation/staff.js';
 import { layoutSheet, xAtTime, staffStep } from '../../MIDI/Score/sheet-layout.js';
@@ -17,7 +18,7 @@ const REST = { w: '\u{1D13B}', h: '\u{1D13C}', q: '\u{1D13D}', e: '\u{1D13E}', s
 const ACC = { '-2': '\u{1D12B}', '-1': '♭', 0: '♮', 1: '♯', 2: '\u{1D12A}' };
 const SHARP_ORDER = [3, 0, 4, 1, 5, 2, 6];
 const FLAT_ORDER = [6, 2, 5, 1, 4, 0, 3];
-const FONT = '"Segoe UI", system-ui, sans-serif';
+const FONT = tx('"Segoe UI", system-ui, sans-serif');
 const keyAlter = (letter, sf) => (sf > 0 ? (SHARP_ORDER.slice(0, sf).includes(letter) ? 1 : 0) : sf < 0 ? (FLAT_ORDER.slice(0, -sf).includes(letter) ? -1 : 0) : 0);
 const FLAGS = { e: 1, s: 2, t: 3 };
 
@@ -143,7 +144,7 @@ export class SheetView {
     if (!this.doc || !this.layout) {
       ctx.fillStyle = this.colors.muted;
       ctx.font = `14px ${FONT}`;
-      ctx.fillText('Partition indisponible pour ce contenu.', 16, 28);
+      ctx.fillText(tx('Partition indisponible pour ce contenu.'), 16, 28);
       return;
     }
     const z = this.zoom;

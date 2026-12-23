@@ -9,6 +9,7 @@
 // Un indice peut être demandé avant de répondre. Chaque étape reçoit un résultat distinct :
 //   réussite immédiate · avec indice · après correction · après rattrapage · non réussie · passée.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { lessonSteps, LANDMARKS, rng } from './course.js';
 import { isBlack } from '../../Piano/Notes/notes.js';
 import { RESERVES } from './reserves.js';
@@ -16,12 +17,12 @@ import { RESERVES } from './reserves.js';
 const pcOf = (p) => ((p % 12) + 12) % 12;
 
 export const OUTCOMES = {
-  immediate: { label: 'Réussi du premier coup', short: 'du premier coup' },
-  hint: { label: 'Réussi avec un indice', short: 'avec indice' },
-  corrected: { label: 'Réussi après correction', short: 'après correction' },
-  remediated: { label: 'Réussi après rattrapage', short: 'après rattrapage' },
-  failed: { label: 'Non réussi', short: 'non réussi' },
-  skipped: { label: 'Passé', short: 'passé' },
+  immediate: { label: tx('Réussi du premier coup'), short: tx('du premier coup') },
+  hint: { label: tx('Réussi avec un indice'), short: tx('avec indice') },
+  corrected: { label: tx('Réussi après correction'), short: tx('après correction') },
+  remediated: { label: tx('Réussi après rattrapage'), short: tx('après rattrapage') },
+  failed: { label: tx('Non réussi'), short: tx('non réussi') },
+  skipped: { label: tx('Passé'), short: tx('passé') },
 };
 
 /** Étapes de connaissance : une fois la correction montrée, la question est close et remplacée par une variante. */
@@ -44,7 +45,7 @@ export function hintFor(step) {
   if (step.type === 'choice') {
     const wrong = step.choices.filter((c) => c !== step.answer);
     if (wrong.length < 2) return step.explainHint ? { text: step.explainHint } : null;
-    return { text: 'Deux réponses fausses ont été retirées.', remove: wrong.slice(-2) };
+    return { text: tx('Deux réponses fausses ont été retirées.'), remove: wrong.slice(-2) };
   }
   if (step.type === 'note') {
     if (step.accept) return step.accept.hint ? { text: step.accept.hint } : null;
@@ -52,12 +53,12 @@ export function hintFor(step) {
     let text = LANDMARKS[pc];
     if (step.pitch != null) {
       const d = Math.floor(step.pitch / 12) - 5; // octave du Do central = 0
-      text += d === 0 ? ' Cherchez-la dans l\'octave du Do central (au milieu du clavier).' : ` Cherchez-la ${Math.abs(d)} octave${Math.abs(d) > 1 ? 's' : ''} ${d > 0 ? 'au-dessus' : 'au-dessous'} du Do central.`;
+      text += d === 0 ? tx(' Cherchez-la dans l\'octave du Do central (au milieu du clavier).') : ` ${tx`Cherchez-la ${Math.abs(d)} octave${Math.abs(d) > 1 ? 's' : ''} ${d > 0 ? 'au-dessus' : 'au-dessous'} du Do central.`}`;
     }
     return { text };
   }
-  if (step.type === 'seq') return { text: `Première note : ${LANDMARKS[pcOf(step.notes[0])]}`, show: [step.notes[0]] };
-  if (step.type === 'chord') return { text: `Commencez par la note la plus grave : ${LANDMARKS[pcOf(Math.min(...step.notes))]}`, show: [Math.min(...step.notes)] };
+  if (step.type === 'seq') return { text: tx`Première note : ${LANDMARKS[pcOf(step.notes[0])]}`, show: [step.notes[0]] };
+  if (step.type === 'chord') return { text: tx`Commencez par la note la plus grave : ${LANDMARKS[pcOf(Math.min(...step.notes))]}`, show: [Math.min(...step.notes)] };
   return null;
 }
 
@@ -78,7 +79,7 @@ export function guidedVariant(step, r = rng(7)) {
       if (same(target + d) && around.length < 2) around.push(target + d);
     }
     const show = [target, ...around].sort((a, b) => a - b);
-    return { ...step, show, guided: true, prompt: `${step.prompt} Indice : c'est l'une des trois touches marquées.` };
+    return { ...step, show, guided: true, prompt: tx`${step.prompt} Indice : c'est l'une des trois touches marquées.` };
   }
   return { ...step, guided: true };
 }

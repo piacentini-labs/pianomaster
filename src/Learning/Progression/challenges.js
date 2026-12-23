@@ -9,10 +9,11 @@
 // Après un échec : rattrapage (comprendre, s'entraîner plus lentement sans enjeu) puis nouvelle variante du défi
 // (autres notes ou autre tonalité, même compétence), qui compte de nouveau.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { chooseVariant, variantKeyOf, variantNotice } from '../Exercises/variants.js';
 
 const KEYS_BY_RANK = [[0], [0, 7, 5], [0, 7, 5, 9], [7, 5, 2, 9, 4], [2, 4, 10, 3, 9], [11, 1, 6, 3, 8]];
-const LEVEL_NAMES = ['Découverte', 'Débutant', 'Élémentaire', 'Intermédiaire', 'Avancé', 'Virtuose'];
+const LEVEL_NAMES = [tx('Découverte'), tx('Débutant'), tx('Élémentaire'), tx('Intermédiaire'), tx('Avancé'), tx('Virtuose')];
 
 /** Graine reproductible à partir d'un texte (FNV-1a). */
 export function seedOf(text) {
@@ -29,25 +30,25 @@ export function seedOf(text) {
  * `minutes` : durée estimée d'une tentative ; `skills` : compétences mobilisées (affichées à l'élève).
  */
 export const TEMPLATES = [
-  { kind: 'notes', minRank: 1, title: 'Reconnaître des notes', skills: ['Lecture des notes', 'Repérage sur le clavier'], minutes: 3, learn: 'not-2',
+  { kind: 'notes', minRank: 1, title: tx('Reconnaître des notes'), skills: [tx('Lecture des notes'), tx('Repérage sur le clavier')], minutes: 3, learn: 'not-2',
     make: (r, k, s) => ({ spec: { type: 'reading', key: k, hands: r >= 3 && s % 2 ? 'L' : 'R', level: Math.min(3, r), length: 10 + 2 * r, bpm: 60, seed: s }, mode: 'wait', goal: 90 }) },
-  { kind: 'scale', minRank: 1, title: 'Jouer une gamme', skills: ['Gammes', 'Passage du pouce', 'Doigtés'], minutes: 3, learn: 'dm-2',
+  { kind: 'scale', minRank: 1, title: tx('Jouer une gamme'), skills: [tx('Gammes'), tx('Passage du pouce'), tx('Doigtés')], minutes: 3, learn: 'dm-2',
     make: (r, k) => ({ spec: { type: 'scale', key: k, scale: 'major', hands: r >= 3 ? 'both' : 'R', octaves: r >= 5 ? 2 : 1, bpm: 56 + 8 * r }, mode: r >= 4 ? 'play' : 'wait', goal: 90 }) },
-  { kind: 'five', minRank: 1, title: 'Cinq doigts réguliers', skills: ['Position de Do', 'Indépendance des doigts'], minutes: 2, learn: 'dec-2',
+  { kind: 'five', minRank: 1, title: tx('Cinq doigts réguliers'), skills: [tx('Position de Do'), tx('Indépendance des doigts')], minutes: 2, learn: 'dec-2',
     make: (r, k) => ({ spec: { type: 'fiveFinger', key: r >= 3 ? k : 0, hands: 'R', bpm: 60 + 6 * r }, mode: 'wait', goal: 90 }) },
-  { kind: 'five-left', minRank: 1, title: 'Main gauche en position', skills: ['Main gauche', 'Position de Do'], minutes: 2, learn: 'dec-3',
+  { kind: 'five-left', minRank: 1, title: tx('Main gauche en position'), skills: [tx('Main gauche'), tx('Position de Do')], minutes: 2, learn: 'dec-3',
     make: (r, k) => ({ spec: { type: 'fiveFinger', key: r >= 3 ? k : 0, hands: 'L', bpm: 56 + 6 * r }, mode: 'wait', goal: 90 }) },
-  { kind: 'intervals', minRank: 2, title: 'Repérer des intervalles', skills: ['Intervalles', 'Distances sur le clavier'], minutes: 3, learn: 'not-4',
+  { kind: 'intervals', minRank: 2, title: tx('Repérer des intervalles'), skills: [tx('Intervalles'), tx('Distances sur le clavier')], minutes: 3, learn: 'not-4',
     make: (r, k) => ({ spec: { type: 'intervals', key: k, hands: 'R', bpm: 60 }, mode: 'wait', goal: 90 }) },
-  { kind: 'chords', minRank: 2, title: 'Enchaîner des accords', skills: ['Accords', 'Renversements'], minutes: 3, learn: 'acc-1',
+  { kind: 'chords', minRank: 2, title: tx('Enchaîner des accords'), skills: [tx('Accords'), tx('Renversements')], minutes: 3, learn: 'acc-1',
     make: (r, k) => ({ spec: { type: r >= 5 ? 'diatonic' : 'chords', key: k, hands: 'R', bpm: 60 + 4 * r }, mode: 'wait', goal: 90 }) },
-  { kind: 'rhythm', minRank: 2, title: 'Reproduire un rythme', skills: ['Rythme', 'Pulsation'], minutes: 3, learn: 'ryt-1',
+  { kind: 'rhythm', minRank: 2, title: tx('Reproduire un rythme'), skills: [tx('Rythme'), tx('Pulsation')], minutes: 3, learn: 'ryt-1',
     make: (r, k, s) => ({ spec: { type: 'rhythm', key: k, hands: 'R', level: Math.min(3, r - 1), bpm: 72, seed: s }, mode: 'play', goal: 80 }) },
-  { kind: 'hands', minRank: 3, title: 'Coordonner les deux mains', skills: ['Coordination des mains', 'Mouvement contraire'], minutes: 4, learn: 'dm-1',
+  { kind: 'hands', minRank: 3, title: tx('Coordonner les deux mains'), skills: [tx('Coordination des mains'), tx('Mouvement contraire')], minutes: 4, learn: 'dm-1',
     make: (r, k) => ({ spec: { type: 'contrary', key: k, hands: 'both', bpm: 56 + 4 * r }, mode: 'wait', goal: 90 }) },
-  { kind: 'melody', minRank: 4, title: 'Déchiffrer une mélodie', skills: ['Lecture à vue', 'Rythme'], minutes: 4, learn: 'pm-1',
+  { kind: 'melody', minRank: 4, title: tx('Déchiffrer une mélodie'), skills: [tx('Lecture à vue'), tx('Rythme')], minutes: 4, learn: 'pm-1',
     make: (r, k, s) => ({ spec: { type: 'sight', engine: 2,key: k, hands: 'R', level: Math.min(3, r - 2), bpm: 60, seed: s }, mode: 'play', goal: 80 }) },
-  { kind: 'agility', minRank: 4, title: 'Agilité', skills: ['Dextérité', 'Régularité'], minutes: 4, learn: 'int-5',
+  { kind: 'agility', minRank: 4, title: tx('Agilité'), skills: [tx('Dextérité'), tx('Régularité')], minutes: 4, learn: 'int-5',
     make: (r, k) => ({ spec: { type: 'hanon', key: k, hands: r >= 5 ? 'both' : 'R', bpm: 60 + 8 * (r - 3) }, mode: 'play', goal: 85 }) },
 ];
 
@@ -82,9 +83,9 @@ export function challengeFor({ profileId, day, rank = 1, improvable = [], taught
   if (weekday === 0) {
     // défi spécial du dimanche : une gamme sur deux octaves, en mesure
     return {
-      day, tag, kind: 'special', special: true, title: 'Défi spécial du dimanche', reward: 'special',
-      description: 'Gamme sur deux octaves en mesure : régularité avant vitesse.', skills: ['Gammes', 'Régularité', 'Passage du pouce'], minutes: 5, learn: 'dm-2', level: LEVEL_NAMES[r - 1],
-      spec: { type: 'scale', key, scale: 'major', hands: r >= 3 ? 'both' : 'R', octaves: 2, bpm: 52 + 8 * r, level: r >= 3 ? 3 : 1, title: 'Défi spécial du dimanche', challengeTag: tag }, mode: 'play', goal: 85,
+      day, tag, kind: 'special', special: true, title: tx('Défi spécial du dimanche'), reward: 'special',
+      description: tx('Gamme sur deux octaves en mesure : régularité avant vitesse.'), skills: [tx('Gammes'), tx('Régularité'), tx('Passage du pouce')], minutes: 5, learn: 'dm-2', level: LEVEL_NAMES[r - 1],
+      spec: { type: 'scale', key, scale: 'major', hands: r >= 3 ? 'both' : 'R', octaves: 2, bpm: 52 + 8 * r, level: r >= 3 ? 3 : 1, title: tx('Défi spécial du dimanche'), challengeTag: tag }, mode: 'play', goal: 85,
     };
   }
   // un jour sur quatre : améliorer un résultat antérieur réel (jamais un morceau seulement écouté, ni trop difficile).
@@ -97,16 +98,16 @@ export function challengeFor({ profileId, day, rank = 1, improvable = [], taught
     const p = candidates[seed % candidates.length];
     const goal = Math.min(100, Math.max(60, Math.round((p.best ?? 0) + 5)));
     return {
-      day, tag, kind: 'improve', special: false, title: 'Améliorer un résultat', description: `Dépasser ${goal} % de précision sur « ${p.title} » en mode Attente (meilleur résultat : ${Math.round(p.best ?? 0)} %).`,
-      pieceId: p.id, pieceTitle: p.title, mode: 'wait', goal, skills: ['Morceau', 'Précision'], minutes: 5, level: LEVEL_NAMES[r - 1],
+      day, tag, kind: 'improve', special: false, title: tx('Améliorer un résultat'), description: tx`Dépasser ${goal} % de précision sur « ${p.title} » en mode Attente (meilleur résultat : ${Math.round(p.best ?? 0)} %).`,
+      pieceId: p.id, pieceTitle: p.title, mode: 'wait', goal, skills: [tx('Morceau'), tx('Précision')], minutes: 5, level: LEVEL_NAMES[r - 1],
     };
   }
   const pool = allowedTemplates(r, taught);
   const t = pool[seed % pool.length];
   const made = t.make(r, key, seed % 1000);
   return {
-    day, tag, kind: t.kind, special: false, title: t.title, description: `Objectif : ${made.goal} % de précision${made.mode === 'play' ? ', en mesure' : ''}, sur tout l'exercice.`,
-    ...decorate(t, made, r), spec: { ...made.spec, title: `Défi du jour — ${t.title}`, challengeTag: tag },
+    day, tag, kind: t.kind, special: false, title: t.title, description: tx`Objectif : ${made.goal} % de précision${made.mode === 'play' ? tx(', en mesure') : ''}, sur tout l'exercice.`,
+    ...decorate(t, made, r), spec: { ...made.spec, title: tx`Défi du jour — ${t.title}`, challengeTag: tag },
   };
 }
 
@@ -135,37 +136,37 @@ export function challengeRemediation(challenge, { hardMeasures = [], attempt = 1
     const m = hardMeasures[0];
     const hands = challenge.hands && challenge.hands !== 'both' ? { hands: challenge.hands } : {};
     return [
-      { id: 'slow', title: m ? `Travailler lentement les mesures ${Math.max(1, m - 1)} à ${m + 1}` : 'Rejouer lentement le morceau', why: 'Les erreurs se corrigent d\'abord au ralenti, en boucle, avant de remonter le tempo.', counts: false,
+      { id: 'slow', title: m ? tx`Travailler lentement les mesures ${Math.max(1, m - 1)} à ${m + 1}` : tx('Rejouer lentement le morceau'), why: tx('Les erreurs se corrigent d\'abord au ralenti, en boucle, avant de remonter le tempo.'), counts: false,
         target: { route: 'player', params: { pieceId: challenge.pieceId, mode: 'wait', ...hands, ...(m ? { loopMeasures: [Math.max(1, m - 1), m + 1] } : {}) } } },
-      { id: 'retry', title: 'Nouvelle tentative du défi', why: `Objectif : ${challenge.goal} % en mode Attente sur tout le morceau${hands.hands === 'R' ? ', main droite seule' : ''}.`, counts: true, target: { route: 'player', params: { pieceId: challenge.pieceId, mode: 'wait', ...hands } } },
+      { id: 'retry', title: tx('Nouvelle tentative du défi'), why: tx`Objectif : ${challenge.goal} % en mode Attente sur tout le morceau${hands.hands === 'R' ? tx(', main droite seule') : ''}.`, counts: true, target: { route: 'player', params: { pieceId: challenge.pieceId, mode: 'wait', ...hands } } },
     ];
   }
   if (challenge.kind === 'game' && challenge.game) {
     const g = challenge.game;
     const steps = [];
-    if (challenge.learn) steps.push({ id: 'learn', title: 'Revoir la leçon', why: 'Rappel de la notion, sans être noté.', counts: false, target: { route: 'path', params: { start: challenge.learn } } });
-    steps.push({ id: 'slow', title: 'S\'entraîner au même jeu, sans enjeu', why: 'Partie d\'entraînement : réécoutez, réessayez après une erreur ; elle ne compte pas pour le défi.', counts: false,
+    if (challenge.learn) steps.push({ id: 'learn', title: tx('Revoir la leçon'), why: tx('Rappel de la notion, sans être noté.'), counts: false, target: { route: 'path', params: { start: challenge.learn } } });
+    steps.push({ id: 'slow', title: tx('S\'entraîner au même jeu, sans enjeu'), why: tx('Partie d\'entraînement : réécoutez, réessayez après une erreur ; elle ne compte pas pour le défi.'), counts: false,
       target: { route: 'games', params: { game: g.id, level: g.level } } });
     // nouvelles questions, reproductibles : la graine dépend de l'étiquette du défi et du numéro de l'essai
-    steps.push({ id: 'retry', title: 'Nouvelle tentative du défi', why: `Objectif : ${g.goalCount} manches sur ${g.rounds} du premier coup (nouvelles questions, même niveau).`, counts: true,
+    steps.push({ id: 'retry', title: tx('Nouvelle tentative du défi'), why: tx`Objectif : ${g.goalCount} manches sur ${g.rounds} du premier coup (nouvelles questions, même niveau).`, counts: true,
       target: { route: 'games', params: { game: g.id, level: g.level, rounds: g.rounds, challengeTag: g.challengeTag, seed: seedOf(`${g.challengeTag}#${attempt}`) } } });
     return steps;
   }
   if (challenge.kind === 'lesson' && challenge.lesson) {
-    return [{ id: 'learn', title: `Reprendre la leçon « ${challenge.lesson.title} »`, why: 'Nouvelles questions à chaque reprise ; la leçon est validée quand son objectif est atteint.', counts: true,
+    return [{ id: 'learn', title: tx`Reprendre la leçon « ${challenge.lesson.title} »`, why: tx('Nouvelles questions à chaque reprise ; la leçon est validée quand son objectif est atteint.'), counts: true,
       target: { route: 'lesson', params: { lesson: challenge.lesson.id } } }];
   }
   const spec = challenge.spec || {};
-  const easier = { ...spec, title: `Entraînement — ${challenge.title}`, challengeTag: undefined, bpm: Math.max(40, Math.round((spec.bpm || 60) * 0.75)) };
+  const easier = { ...spec, title: tx`Entraînement — ${challenge.title}`, challengeTag: undefined, bpm: Math.max(40, Math.round((spec.bpm || 60) * 0.75)) };
   if (easier.length) easier.length = Math.max(6, Math.round(easier.length * 0.6));
   if (easier.octaves > 1) easier.octaves = 1;
   if (easier.hands === 'both' && attempt >= 2) easier.hands = 'R';
   const steps = [];
-  if (challenge.learn) steps.push({ id: 'learn', title: 'Revoir la leçon', why: 'Rappel de la notion et démonstration, sans être noté.', counts: false, target: { route: 'path', params: { start: challenge.learn } } });
-  steps.push({ id: 'slow', title: 'S\'entraîner plus lentement, sans enjeu', why: `${Math.round((easier.bpm / (spec.bpm || 60)) * 100)} % du tempo, en mode Attente${easier.hands !== spec.hands ? ', main droite seule' : ''} : cet essai ne compte pas pour le défi.`, counts: false,
+  if (challenge.learn) steps.push({ id: 'learn', title: tx('Revoir la leçon'), why: tx('Rappel de la notion et démonstration, sans être noté.'), counts: false, target: { route: 'path', params: { start: challenge.learn } } });
+  steps.push({ id: 'slow', title: tx('S\'entraîner plus lentement, sans enjeu'), why: tx`${Math.round((easier.bpm / (spec.bpm || 60)) * 100)} % du tempo, en mode Attente${easier.hands !== spec.hands ? tx(', main droite seule') : ''} : cet essai ne compte pas pour le défi.`, counts: false,
     target: { route: 'player', params: { exercise: easier, mode: 'wait', returnTo: 'challenges' } } });
   const v = challengeVariant(challenge, attempt);
-  steps.push({ id: 'retry', title: 'Nouvelle variante du défi', why: 'Mêmes compétences, autres notes : cet essai compte pour le défi.', counts: true,
+  steps.push({ id: 'retry', title: tx('Nouvelle variante du défi'), why: tx('Mêmes compétences, autres notes : cet essai compte pour le défi.'), counts: true,
     target: { route: 'player', params: { exercise: v.spec, mode: challenge.mode, returnTo: 'challenges' } } });
   return steps;
 }
@@ -222,12 +223,12 @@ export function weeklyChallengeFor({ profileId, week, rank = 1, taught = null })
     const goal = Math.max(75, made.goal - 5);
     const id = `e${i + 1}`;
     return { id, kind: t.kind, title: `${i + 1}. ${t.title}`, skills: t.skills, minutes: t.minutes, learn: t.learn, mode: made.mode, goal,
-      spec: { ...made.spec, title: `Défi de la semaine — ${t.title}`, challengeTag: `${tag}:${id}` } };
+      spec: { ...made.spec, title: tx`Défi de la semaine — ${t.title}`, challengeTag: `${tag}:${id}` } };
   });
   const skills = [...new Set(steps.flatMap((s) => s.skills))];
   return {
-    week, tag, kind: 'weekly', title: 'Défi de la semaine', level: LEVEL_NAMES[r - 1], skills, minutes: steps.reduce((s, x) => s + x.minutes, 0),
-    description: `${['Une étape', 'Deux étapes', 'Trois étapes', 'Quatre étapes'][steps.length - 1]} à réussir d'ici dimanche, dans l'ordre que vous voulez : ${steps.map((s) => s.title.replace(/^\d+\. /, '').toLowerCase()).join(', ')}.`,
+    week, tag, kind: 'weekly', title: tx('Défi de la semaine'), level: LEVEL_NAMES[r - 1], skills, minutes: steps.reduce((s, x) => s + x.minutes, 0),
+    description: tx`${[tx('Une étape'), tx('Deux étapes'), tx('Trois étapes'), tx('Quatre étapes')][steps.length - 1]} à réussir d'ici dimanche, dans l'ordre que vous voulez : ${steps.map((s) => s.title.replace(/^\d+\. /, '').toLowerCase()).join(', ')}.`,
     steps,
   };
 }

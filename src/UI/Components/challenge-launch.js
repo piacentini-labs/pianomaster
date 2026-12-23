@@ -5,6 +5,7 @@
 // même notion (autre série, autre ordre ou autre motif ; mêmes notes possibles, même main, même tonalité), qui compte
 // pour le défi. Une étape de la semaine choisit sa variante d'après l'historique réel (variantes récentes évitées).
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { challengeVariant, seedOf } from '../../Learning/Progression/challenges.js';
 import { findLesson, pageOf } from '../../Learning/Course/registry.js';
 import { toast } from './ui.js';
@@ -30,7 +31,7 @@ export async function launchChallenge(ctx, ch, { weekly = false } = {}) {
   } else if (attempts > 0) {
     const v = challengeVariant(ch, attempts);
     spec = v.spec;
-    toast(`Nouvelle tentative : ${v.variantLabel ? `variante « ${v.variantLabel} »` : 'nouvelle série'} — même notion, autres notes.${v.variantNotice ? ` ${v.variantNotice}` : ''}`, { timeout: 4500 });
+    toast(tx`Nouvelle tentative : ${v.variantLabel ? tx`variante « ${v.variantLabel} »` : tx('nouvelle série')} — même notion, autres notes.${v.variantNotice ? ` ${v.variantNotice}` : ''}`, { timeout: 4500 });
   }
   return ctx.navigate('player', { exercise: spec, mode: ch.mode, returnTo: 'challenges' });
 }

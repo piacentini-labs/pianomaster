@@ -3,7 +3,7 @@
 // (hauteur, début, durée, main), ajouter silences et accords, régler le tempo, écouter, sauvegarder par profil,
 // importer et exporter un véritable fichier MIDI, ou envoyer la composition à la bibliothèque pour l'apprendre.
 
-import { i18n } from '../../../Core/I18n/i18n.js';
+import { i18n, tx } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast, modal, confirmDialog } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
@@ -13,16 +13,16 @@ import { noteName, keyboardNotation } from '../../../Piano/Notes/notes.js';
 import { readMusicXml, importWarnings } from '../../../MIDI/Parser/musicxml.js';
 import {
   GRIDS, CHORD_TYPES, emptyComposition, notesFromEvents, quantize, totalBeats, insertRest, insertChord, addNote,
-  updateNote, deleteNote, resplit, compositionToMidi, compositionFromMidi, compositionFromMusicXml, sortNotes,
+  updateNote, deleteNote, resplit, compositionToMidi, compositionFromMidi, IMPORT_TITLE, compositionFromMusicXml, sortNotes,
 } from '../../../MIDI/Composition/composition.js';
 
 const PX = 44; // pixels par temps
 const ROW = 12; // pixels par demi-ton
 // liste ordonnée (dans un objet, la clé « 7 » passerait en tête et deviendrait le choix par défaut)
-const CHORD_LABELS = [['maj', 'majeur'], ['min', 'mineur'], ['dim', 'diminué'], ['aug', 'augmenté'], ['sus4', 'sus4'], ['7', '7 (dominante)'], ['maj7', 'maj7'], ['m7', 'm7']];
+const CHORD_LABELS = [['maj', tx('majeur')], ['min', tx('mineur')], ['dim', tx('diminué')], ['aug', tx('augmenté')], ['sus4', 'sus4'], ['7', tx('7 (dominante)')], ['maj7', 'maj7'], ['m7', 'm7']];
 
 export default {
-  title: 'Mode libre et composition',
+  title: tx('Mode libre et composition'),
   handlesMidi: true,
   async mount(view, ctx, params) {
     const s = () => ctx.settings;
@@ -45,38 +45,38 @@ export default {
       <div class="col" style="gap:14px;min-width:0">
         <div class="card">
           <div class="row wrap" style="gap:10px">
-            <input class="input" data-title aria-label="Titre de la composition" style="flex:1;min-width:200px" maxlength="120">
-            <label class="row" style="gap:6px">Tempo <input class="input" type="number" min="30" max="240" data-bpm style="width:76px"> bpm</label>
-            <select class="select" data-ts title="Chiffrage">${['4/4', '3/4', '2/4', '6/8'].map((t) => `<option>${t}</option>`).join('')}</select>
-            <select class="select" data-grid title="Quantification">${Object.entries(GRIDS).map(([g, l]) => `<option value="${g}">Grille : ${l}</option>`).join('')}</select>
-            <label class="row" style="gap:6px" title="Notes à partir de ce point : main droite">Partage <select class="select" data-split>${Array.from({ length: 25 }, (_, i) => 48 + i).map((p) => `<option value="${p}">${esc(nn(p))}</option>`).join('')}</select></label>
+            <input class="input" data-title aria-label="${tx`Titre de la composition`}" style="flex:1;min-width:200px" maxlength="120">
+            <label class="row" style="gap:6px">${tx`Tempo`} <input class="input" type="number" min="30" max="240" data-bpm style="width:76px"> ${tx`bpm`}</label>
+            <select class="select" data-ts title="${tx`Chiffrage`}">${['4/4', '3/4', '2/4', '6/8'].map((t) => `<option>${t}</option>`).join('')}</select>
+            <select class="select" data-grid title="${tx`Quantification`}">${Object.entries(GRIDS).map(([g, l]) => `<option value="${g}">${tx`Grille : ${l}`}</option>`).join('')}</select>
+            <label class="row" style="gap:6px" title="${tx`Notes à partir de ce point : main droite`}">${tx`Partage`} <select class="select" data-split>${Array.from({ length: 25 }, (_, i) => 48 + i).map((p) => `<option value="${p}">${esc(nn(p))}</option>`).join('')}</select></label>
           </div>
           <div class="row wrap" style="margin-top:12px;gap:8px">
-            <button class="btn primary" data-a="rec">${icon('record', 15)}Enregistrer</button>
-            <label class="row" style="gap:6px"><input type="checkbox" data-metro checked> Métronome</label>
-            <button class="btn" data-a="play">${icon('play', 15)}Écouter</button>
-            <button class="btn" data-a="stop">${icon('stop', 14)}Arrêter</button>
+            <button class="btn primary" data-a="rec">${icon('record', 15)}${tx`Enregistrer`}</button>
+            <label class="row" style="gap:6px"><input type="checkbox" data-metro checked> ${tx`Métronome`}</label>
+            <button class="btn" data-a="play">${icon('play', 15)}${tx`Écouter`}</button>
+            <button class="btn" data-a="stop">${icon('stop', 14)}${tx`Arrêter`}</button>
             <span class="tb-sep"></span>
-            <button class="btn sm" data-a="rest" title="Insère un silence au point d'insertion (les notes suivantes sont décalées)">${icon('plus', 13)}Silence</button>
-            <button class="btn sm" data-a="chord" title="Insère un accord au point d'insertion">${icon('chord', 13)}Accord</button>
-            <button class="btn sm" data-a="quantize" title="Aligne toutes les notes sur la grille">${icon('grid', 13)}Quantifier</button>
+            <button class="btn sm" data-a="rest" title="${tx`Insère un silence au point d'insertion (les notes suivantes sont décalées)`}">${icon('plus', 13)}${tx`Silence`}</button>
+            <button class="btn sm" data-a="chord" title="${tx`Insère un accord au point d'insertion`}">${icon('chord', 13)}${tx`Accord`}</button>
+            <button class="btn sm" data-a="quantize" title="${tx`Aligne toutes les notes sur la grille`}">${icon('grid', 13)}${tx`Quantifier`}</button>
             <span class="spacer"></span>
-            <button class="btn sm" data-a="save">${icon('check', 13)}Sauvegarder</button>
-            <button class="btn sm" data-a="new">${icon('file', 13)}Nouvelle</button>
-            <button class="btn sm ghost" data-a="import">${icon('download', 13)}Importer MIDI</button>
-            <button class="btn sm ghost" data-a="importscore" title="Partition MusicXML (.musicxml, .xml, .mxl) : notes vérifiables et corrigeables avant l'export MIDI">${icon('note', 13)}Importer une partition</button>
-            <button class="btn sm ghost" data-a="export">${icon('upload', 13)}Exporter MIDI</button>
-            <button class="btn sm ghost" data-a="learn" title="Ajoute la composition à la bibliothèque et l'ouvre dans le lecteur">${icon('piano', 13)}Apprendre</button>
+            <button class="btn sm" data-a="save">${icon('check', 13)}${tx`Sauvegarder`}</button>
+            <button class="btn sm" data-a="new">${icon('file', 13)}${tx`Nouvelle`}</button>
+            <button class="btn sm ghost" data-a="import">${icon('download', 13)}${tx`Importer MIDI`}</button>
+            <button class="btn sm ghost" data-a="importscore" title="${tx`Partition MusicXML (.musicxml, .xml, .mxl) : notes vérifiables et corrigeables avant l'export MIDI`}">${icon('note', 13)}${tx`Importer une partition`}</button>
+            <button class="btn sm ghost" data-a="export">${icon('upload', 13)}${tx`Exporter MIDI`}</button>
+            <button class="btn sm ghost" data-a="learn" title="${tx`Ajoute la composition à la bibliothèque et l'ouvre dans le lecteur`}">${icon('piano', 13)}${tx`Apprendre`}</button>
           </div>
           <div class="muted" data-status style="margin-top:8px;font-size:.88em"></div>
         </div>
         <div class="card" style="padding:10px">
-          <div class="row" style="margin-bottom:6px;gap:8px"><strong>Grille</strong><span class="faint" style="font-size:.86em">Cliquez dans la grille pour ajouter une note, sur une note pour la choisir ; cliquez sur la règle pour placer le point d'insertion.</span></div>
+          <div class="row" style="margin-bottom:6px;gap:8px">${tx`<strong>Grille</strong>`}<span class="faint" style="font-size:.86em">${tx`Cliquez dans la grille pour ajouter une note, sur une note pour la choisir ; cliquez sur la règle pour placer le point d'insertion.`}</span></div>
           <div class="roll-host" data-roll></div>
           <div class="row wrap" data-edit style="margin-top:8px;gap:6px"></div>
         </div>
         <div class="card" style="padding:12px"><div class="kv-host" data-kb></div>
-          <p class="faint" style="margin:8px 0 0;font-size:.85em">Jouez librement au clavier MIDI, au clavier de l'ordinateur ou à la souris. Pendant l'enregistrement, chaque note jouée est ajoutée à la composition, à partir du point d'insertion.</p></div>
+          <p class="faint" style="margin:8px 0 0;font-size:.85em">${tx`Jouez librement au clavier MIDI, au clavier de l'ordinateur ou à la souris. Pendant l'enregistrement, chaque note jouée est ajoutée à la composition, à partir du point d'insertion.`}</p></div>
       </div></div></div>`;
     const $ = (q) => view.querySelector(q);
 
@@ -89,9 +89,9 @@ export default {
     const dirty = () => JSON.stringify(comp) !== saved;
 
     function renderSide() {
-      $('[data-side]').innerHTML = `<h2 style="font-size:1em">${icon('music', 18)}Mes compositions</h2>
-        ${list.length ? list.map((c) => `<div class="track-row ${c.id === comp.id ? 'note-now' : ''}"><span class="name" data-open="${c.id}" style="cursor:pointer" title="Ouvrir">${esc(c.title)}<br><span class="faint" style="font-size:.8em">${c.note_count} notes · ${Math.round(c.bpm)} bpm · ${new Date(c.updated_at).toLocaleDateString(i18n.locale)}</span></span><button class="icon-btn sm" data-del="${c.id}" title="Supprimer" aria-label="Supprimer">${icon('trash', 13)}</button></div>`).join('')
-          : '<p class="muted" style="font-size:.9em">Aucune composition enregistrée pour ce profil.</p>'}`;
+      $('[data-side]').innerHTML = `<h2 style="font-size:1em">${icon('music', 18)}${tx`Mes compositions`}</h2>
+        ${list.length ? list.map((c) => `<div class="track-row ${c.id === comp.id ? 'note-now' : ''}"><span class="name" data-open="${c.id}" style="cursor:pointer" title="${tx`Ouvrir`}">${esc(c.title)}<br><span class="faint" style="font-size:.8em">${tx`${c.note_count} notes · ${Math.round(c.bpm)} bpm · ${new Date(c.updated_at).toLocaleDateString(i18n.locale)}`}</span></span><button class="icon-btn sm" data-del="${c.id}" title="${tx`Supprimer`}" aria-label="${tx`Supprimer`}">${icon('trash', 13)}</button></div>`).join('')
+          : `<p class="muted" style="font-size:.9em">${tx`Aucune composition enregistrée pour ce profil.`}</p>`}`;
     }
 
     function renderFields() {
@@ -122,22 +122,22 @@ export default {
       for (let b = 0; b < beats; b += per) parts.push(`<text x="${54 + b * PX}" y="14" class="rr-label">${b / per + 1}</text>`);
       parts.push(`<rect x="50" y="0" width="${w - 50}" height="18" class="rr-ruler" data-ruler/>`);
       for (const n of notes) {
-        parts.push(`<rect x="${50 + n.beat * PX + 1}" y="${y(n.pitch) + 1}" width="${Math.max(6, n.beats * PX - 2)}" height="${ROW - 2}" rx="3" class="rr-note ${n.hand === 'L' ? 'left' : 'right'} ${n.id === selected ? 'sel' : ''}" data-note="${n.id}"><title>${esc(nn(n.pitch))} · temps ${Math.round(n.beat * 100) / 100 + 1} · ${n.beats} temps · ${n.hand === 'L' ? 'main gauche' : 'main droite'}</title></rect>`);
+        parts.push(`<rect x="${50 + n.beat * PX + 1}" y="${y(n.pitch) + 1}" width="${Math.max(6, n.beats * PX - 2)}" height="${ROW - 2}" rx="3" class="rr-note ${n.hand === 'L' ? 'left' : 'right'} ${n.id === selected ? 'sel' : ''}" data-note="${n.id}"><title>${tx`${esc(nn(n.pitch))} · temps ${Math.round(n.beat * 100) / 100 + 1} · ${n.beats} temps · ${n.hand === 'L' ? tx('main gauche') : tx('main droite')}`}</title></rect>`);
       }
       parts.push(`<line x1="${50 + cursor * PX}" x2="${50 + cursor * PX}" y1="0" y2="${h}" class="rr-cursor"/>`);
       $('[data-roll]').innerHTML = `<svg class="roll" width="${w}" height="${h}" data-svg data-lo="${lo}" data-hi="${hi}">${parts.join('')}</svg>`;
       renderEdit();
-      status(`${notes.length} note${notes.length > 1 ? 's' : ''} · ${Math.ceil(totalBeats(comp) / per)} mesure(s) · point d'insertion : temps ${Math.round(cursor * 100) / 100 + 1}${dirty() ? ' · modifications non sauvegardées' : ''}${recording ? ' · ● ENREGISTREMENT EN COURS' : ''}`);
+      status(tx`${notes.length} note${notes.length > 1 ? 's' : ''} · ${Math.ceil(totalBeats(comp) / per)} mesure(s) · point d'insertion : temps ${Math.round(cursor * 100) / 100 + 1}${dirty() ? tx(' · modifications non sauvegardées') : ''}${recording ? tx(' · ● ENREGISTREMENT EN COURS') : ''}`);
     }
 
     function renderEdit() {
       const n = comp.notes.find((x) => x.id === selected);
       $('[data-edit]').innerHTML = n ? `<strong>${esc(nn(n.pitch))}</strong>
-        <button class="btn sm" data-e="up" title="Un demi-ton plus haut">${icon('chevronRight', 12)}Plus aigu</button><button class="btn sm" data-e="down">Plus grave</button>
-        <button class="btn sm" data-e="left" title="Avancer d'un pas de grille">◀ Avancer</button><button class="btn sm" data-e="right">Retarder ▶</button>
-        <button class="btn sm" data-e="shorter">Plus courte</button><button class="btn sm" data-e="longer">Plus longue</button>
-        <button class="btn sm" data-e="hand">${n.hand === 'L' ? 'Main gauche → droite' : 'Main droite → gauche'}</button>
-        <button class="btn sm danger" data-e="del">${icon('trash', 12)}Supprimer</button>` : '<span class="faint" style="font-size:.86em">Aucune note choisie.</span>';
+        <button class="btn sm" data-e="up" title="${tx`Un demi-ton plus haut`}">${icon('chevronRight', 12)}${tx`Plus aigu`}</button><button class="btn sm" data-e="down">${tx`Plus grave`}</button>
+        <button class="btn sm" data-e="left" title="${tx`Avancer d'un pas de grille`}">${tx`◀ Avancer`}</button><button class="btn sm" data-e="right">${tx`Retarder ▶`}</button>
+        <button class="btn sm" data-e="shorter">${tx`Plus courte`}</button><button class="btn sm" data-e="longer">${tx`Plus longue`}</button>
+        <button class="btn sm" data-e="hand">${n.hand === 'L' ? tx('Main gauche → droite') : tx('Main droite → gauche')}</button>
+        <button class="btn sm danger" data-e="del">${icon('trash', 12)}${tx`Supprimer`}</button>` : `<span class="faint" style="font-size:.86em">${tx`Aucune note choisie.`}</span>`;
     }
 
     // ——— Jeu libre et enregistrement ———
@@ -171,9 +171,9 @@ export default {
       };
       tick();
       const b = $('[data-a="rec"]');
-      b.innerHTML = `${icon('stop', 15)}Terminer l'enregistrement`;
+      b.innerHTML = `${icon('stop', 15)}${tx`Terminer l'enregistrement`}`;
       b.classList.add('danger');
-      toast('Décompte de 4 temps, puis jouez.', { timeout: 2500 });
+      toast(tx('Décompte de 4 temps, puis jouez.'), { timeout: 2500 });
       renderRoll();
     }
     function stopRecording() {
@@ -185,9 +185,9 @@ export default {
       comp.notes = sortNotes([...comp.notes, ...notes]);
       cursor = Math.max(cursor, totalBeats(comp));
       const b = $('[data-a="rec"]');
-      b.innerHTML = `${icon('record', 15)}Enregistrer`;
+      b.innerHTML = `${icon('record', 15)}${tx`Enregistrer`}`;
       b.classList.remove('danger');
-      toast(notes.length ? `${notes.length} note(s) enregistrée(s).` : 'Aucune note jouée pendant l\'enregistrement.', { kind: notes.length ? 'success' : 'warning' });
+      toast(notes.length ? tx`${notes.length} note(s) enregistrée(s).` : tx('Aucune note jouée pendant l\'enregistrement.'), { kind: notes.length ? 'success' : 'warning' });
       renderRoll();
     }
 
@@ -200,7 +200,7 @@ export default {
     }
     function play() {
       stopPlayback();
-      if (!comp.notes.length) return toast('La composition est vide : enregistrez ou ajoutez des notes.', { kind: 'warning' });
+      if (!comp.notes.length) return toast(tx('La composition est vide : enregistrez ou ajoutez des notes.'), { kind: 'warning' });
       const beat = 60 / comp.bpm;
       const r = playback.play(comp.notes.map((n) => ({ pitch: n.pitch, velocity: n.velocity || 80, at: n.beat * beat, dur: n.beats * beat * 0.95 })), {
         button: view.querySelector('[data-a="play"]'), onNote: (p, d) => kb.flash(p, 'demo', Math.max(120, d * 950)),
@@ -215,19 +215,19 @@ export default {
       list = await ctx.api('compositions:list');
       renderSide();
       renderRoll();
-      toast('Composition sauvegardée.', { kind: 'success' });
+      toast(tx('Composition sauvegardée.'), { kind: 'success' });
     }
 
     async function chordDialog() {
       const roots = Array.from({ length: 25 }, (_, i) => 36 + i);
       const r = await new Promise((resolve) => modal({
-        title: 'Ajouter un accord', icon: 'chord',
-        body: `<div class="grid g-2" style="gap:10px"><label class="field">Fondamentale<select class="select" data-root>${roots.map((p) => `<option value="${p}" ${p === 48 ? 'selected' : ''}>${esc(nn(p))}</option>`).join('')}</select></label>
-          <label class="field">Type<select class="select" data-type>${CHORD_LABELS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
-          <label class="field">Durée (temps)<input class="input" type="number" min="0.25" max="16" step="0.25" value="${comp.timeSignature[0]}" data-beats></label>
-          <label class="field">Main<select class="select" data-hand><option value="">Selon le partage</option><option value="L">Main gauche</option><option value="R">Main droite</option></select></label></div>
-          <p class="faint" style="margin:0">L'accord est placé au point d'insertion (temps ${Math.round(cursor * 100) / 100 + 1}).</p>`,
-        actions: [{ label: 'Annuler', kind: 'ghost', value: null }, { label: 'Ajouter', kind: 'primary', icon: 'plus', run: (b) => ({ root: Number(b.querySelector('[data-root]').value), type: b.querySelector('[data-type]').value, beats: Number(b.querySelector('[data-beats]').value) || 4, hand: b.querySelector('[data-hand]').value || null }) }],
+        title: tx('Ajouter un accord'), icon: 'chord',
+        body: `<div class="grid g-2" style="gap:10px"><label class="field">${tx`Fondamentale`}<select class="select" data-root>${roots.map((p) => `<option value="${p}" ${p === 48 ? 'selected' : ''}>${esc(nn(p))}</option>`).join('')}</select></label>
+          <label class="field">${tx`Type`}<select class="select" data-type>${CHORD_LABELS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
+          <label class="field">${tx`Durée (temps)`}<input class="input" type="number" min="0.25" max="16" step="0.25" value="${comp.timeSignature[0]}" data-beats></label>
+          <label class="field">${tx`Main`}<select class="select" data-hand><option value="">${tx`Selon le partage`}</option><option value="L">${tx`Main gauche`}</option><option value="R">${tx`Main droite`}</option></select></label></div>
+          <p class="faint" style="margin:0">${tx`L'accord est placé au point d'insertion (temps ${Math.round(cursor * 100) / 100 + 1}).`}</p>`,
+        actions: [{ label: tx('Annuler'), kind: 'ghost', value: null }, { label: tx('Ajouter'), kind: 'primary', icon: 'plus', run: (b) => ({ root: Number(b.querySelector('[data-root]').value), type: b.querySelector('[data-type]').value, beats: Number(b.querySelector('[data-beats]').value) || 4, hand: b.querySelector('[data-hand]').value || null }) }],
         onClose: (v) => resolve(v),
       }));
       if (!r) return;
@@ -238,7 +238,7 @@ export default {
 
     // ——— Événements ———
     view.addEventListener('change', (e) => {
-      if (e.target.matches('[data-title]')) comp.title = e.target.value.trim() || 'Ma composition';
+      if (e.target.matches('[data-title]')) comp.title = e.target.value.trim() || tx('Ma composition');
       if (e.target.matches('[data-bpm]')) comp.bpm = Math.max(30, Math.min(240, Number(e.target.value) || 90));
       if (e.target.matches('[data-ts]')) comp.timeSignature = e.target.value.split('/').map(Number);
       if (e.target.matches('[data-grid]')) grid = Number(e.target.value);
@@ -271,7 +271,7 @@ export default {
         }
         const open = e.target.closest('[data-open]');
         if (open) {
-          if (dirty() && !(await confirmDialog('Ouvrir une autre composition', 'Les modifications non sauvegardées de la composition actuelle seront perdues.', { okLabel: 'Ouvrir' }))) return;
+          if (dirty() && !(await confirmDialog(tx('Ouvrir une autre composition'), tx('Les modifications non sauvegardées de la composition actuelle seront perdues.'), { okLabel: tx('Ouvrir') }))) return;
           comp = await ctx.api('compositions:get', Number(open.dataset.open));
           saved = JSON.stringify(comp);
           selected = null; cursor = 0;
@@ -279,7 +279,7 @@ export default {
         }
         const del = e.target.closest('[data-del]');
         if (del) {
-          if (!(await confirmDialog('Supprimer la composition', 'Cette composition sera définitivement supprimée de ce profil. Exportez-la en MIDI auparavant si vous souhaitez la conserver.', { okLabel: 'Supprimer', danger: true }))) return;
+          if (!(await confirmDialog(tx('Supprimer la composition'), tx('Cette composition sera définitivement supprimée de ce profil. Exportez-la en MIDI auparavant si vous souhaitez la conserver.'), { okLabel: tx('Supprimer'), danger: true }))) return;
           await ctx.api('compositions:delete', Number(del.dataset.del));
           if (comp.id === Number(del.dataset.del)) { delete comp.id; saved = ''; }
           list = await ctx.api('compositions:list');
@@ -298,52 +298,52 @@ export default {
             return renderRoll();
           }
           case 'chord': return chordDialog();
-          case 'quantize': if (!(grid > 0)) return toast('Choisissez d\'abord une grille (croche, noire…).', { kind: 'warning' }); comp.notes = quantize(comp.notes, grid); return renderRoll();
+          case 'quantize': if (!(grid > 0)) return toast(tx('Choisissez d\'abord une grille (croche, noire…).'), { kind: 'warning' }); comp.notes = quantize(comp.notes, grid); return renderRoll();
           case 'save': return save();
           case 'new':
-            if (dirty() && !(await confirmDialog('Nouvelle composition', 'Les modifications non sauvegardées seront perdues.', { okLabel: 'Continuer' }))) return;
+            if (dirty() && !(await confirmDialog(tx('Nouvelle composition'), tx('Les modifications non sauvegardées seront perdues.'), { okLabel: tx('Continuer') }))) return;
             comp = emptyComposition(); saved = JSON.stringify(comp); selected = null; cursor = 0; renderFields(); renderSide(); return renderRoll();
           case 'import': {
             const f = await ctx.api('compositions:pickMidi');
             if (!f) return;
             comp = compositionFromMidi(f.bytes, { title: f.name, split: comp.split });
-            comp.title = comp.title === 'Import MIDI' ? f.name : comp.title;
+            comp.title = comp.title === IMPORT_TITLE ? f.name : comp.title;
             saved = ''; selected = null; cursor = 0;
             renderFields(); renderRoll();
-            return toast(`${comp.notes.length} notes importées : sauvegardez pour conserver la composition.`, { kind: 'success' });
+            return toast(tx`${comp.notes.length} notes importées : sauvegardez pour conserver la composition.`, { kind: 'success' });
           }
           case 'importscore': {
-            if (dirty() && !(await confirmDialog('Importer une partition', 'Les modifications non sauvegardées de la composition en cours seront perdues.', { okLabel: 'Continuer' }))) return;
+            if (dirty() && !(await confirmDialog(tx('Importer une partition'), tx('Les modifications non sauvegardées de la composition en cours seront perdues.'), { okLabel: tx('Continuer') }))) return;
             const f = await ctx.api('compositions:pickScore');
             if (!f) return;
             let song;
-            try { song = await readMusicXml(f.bytes); } catch (err) { return ctx.error(err, 'Partition illisible : '); }
+            try { song = await readMusicXml(f.bytes); } catch (err) { return ctx.error(err, tx('Partition illisible : ')); }
             comp = compositionFromMusicXml(song, { title: f.name, split: comp.split });
             saved = ''; selected = null; cursor = 0;
             renderFields(); renderRoll();
             const warnings = importWarnings(song.importReport);
             modal({
-              title: 'Partition importée', icon: 'note', wide: true,
-              body: `<p><strong>${comp.notes.length} notes</strong> importées de « ${esc(f.name)} » (${song.measures.length} mesures, ${comp.bpm} bpm, ${comp.timeSignature.join('/')}${song.notes.some((n) => n.staff === 2) ? ', deux portées : main droite / main gauche' : ''}).</p>
-                ${warnings.length ? `<p class="warn-line">À vérifier :</p><ul class="muted">${warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '<p class="muted">Aucune limite de lecture relevée.</p>'}
-                <p class="faint">Le fichier d'origine n'est pas modifié. Vérifiez et corrigez les notes dans la grille, puis sauvegardez ou exportez en MIDI.</p>`,
-              actions: [{ label: 'Vérifier les notes', kind: 'primary', icon: 'check' }],
+              title: tx('Partition importée'), icon: 'note', wide: true,
+              body: `<p>${tx`<strong>${comp.notes.length} notes</strong> importées de « ${esc(f.name)} » (${song.measures.length} mesures, ${comp.bpm} bpm, ${comp.timeSignature.join('/')}${song.notes.some((n) => n.staff === 2) ? tx(', deux portées : main droite / main gauche') : ''}).`}</p>
+                ${warnings.length ? `<p class="warn-line">${tx`À vérifier :`}</p><ul class="muted">${warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : `<p class="muted">${tx`Aucune limite de lecture relevée.`}</p>`}
+                <p class="faint">${tx`Le fichier d'origine n'est pas modifié. Vérifiez et corrigez les notes dans la grille, puis sauvegardez ou exportez en MIDI.`}</p>`,
+              actions: [{ label: tx('Vérifier les notes'), kind: 'primary', icon: 'check' }],
             });
             return;
           }
           case 'export': {
-            if (!comp.notes.length) return toast('La composition est vide.', { kind: 'warning' });
+            if (!comp.notes.length) return toast(tx('La composition est vide.'), { kind: 'warning' });
             const file = await ctx.api('midi:saveFile', { bytes: [...compositionToMidi(comp)], name: comp.title });
-            if (file) toast(`Fichier MIDI exporté : ${file}`, { kind: 'success', timeout: 7000 });
+            if (file) toast(tx`Fichier MIDI exporté : ${file}`, { kind: 'success', timeout: 7000 });
             return;
           }
           case 'learn': {
-            if (!comp.notes.length) return toast('La composition est vide.', { kind: 'warning' });
+            if (!comp.notes.length) return toast(tx('La composition est vide.'), { kind: 'warning' });
             const r = await ctx.api('library:importBytes', { bytes: [...compositionToMidi(comp)], name: comp.title });
             await ctx.refreshLibrary();
             const id = r.added[0] ?? r.duplicates?.[0]?.id ?? null;
             if (id) return ctx.navigate('player', { pieceId: id, mode: 'wait' });
-            return toast('Impossible d\'ajouter la composition à la bibliothèque.', { kind: 'warning' });
+            return toast(tx('Impossible d\'ajouter la composition à la bibliothèque.'), { kind: 'warning' });
           }
           default:
         }
@@ -373,7 +373,7 @@ export default {
       for (const t of timers) clearTimeout(t);
       if (recording) stopRecording();
       // changement de page : une composition modifiée n'est jamais perdue (sauvegarde automatique)
-      if (dirty() && comp.notes.length) ctx.api('compositions:save', comp).then(() => toast(`Composition « ${comp.title} » sauvegardée automatiquement.`, { kind: 'success' })).catch((err) => ctx.error(err));
+      if (dirty() && comp.notes.length) ctx.api('compositions:save', comp).then(() => toast(tx`Composition « ${comp.title} » sauvegardée automatiquement.`, { kind: 'success' })).catch((err) => ctx.error(err));
       stopPlayback();
       offs.forEach((o) => o());
       for (const p of [...held.keys()]) noteOff(p);

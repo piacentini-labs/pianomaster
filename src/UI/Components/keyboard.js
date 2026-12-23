@@ -2,7 +2,8 @@
 // Jouable à la souris et au toucher ; les touches peuvent être marquées (attendues, justes, fausses, gamme…) et
 // étiquetées. Les notes reçues d'un clavier MIDI ou du clavier d'ordinateur s'affichent via press() / release().
 
-import { isBlack, noteName } from '../../Piano/Notes/notes.js';
+import { tx } from '../../Core/I18n/i18n.js';
+import { isBlack, noteName, TEXT_NOTATION } from '../../Piano/Notes/notes.js';
 import { esc } from './ui.js';
 import { drawKeyEffect, effectApplies, effectsActive, keyEffects, onKeyEffects } from '../../Piano/Visualisation/key-effects.js';
 
@@ -17,7 +18,7 @@ export class KeyboardView {
    */
   constructor(host, o = {}) {
     this.host = host;
-    this.o = { low: 48, high: 72, labels: 'c', lang: 'fr', octaveStyle: 'intl', height: 150, effects: true, ...o };
+    this.o = { low: 48, high: 72, labels: 'c', lang: TEXT_NOTATION, octaveStyle: 'intl', height: 150, effects: true, ...o };
     this.marks = new Map(); // hauteur → classe CSS
     this.texts = new Map(); // hauteur → texte affiché sur la touche
     this.pressed = new Map(); // hauteur → état ('user' | 'hit' | 'wrong' | 'demo')
@@ -137,7 +138,7 @@ export class KeyboardView {
       }
     }
     // 2.0 : enveloppe avec une couche d'effets (canevas sans interception des clics) au-dessus des touches
-    this.host.innerHTML = `<div class="kv-wrap"><svg class="kv" viewBox="0 0 ${W} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Clavier">${keys.join('')}${blacks.join('')}</svg><canvas class="kv-fx" aria-hidden="true"></canvas></div>`;
+    this.host.innerHTML = `<div class="kv-wrap"><svg class="kv" viewBox="0 0 ${W} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${tx`Clavier`}">${keys.join('')}${blacks.join('')}</svg><canvas class="kv-fx" aria-hidden="true"></canvas></div>`;
     this.wrap = this.host.firstElementChild;
     this.svg = this.wrap.querySelector('svg.kv');
     this.fxCanvas = this.wrap.querySelector('canvas.kv-fx');

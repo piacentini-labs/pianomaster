@@ -12,23 +12,30 @@
 // Lecture phrase par phrase : la pause s'arrête à la phrase en cours et la reprise la relit depuis son début (fiable
 // sur tous les systèmes, contrairement à la pause native de certaines voix) ; chaque phrase peut être surlignée.
 
+import { i18n, REFERENCE, tx } from '../../Core/I18n/i18n.js';
+
 const providers = new Map();
 
 /** Ajoute un moteur de voix (ex. voix IA). Le dernier enregistré sous un même identifiant remplace le précédent. */
 export function registerVoiceProvider(p) {
-  if (!p?.id || typeof p.speak !== 'function') throw new Error('Moteur de voix invalide.');
+  if (!p?.id || typeof p.speak !== 'function') throw new Error(tx('Moteur de voix invalide.'));
   providers.set(p.id, p);
 }
 export const voiceProviders = () => [...providers.values()];
+
+/** Voix parlant la langue de l'interface. */
+const OWN_LANG = new RegExp(`^${i18n.language}\\b`, 'i');
+/** Une voix Piper d'une autre langue lirait mal les textes : hors du français, elle doit être celle de l'interface (« en_US-… »). */
+const ownVoice = (p) => (!p.available || i18n.language === REFERENCE || String(p.voice || '').toLowerCase().startsWith(i18n.language) ? p : { ...p, available: false, reason: tx('La voix Piper installée ne parle pas la langue de l\'interface.') });
 
 // ——— Moteur « system » : synthèse vocale du système ———
 const synth = () => (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null);
 
 registerVoiceProvider({
   id: 'system',
-  label: 'Voix du système (synthèse vocale)',
+  label: tx('Voix du système (synthèse vocale)'),
   available: () => Boolean(synth()),
-  /** Voix françaises d'abord ; la liste se remplit parfois après un court délai (événement voiceschanged). */
+  /** Voix de la langue de l'interface d'abord ; la liste se remplit parfois après un court délai (événement voiceschanged). */
   async voices() {
     const ss = synth();
     if (!ss) return [];
@@ -41,17 +48,17 @@ registerVoiceProvider({
         ss.addEventListener?.('voiceschanged', done);
       });
     }
-    const fr = list.filter((v) => /^fr\b/i.test(v.lang));
-    return (fr.length ? fr : list).map((v) => ({ id: v.voiceURI || v.name, name: v.name, lang: v.lang, local: v.localService !== false, french: /^fr\b/i.test(v.lang), raw: v }));
+    const fr = list.filter((v) => OWN_LANG.test(v.lang));
+    return (fr.length ? fr : list).map((v) => ({ id: v.voiceURI || v.name, name: v.name, lang: v.lang, local: v.localService !== false, french: OWN_LANG.test(v.lang), raw: v }));
   },
   speak(text, { voice = null, rate = 1, onend, onerror } = {}) {
     const ss = synth();
     const u = new window.SpeechSynthesisUtterance(text);
-    u.lang = voice?.lang || 'fr-FR';
+    u.lang = voice?.lang || i18n.locale;
     if (voice?.raw) u.voice = voice.raw;
     u.rate = rate;
     u.onend = () => onend?.();
-    u.onerror = (e) => (e.error === 'interrupted' || e.error === 'canceled' ? onend?.({ interrupted: true }) : onerror?.(e.error || 'erreur'));
+    u.onerror = (e) => (e.error === 'interrupted' || e.error === 'canceled' ? onend?.({ interrupted: true }) : onerror?.(e.error || tx('erreur')));
     ss.speak(u);
     return u;
   },
@@ -66,7 +73,7 @@ let piperSource = null;
 let piperGen = 0; // incrémenté à chaque arrêt : une phrase encore en préparation ne démarre plus
 const piperCache = new Map();
 export async function refreshPiper() {
-  try { piperState = { checked: true, ...(await window.pm.call('voice:piperStatus')) }; } catch (e) { piperState = { checked: true, available: false, reason: e.message }; }
+  try { piperState = ownVoice({ checked: true, ...(await window.pm.call('voice:piperStatus')) }); } catch (e) { piperState = { checked: true, available: false, reason: e.message }; }
   return piperState;
 }
 function piperAudio(text, rate) {
@@ -85,11 +92,11 @@ function piperAudio(text, rate) {
 }
 registerVoiceProvider({
   id: 'piper',
-  label: 'Voix neuronale locale (Piper, hors ligne)',
+  label: tx('Voix neuronale locale (Piper, hors ligne)'),
   ready: () => (piperState.checked ? piperState : refreshPiper()),
   available: () => piperState.available,
   status: () => piperState,
-  async voices() { if (!piperState.checked) await refreshPiper(); return piperState.available ? [{ id: `piper:${piperState.voice}`, name: piperState.voice, lang: 'fr-FR', french: true, local: true }] : []; },
+  async voices() { if (!piperState.checked) await refreshPiper(); return piperState.available ? [{ id: `piper:${piperState.voice}`, name: piperState.voice, lang: i18n.locale, french: true, local: true }] : []; },
   prefetch(text, { rate = 1 } = {}) { if (text && piperState.available) piperAudio(text, rate).catch(() => {}); },
   speak(text, { rate = 1, onend, onerror } = {}) {
     let cancelled = false;
@@ -105,15 +112,15 @@ registerVoiceProvider({
       src.start();
     }).catch((e) => {
       // Piper en échec (programme ou voix abîmés) : marqué indisponible, la prochaine lecture passe à la voix du système
-      piperState = { ...piperState, available: false, reason: e.message || 'erreur' };
-      if (!cancelled) onerror?.(`${e.message || 'erreur'} — la voix du système sera utilisée`);
+      piperState = { ...piperState, available: false, reason: e.message || tx('erreur') };
+      if (!cancelled) onerror?.(tx`${e.message || tx('erreur')} — la voix du système sera utilisée`);
     });
     return { cancel() { cancelled = true; } };
   },
   cancel() { piperGen++; try { piperSource?.stop(); } catch { /* déjà arrêtée */ } piperSource = null; },
 });
 
-registerVoiceProvider({ id: 'none', label: 'Aucune voix (texte seulement)', available: () => true, voices: async () => [], speak: (t, { onend } = {}) => { setTimeout(() => onend?.(), 0); }, cancel() {} });
+registerVoiceProvider({ id: 'none', label: tx('Aucune voix (texte seulement)'), available: () => true, voices: async () => [], speak: (t, { onend } = {}) => { setTimeout(() => onend?.(), 0); }, cancel() {} });
 
 /**
  * Narrateur d'un écran : lit une liste de phrases, avec pause, reprise, relecture et arrêt.
@@ -150,20 +157,20 @@ export function createNarrator(getSettings, { onState = null, onSentence = null,
     if (my !== token) return;
     if (c !== provider() && !fallbackNoticed) {
       fallbackNoticed = true;
-      onError?.(`${c.label} : non installée (${c.status?.().reason || 'indisponible'}). La voix du système est utilisée.`);
+      onError?.(tx`${c.label} : non installée (${c.status?.().reason || tx('indisponible')}). La voix du système est utilisée.`);
     }
     const p = provider();
     // son coupé (bouton « son » ou touche M) : la voix se tait aussi, avec un message
     if (getSettings()?.audio?.muted && p.id !== 'none') {
       state = 'idle';
       emit();
-      onError?.('Le son est coupé (bouton « son » ou touche M) : rétablissez-le pour entendre le professeur. Le texte reste affiché.');
+      onError?.(tx('Le son est coupé (bouton « son » ou touche M) : rétablissez-le pour entendre le professeur. Le texte reste affiché.'));
       return;
     }
     if (p.id !== 'none' && !p.available()) {
       state = 'unavailable';
       emit();
-      onError?.('La synthèse vocale n\'est pas disponible sur ce poste : le texte reste affiché à l\'écran.');
+      onError?.(tx('La synthèse vocale n\'est pas disponible sur ce poste : le texte reste affiché à l\'écran.'));
       return;
     }
     const voice = p.id === 'none' ? null : await pickVoice();
@@ -171,7 +178,7 @@ export function createNarrator(getSettings, { onState = null, onSentence = null,
     if (p.id !== 'none' && !voice) {
       state = 'unavailable';
       emit();
-      onError?.('Aucune voix de synthèse n\'est installée sur ce poste (sous Windows : Paramètres › Heure et langue › Voix). Le texte reste affiché à l\'écran.');
+      onError?.(tx('Aucune voix de synthèse n\'est installée sur ce poste (sous Windows : Paramètres › Heure et langue › Voix). Le texte reste affiché à l\'écran.'));
       return;
     }
     index = i;
@@ -184,14 +191,14 @@ export function createNarrator(getSettings, { onState = null, onSentence = null,
       p.speak(list[index], {
         voice, rate,
         onend: (info) => { if (my !== token || info?.interrupted) return; speakFrom(index + 1); },
-        onerror: (err) => { if (my !== token) return; state = 'idle'; emit(); onError?.(`La voix s'est interrompue (${err}).`); },
+        onerror: (err) => { if (my !== token) return; state = 'idle'; emit(); onError?.(tx`La voix s'est interrompue (${err}).`); },
       });
       // phrase suivante préparée pendant la lecture (moteurs à synthèse différée : pas de silence entre deux phrases)
       p.prefetch?.(list[index + 1], { rate });
     } catch (e) {
       state = 'idle';
       emit();
-      onError?.(`La voix ne démarre pas : ${e.message}`);
+      onError?.(tx`La voix ne démarre pas : ${e.message}`);
     }
   }
 

@@ -1,6 +1,7 @@
 // PianoMaster — Coach pédagogique (intelligence locale, sans connexion)
 // Observe les séances, détecte les difficultés et recommande la suite : leçon, morceau, échauffement, tempo.
 
+import { tx } from '../Core/I18n/i18n.js';
 import { nextLesson } from '../Learning/Progression/path.js';
 import { isBlack, noteName } from '../Piano/Notes/notes.js';
 import { pitchMastery, handMastery, measureDifficulties } from '../Learning/Statistics/mastery.js';
@@ -44,7 +45,7 @@ export function analyzeErrors(sessions, settings = {}) {
   return { total, top, leftShare, blackShare: total ? black / total : 0, hands };
 }
 
-const HAND_TEXT = { R: 'main droite', L: 'main gauche', both: 'deux mains' };
+const HAND_TEXT = { R: tx('main droite'), L: tx('main gauche'), both: tx('deux mains') };
 const pct = (x) => `${Math.round(x)} %`;
 
 /**
@@ -55,17 +56,17 @@ const pct = (x) => `${Math.round(x)} %`;
 export function pieceNextStep(last, { twoHands = true, hands = null } = {}) {
   const h = last.hands || 'R';
   const speed = last.max_speed ?? last.speed ?? 1;
-  if (last.mode === 'wait') return { title: 'en mode Jeu, en mesure', text: `le jouer en mode Jeu (en mesure), ${HAND_TEXT[h]}, à 70 % du tempo`, params: { mode: 'play', hands: h, speed: 0.7 } };
-  if (speed < 0.999) return { title: 'tempo +10 %', text: `garder le mode Jeu et accélérer de 10 % (${pct(Math.min(1, speed + 0.1) * 100)} du tempo)`, params: { mode: 'play', hands: h, speed: Math.min(1, Math.round((speed + 0.1) * 100) / 100) } };
+  if (last.mode === 'wait') return { title: tx('en mode Jeu, en mesure'), text: tx`le jouer en mode Jeu (en mesure), ${HAND_TEXT[h]}, à 70 % du tempo`, params: { mode: 'play', hands: h, speed: 0.7 } };
+  if (speed < 0.999) return { title: tx('tempo +10 %'), text: tx`garder le mode Jeu et accélérer de 10 % (${pct(Math.min(1, speed + 0.1) * 100)} du tempo)`, params: { mode: 'play', hands: h, speed: Math.min(1, Math.round((speed + 0.1) * 100) / 100) } };
   if (twoHands && h !== 'both') {
     const other = h === 'R' ? 'L' : 'R';
     const otherDone = Boolean(last.otherHandDone);
-    if (!otherDone && (!hands || hands[other])) return { title: HAND_TEXT[other], text: `travailler la ${HAND_TEXT[other]} seule, en mode Attente`, params: { mode: 'wait', hands: other, speed: 1 } };
-    if (!otherDone) return { title: `apprendre la ${HAND_TEXT[other]}`, text: `apprendre d'abord la ${HAND_TEXT[other]} (leçon « Main gauche : position de Do »)`, lesson: { course: 'lessons', lesson: 'cours-11' } };
-    if (!hands || hands.both) return { title: 'deux mains', text: 'assembler les deux mains, en mode Attente, à 70 % du tempo', params: { mode: 'wait', hands: 'both', speed: 0.7 } };
-    return { title: 'apprendre les deux mains', text: 'apprendre à jouer à deux mains (leçon « Alterner les mains ») avant d\'assembler ce morceau', lesson: { course: 'coordination', lesson: 'co-01' } };
+    if (!otherDone && (!hands || hands[other])) return { title: HAND_TEXT[other], text: tx`travailler la ${HAND_TEXT[other]} seule, en mode Attente`, params: { mode: 'wait', hands: other, speed: 1 } };
+    if (!otherDone) return { title: tx`apprendre la ${HAND_TEXT[other]}`, text: tx`apprendre d'abord la ${HAND_TEXT[other]} (leçon « Main gauche : position de Do »)`, lesson: { course: 'lessons', lesson: 'cours-11' } };
+    if (!hands || hands.both) return { title: tx('deux mains'), text: tx('assembler les deux mains, en mode Attente, à 70 % du tempo'), params: { mode: 'wait', hands: 'both', speed: 0.7 } };
+    return { title: tx('apprendre les deux mains'), text: tx('apprendre à jouer à deux mains (leçon « Alterner les mains ») avant d\'assembler ce morceau'), lesson: { course: 'coordination', lesson: 'co-01' } };
   }
-  return { title: 'révision', text: 'morceau réussi en entier : le réviser dans quelques jours, ou en commencer un autre', params: null };
+  return { title: tx('révision'), text: tx('morceau réussi en entier : le réviser dans quelques jours, ou en commencer un autre'), params: null };
 }
 
 /** Recommandations du jour, par ordre de priorité. `hands` (2.0) : mains apprises { R, L, both }. */
@@ -90,22 +91,22 @@ export function recommendations({ pieces = [], progress = {}, lessonProgress = {
     const improving = diff.items.filter((m) => m.status === 'improving').map((m) => m.measure).slice(0, 3);
     const twoHands = handsOfPiece(p) !== 1;
     const success = last && (last.accuracy ?? 0) >= 90 && (last.coverage ?? 0) >= 0.95;
-    const lastText = last ? `Dernier passage : ${pct(last.accuracy ?? 0)}${(last.coverage ?? 0) < 0.95 ? ` sur ${pct((last.coverage ?? 0) * 100)} du morceau` : ''} (${HAND_TEXT[last.hands] || 'main droite'}, mode ${last.mode === 'play' ? 'Jeu' : 'Attente'}${(last.max_speed ?? last.speed ?? 1) < 0.999 ? `, ${pct((last.max_speed ?? last.speed) * 100)} du tempo` : ''}).` : `Progression ${pct(pr.progress)}.`;
+    const lastText = last ? tx`Dernier passage : ${pct(last.accuracy ?? 0)}${(last.coverage ?? 0) < 0.95 ? ` ${tx`sur ${pct((last.coverage ?? 0) * 100)} du morceau`}` : ''} (${HAND_TEXT[last.hands] || tx('main droite')}, mode ${last.mode === 'play' ? tx('Jeu') : tx('Attente')}${(last.max_speed ?? last.speed ?? 1) < 0.999 ? tx`, ${pct((last.max_speed ?? last.speed) * 100)} du tempo` : ''}).` : tx`Progression ${pct(pr.progress)}.`;
     if (last && success && !confirmed.length) {
       const otherHand = last.hands === 'R' ? 'L' : last.hands === 'L' ? 'R' : null;
       const otherDone = Boolean(otherHand && mine.some((s) => s.hands === otherHand && (s.accuracy ?? 0) >= 85 && (s.coverage ?? 0) >= 0.95));
       const next = pieceNextStep({ ...last, otherHandDone: otherDone }, { twoHands, hands });
       cards.push({
-        kind: 'resume', pieceId: p.id, priority: 1, title: `Suite de « ${p.title} » : ${next.title}`,
-        text: `${lastText} Étape suivante : ${next.text}.${improving.length ? ` Mesure${improving.length > 1 ? 's' : ''} ${improving.join(', ')} réussie${improving.length > 1 ? 's' : ''} au dernier passage après des difficultés : à confirmer.` : ''}`,
+        kind: 'resume', pieceId: p.id, priority: 1, title: tx`Suite de « ${p.title} » : ${next.title}`,
+        text: tx`${lastText} Étape suivante : ${next.text}.${improving.length ? ` ${tx`Mesure${improving.length > 1 ? 's' : ''} ${improving.join(', ')} réussie${improving.length > 1 ? 's' : ''} au dernier passage après des difficultés : à confirmer.`}` : ''}`,
         hardMeasures: [], next,
       });
     } else {
       cards.push({
-        kind: 'resume', pieceId: p.id, priority: 1, title: `Continuer « ${p.title} »`,
+        kind: 'resume', pieceId: p.id, priority: 1, title: tx`Continuer « ${p.title} »`,
         text: confirmed.length
-          ? `${lastText} Les mesures ${confirmed.join(', ')} restent difficiles aux derniers passages : travaillez-les en boucle au ralenti.`
-          : `${lastText} Rejouez-le en entier, à votre rythme.`,
+          ? tx`${lastText} Les mesures ${confirmed.join(', ')} restent difficiles aux derniers passages : travaillez-les en boucle au ralenti.`
+          : tx`${lastText} Rejouez-le en entier, à votre rythme.`,
         hardMeasures: confirmed,
         next: last ? { params: { mode: last.mode, hands: last.hands } } : null,
       });
@@ -114,36 +115,36 @@ export function recommendations({ pieces = [], progress = {}, lessonProgress = {
 
   // 2. Prochaine leçon du parcours
   const lesson = nextLesson(lessonProgress);
-  if (lesson) cards.push({ kind: 'lesson', lessonId: lesson.id, priority: 2, title: `Leçon : ${lesson.title}`, text: `Étape « ${lesson.stageTitle} ». Objectif : ${lesson.goal} % de précision.` });
+  if (lesson) cards.push({ kind: 'lesson', lessonId: lesson.id, priority: 2, title: tx`Leçon : ${lesson.title}`, text: tx`Étape « ${lesson.stageTitle} ». Objectif : ${lesson.goal} % de précision.` });
 
   // 3. Échauffement ciblé
   if (errors.total >= 8) {
     if (errors.blackShare > 0.45) {
-      cards.push({ kind: 'exercise', priority: 3, title: 'Échauffement : touches noires', text: 'Beaucoup d\'erreurs sur les touches noires. Une gamme riche en altérations va vous aider.', spec: { type: 'scale', key: 2, scale: 'major', hands: 'R', bpm: 60 } });
+      cards.push({ kind: 'exercise', priority: 3, title: tx('Échauffement : touches noires'), text: tx('Beaucoup d\'erreurs sur les touches noires. Une gamme riche en altérations va vous aider.'), spec: { type: 'scale', key: 2, scale: 'major', hands: 'R', bpm: 60 } });
     } else if (errors.leftShare > 0.55 && (!hands || hands.L)) {
-      cards.push({ kind: 'exercise', priority: 3, title: 'Échauffement : main gauche', text: 'La main gauche concentre la plupart des erreurs. Renforcez-la avec la position de cinq doigts.', spec: { type: 'fiveFinger', key: 0, hands: 'L', bpm: 60 } });
+      cards.push({ kind: 'exercise', priority: 3, title: tx('Échauffement : main gauche'), text: tx('La main gauche concentre la plupart des erreurs. Renforcez-la avec la position de cinq doigts.'), spec: { type: 'fiveFinger', key: 0, hands: 'L', bpm: 60 } });
     } else if (errors.top.length) {
       const worst = errors.top[0];
-      cards.push({ kind: 'exercise', priority: 3, title: `Échauffement : la note ${worst.name}`, text: worst.recent != null ? `${worst.name} n'est pas encore sûre (${Math.round(worst.recent * 100)} % de réussite récente). Exercice de lecture ciblé.` : `${worst.name} a souvent été manquée (${worst.count} fois). Exercice de lecture ciblé.`, spec: { type: 'reading', pool: [worst.pitch, worst.pitch + 2, worst.pitch - 1, worst.pitch + 4].filter((p) => p >= 21 && p <= 108), hands: worst.pitch < 60 ? 'L' : 'R', length: 12, bpm: 60, seed: worst.pitch } });
+      cards.push({ kind: 'exercise', priority: 3, title: tx`Échauffement : la note ${worst.name}`, text: worst.recent != null ? tx`${worst.name} n'est pas encore sûre (${Math.round(worst.recent * 100)} % de réussite récente). Exercice de lecture ciblé.` : tx`${worst.name} a souvent été manquée (${worst.count} fois). Exercice de lecture ciblé.`, spec: { type: 'reading', pool: [worst.pitch, worst.pitch + 2, worst.pitch - 1, worst.pitch + 4].filter((p) => p >= 21 && p <= 108), hands: worst.pitch < 60 ? 'L' : 'R', length: 12, bpm: 60, seed: worst.pitch } });
     }
   } else {
     // 2.0 : deux mains seulement si elles ont été apprises ; autre tonalité que Do seulement à partir du niveau 2
-    cards.push({ kind: 'exercise', priority: 4, title: 'Échauffement du jour', text: 'Quelques minutes de position de cinq doigts ou de gamme avant de jouer : doigts déliés, oreille prête.', spec: level >= 2 ? { type: 'scale', key: [0, 7, 5, 2][new Date().getDay() % 4], scale: 'major', hands: hands && !hands.both ? 'R' : 'both', bpm: 60 + level * 8 } : { type: 'fiveFinger', key: 0, hands: 'R', bpm: 60, level: 0, pattern: ['monte-descend', 'tierces', 'broderies', 'echos'][new Date().getDay() % 4] } });
+    cards.push({ kind: 'exercise', priority: 4, title: tx('Échauffement du jour'), text: tx('Quelques minutes de position de cinq doigts ou de gamme avant de jouer : doigts déliés, oreille prête.'), spec: level >= 2 ? { type: 'scale', key: [0, 7, 5, 2][new Date().getDay() % 4], scale: 'major', hands: hands && !hands.both ? 'R' : 'both', bpm: 60 + level * 8 } : { type: 'fiveFinger', key: 0, hands: 'R', bpm: 60, level: 0, pattern: ['monte-descend', 'tierces', 'broderies', 'echos'][new Date().getDay() % 4] } });
   }
 
   // 4. Découverte d'un nouveau morceau adapté
   const candidates = pieces.filter((p) => !p.missing && !/fichier incomplet/.test(p.tags || '') && !progress[p.id] && (p.level ?? 0) <= level + 1).sort((a, b) => Math.abs((a.level ?? 0) - level - 0.5) - Math.abs((b.level ?? 0) - level - 0.5));
   if (candidates.length) {
     const p = candidates[(new Date().getDate()) % Math.min(candidates.length, 5)];
-    cards.push({ kind: 'discover', pieceId: p.id, priority: 5, title: `Découvrir « ${p.title} »`, text: `Niveau ${p.level ?? 0}, adapté à votre progression actuelle (niveau estimé ${level}).` });
+    cards.push({ kind: 'discover', pieceId: p.id, priority: 5, title: tx`Découvrir « ${p.title} »`, text: tx`Niveau ${p.level ?? 0}, adapté à votre progression actuelle (niveau estimé ${level}).` });
   }
 
   // 5. Conseil de tempo
   const last = recent[0];
-  if (last && last.accuracy >= 95 && last.speed < 1) cards.push({ kind: 'tip', priority: 6, title: 'Accélérez !', text: `Dernière séance à ${Math.round(last.accuracy)} % de précision à ${Math.round(last.speed * 100)} % de la vitesse : essayez +10 %.` });
-  else if (last && last.accuracy < 70 && last.expected > 20) cards.push({ kind: 'tip', priority: 6, title: 'Ralentissez pour progresser', text: 'Précision inférieure à 70 % : baissez la vitesse de 20 % et utilisez le mode « Attente ». La vitesse viendra d\'elle-même.' });
+  if (last && last.accuracy >= 95 && last.speed < 1) cards.push({ kind: 'tip', priority: 6, title: tx('Accélérez !'), text: tx`Dernière séance à ${Math.round(last.accuracy)} % de précision à ${Math.round(last.speed * 100)} % de la vitesse : essayez +10 %.` });
+  else if (last && last.accuracy < 70 && last.expected > 20) cards.push({ kind: 'tip', priority: 6, title: tx('Ralentissez pour progresser'), text: tx('Précision inférieure à 70 % : baissez la vitesse de 20 % et utilisez le mode « Attente ». La vitesse viendra d\'elle-même.') });
 
-  if (summary.streak >= 2) cards.push({ kind: 'tip', priority: 7, title: `Série de ${summary.streak} jours 🔥`, text: 'Continuez demain pour prolonger votre série !' });
+  if (summary.streak >= 2) cards.push({ kind: 'tip', priority: 7, title: tx`Série de ${summary.streak} jours 🔥`, text: tx('Continuez demain pour prolonger votre série !') });
 
   return { level, errors, cards: cards.sort((a, b) => a.priority - b.priority) };
 }
@@ -168,68 +169,68 @@ export function adviceAfterSession(rec, { hard = [], hands = null, songHands = n
   const t = rec.error_types || {};
   const errors = (rec.wrong || 0) + (rec.misses || 0);
   const acc = rec.accuracy ?? 0;
-  if ((rec.hits || 0) + errors < 5) return [{ id: 'short', title: 'Séance trop courte pour un conseil fiable', reason: 'Moins de cinq notes jouées : aucune tendance ne peut être tirée.', action: null }];
+  if ((rec.hits || 0) + errors < 5) return [{ id: 'short', title: tx('Séance trop courte pour un conseil fiable'), reason: tx('Moins de cinq notes jouées : aucune tendance ne peut être tirée.'), action: null }];
   if (hard.length) {
-    out.push({ id: 'loop', title: `Boucler ${hard.length > 1 ? `les mesures ${hard[0]} à ${hard[hard.length - 1]}` : `la mesure ${hard[0]}`} au ralenti`, reason: `Les erreurs se concentrent sur ${hard.length > 1 ? 'ces mesures' : 'cette mesure'} (au moins deux erreurs chacune). Les répéter lentement est plus efficace que de rejouer tout le morceau.`, action: 'loop' });
+    out.push({ id: 'loop', title: tx`Boucler ${hard.length > 1 ? tx`les mesures ${hard[0]} à ${hard[hard.length - 1]}` : tx`la mesure ${hard[0]}`} au ralenti`, reason: tx`Les erreurs se concentrent sur ${hard.length > 1 ? tx('ces mesures') : tx('cette mesure')} (au moins deux erreurs chacune). Les répéter lentement est plus efficace que de rejouer tout le morceau.`, action: 'loop' });
   }
   const share = (k) => (errors ? (t[k] || 0) / errors : 0);
   if (rec.mode === 'play' && share('pitch') + share('extra') >= 0.5 && acc < 85) {
-    out.push({ id: 'wait', title: 'Passer en mode Attente', reason: `${Math.round((share('pitch') + share('extra')) * 100)} % des erreurs sont des fausses notes : la recherche des notes n'est pas encore sûre. Le mode Attente vous laisse le temps de trouver chaque note.`, action: 'wait' });
+    out.push({ id: 'wait', title: tx('Passer en mode Attente'), reason: tx`${Math.round((share('pitch') + share('extra')) * 100)} % des erreurs sont des fausses notes : la recherche des notes n'est pas encore sûre. Le mode Attente vous laisse le temps de trouver chaque note.`, action: 'wait' });
   }
   if (rec.mode === 'play' && share('missing') >= 0.4) {
-    out.push({ id: 'slower', title: 'Ralentir de 20 %', reason: `${t.missing} notes n'ont pas été jouées à temps : le tempo est encore trop rapide pour vous.`, action: 'slower' });
+    out.push({ id: 'slower', title: tx('Ralentir de 20 %'), reason: tx`${t.missing} notes n'ont pas été jouées à temps : le tempo est encore trop rapide pour vous.`, action: 'slower' });
   }
   if (share('chord') >= 0.3) {
-    out.push({ id: 'chords', title: 'Travailler les accords plaqués', reason: `${t.chord} accords incomplets : entraînez-vous à poser toutes les notes ensemble (exercice de cadence).`, action: 'chords' });
+    out.push({ id: 'chords', title: tx('Travailler les accords plaqués'), reason: tx`${t.chord} accords incomplets : entraînez-vous à poser toutes les notes ensemble (exercice de cadence).`, action: 'chords' });
   }
   const timing = (t.early || 0) + (t.late || 0);
   if (rec.mode === 'play' && rec.hits && timing / rec.hits >= 0.3) {
     const bias = rec.timing_bias_ms;
-    out.push({ id: 'metronome', title: 'Jouer avec le métronome', reason: `${timing} notes justes mais ${bias != null && bias < 0 ? 'en avance' : 'en retard'} (écart moyen ${Math.round(rec.timing_ms || 0)} ms). Le métronome aide à régulariser la pulsation.`, action: 'metronome' });
+    out.push({ id: 'metronome', title: tx('Jouer avec le métronome'), reason: tx`${timing} notes justes mais ${bias != null && bias < 0 ? tx('en avance') : tx('en retard')} (écart moyen ${Math.round(rec.timing_ms || 0)} ms). Le métronome aide à régulariser la pulsation.`, action: 'metronome' });
   }
   // coordination et régularité (mesurées en mode Jeu) : la vitesse ne vient qu'après
   if (rec.mode === 'play' && rec.hands_sync_ms != null && rec.hands_sync_ms > 70) {
-    out.push({ id: 'sync', title: 'Synchroniser les deux mains', reason: `Écart moyen de ${Math.round(rec.hands_sync_ms)} ms entre les mains sur les notes à jouer ensemble : ralentissez et visez une attaque simultanée.`, action: 'slower' });
+    out.push({ id: 'sync', title: tx('Synchroniser les deux mains'), reason: tx`Écart moyen de ${Math.round(rec.hands_sync_ms)} ms entre les mains sur les notes à jouer ensemble : ralentissez et visez une attaque simultanée.`, action: 'slower' });
   }
   if (rec.mode === 'play' && rec.timing_sd_ms != null && rec.timing_sd_ms > 90 && !out.some((o) => o.id === 'metronome')) {
-    out.push({ id: 'regularity', title: 'Gagner en régularité', reason: `Vos notes s'écartent de ± ${Math.round(rec.timing_sd_ms)} ms autour du temps : le métronome aide à égaliser le jeu.`, action: 'metronome' });
+    out.push({ id: 'regularity', title: tx('Gagner en régularité'), reason: tx`Vos notes s'écartent de ± ${Math.round(rec.timing_sd_ms)} ms autour du temps : le métronome aide à égaliser le jeu.`, action: 'metronome' });
   }
   // 2.2 : le mode Attente n'entraîne pas le rythme et rien n'invitait à en sortir. Morceau joué librement, notes sûres :
   // l'étape suivante est de le jouer en mesure (mode Jeu, au tempo de départ réglé). Pas dans une leçon, un exercice ou
   // un examen : la suite y est fixée par le programme.
   if (freePiece && rec.mode === 'wait' && acc >= 90) {
-    out.push({ id: 'play', title: 'Passer en mode Jeu', reason: `Les notes sont sûres en mode Attente (${Math.round(acc)} %) : jouez maintenant en mesure. Le morceau défile au tempo de départ et chaque note est évaluée en justesse et en rythme.`, action: 'play' });
+    out.push({ id: 'play', title: tx('Passer en mode Jeu'), reason: tx`Les notes sont sûres en mode Attente (${Math.round(acc)} %) : jouez maintenant en mesure. Le morceau défile au tempo de départ et chaque note est évaluée en justesse et en rythme.`, action: 'play' });
   }
-  if (acc >= 95 && (rec.speed ?? 1) < 1) out.push({ id: 'faster', title: 'Accélérer de 10 %', reason: `${Math.round(acc)} % de précision à ${Math.round((rec.speed ?? 1) * 100)} % de la vitesse : vous êtes prêt pour un tempo plus rapide.`, action: 'faster' });
+  if (acc >= 95 && (rec.speed ?? 1) < 1) out.push({ id: 'faster', title: tx('Accélérer de 10 %'), reason: tx`${Math.round(acc)} % de précision à ${Math.round((rec.speed ?? 1) * 100)} % de la vitesse : vous êtes prêt pour un tempo plus rapide.`, action: 'faster' });
   // 2.0 : « deux mains » seulement si le morceau ou l'exercice a deux mains ET si le jeu à deux mains a été appris
   // (avant : proposé après toute réussite à une main, même pour un exercice sans main gauche ; la séance « deux mains »
   // n'attendait alors aucune note et était enregistrée comme un échec)
   if (acc >= 90 && rec.hands && rec.hands !== 'both') {
     const other = rec.hands === 'R' ? 'L' : 'R';
     const hasBoth = !songHands || (songHands.has('R') && songHands.has('L'));
-    const label = rec.hands === 'R' ? 'droite' : 'gauche';
+    const label = rec.hands === 'R' ? tx('droite') : tx('gauche');
     if (!hasBoth) {
       // exercice à une seule main : pas de « deux mains » possible
     } else if (!hands || hands.both) {
-      out.push({ id: 'both', title: 'Essayer les deux mains', reason: `La main ${label} seule est maîtrisée (${Math.round(acc)} %) : l'étape suivante est de jouer les deux mains ensemble.`, action: 'both' });
+      out.push({ id: 'both', title: tx('Essayer les deux mains'), reason: tx`La main ${label} seule est maîtrisée (${Math.round(acc)} %) : l'étape suivante est de jouer les deux mains ensemble.`, action: 'both' });
     } else if (hands[other] && !rec.otherHandDone) {
-      out.push({ id: 'other', title: `Travailler la main ${other === 'L' ? 'gauche' : 'droite'} seule`, reason: `La main ${label} est réussie (${Math.round(acc)} %). Avant de jouer à deux mains, chaque main doit être sûre seule : travaillez maintenant l'autre main.`, action: other === 'L' ? 'left' : 'right' });
+      out.push({ id: 'other', title: tx`Travailler la main ${other === 'L' ? tx('gauche') : tx('droite')} seule`, reason: tx`La main ${label} est réussie (${Math.round(acc)} %). Avant de jouer à deux mains, chaque main doit être sûre seule : travaillez maintenant l'autre main.`, action: other === 'L' ? 'left' : 'right' });
     } else {
-      out.push({ id: 'coordination', title: 'Apprendre à jouer à deux mains', reason: `La main ${label} est réussie (${Math.round(acc)} %). Jouer à deux mains n'a pas encore été appris : la leçon « Alterner les mains » prépare cette étape${hands[other] ? '' : ', après la main gauche seule (leçon « Main gauche : position de Do »)'}.`, action: 'coordination' });
+      out.push({ id: 'coordination', title: tx('Apprendre à jouer à deux mains'), reason: tx`La main ${label} est réussie (${Math.round(acc)} %). Jouer à deux mains n'a pas encore été appris : la leçon « Alterner les mains » prépare cette étape${hands[other] ? '' : tx(', après la main gauche seule (leçon « Main gauche : position de Do »)')}.`, action: 'coordination' });
     }
   }
-  if (!out.length) out.push({ id: 'repeat', title: acc >= 90 ? 'Passer à la suite' : 'Rejouer à la même vitesse', reason: acc >= 90 ? 'Séance réussie sans difficulté particulière.' : `Précision de ${Math.round(acc)} % sans erreur dominante : quelques répétitions suffiront.`, action: acc >= 90 ? 'next' : 'restart' });
+  if (!out.length) out.push({ id: 'repeat', title: acc >= 90 ? tx('Passer à la suite') : tx('Rejouer à la même vitesse'), reason: acc >= 90 ? tx('Séance réussie sans difficulté particulière.') : tx`Précision de ${Math.round(acc)} % sans erreur dominante : quelques répétitions suffiront.`, action: acc >= 90 ? 'next' : 'restart' });
   return out;
 }
 
 /** Message d'encouragement en fin de séance. */
 export function sessionFeedback(stats) {
   const acc = stats.accuracy ?? 0;
-  if (stats.expected < 5) return 'Séance courte enregistrée.';
+  if (stats.expected < 5) return tx('Séance courte enregistrée.');
   // mode Attente : pas de tempo joué par l'élève ; la suite est le jeu en mesure (2.2)
-  if (acc >= 98) return stats.mode === 'wait' ? 'Parfait ! Toutes les notes sont trouvées : place au jeu en mesure.' : 'Parfait ! Vous pouvez augmenter la vitesse.';
-  if (acc >= 90) return 'Excellent travail, presque sans faute.';
-  if (acc >= 75) return 'Bonne séance. Quelques passages à consolider.';
-  if (acc >= 50) return 'Ça vient ! Travaillez les passages difficiles en boucle au ralenti.';
-  return 'Ralentissez et utilisez le mode Attente : la précision d\'abord, la vitesse ensuite.';
+  if (acc >= 98) return stats.mode === 'wait' ? tx('Parfait ! Toutes les notes sont trouvées : place au jeu en mesure.') : tx('Parfait ! Vous pouvez augmenter la vitesse.');
+  if (acc >= 90) return tx('Excellent travail, presque sans faute.');
+  if (acc >= 75) return tx('Bonne séance. Quelques passages à consolider.');
+  if (acc >= 50) return tx('Ça vient ! Travaillez les passages difficiles en boucle au ralenti.');
+  return tx('Ralentissez et utilisez le mode Attente : la précision d\'abord, la vitesse ensuite.');
 }

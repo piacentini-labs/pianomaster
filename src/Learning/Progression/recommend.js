@@ -14,12 +14,13 @@
 //       réponses) : révision ciblée de ces deux notes dans le jeu concerné.
 // Depuis la 1.5, chaque proposition liée à une compétence indique aussi le jeu qui l'entraîne (`game`), s'il existe.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { COMPETENCIES, competencyLessons, SECURE } from './competencies.js';
 import { repertoireFor } from '../Course/repertoire.js';
 import { gamesFor, noteConfusions } from './evidence.js';
 
-const FR_NOTES = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
-const GAME_TITLES = { detective: 'Le détective des notes', puzzle: 'Le puzzle du clavier', course: 'La course aux notes', fugitives: 'Les notes fugitives' };
+const FR_NOTES = [tx('Do'), tx('Do♯'), tx('Ré'), tx('Mi♭'), tx('Mi'), tx('Fa'), tx('Fa♯'), tx('Sol'), tx('La♭'), tx('La'), tx('Si♭'), tx('Si')];
+const GAME_TITLES = { detective: tx('Le détective des notes'), puzzle: tx('Le puzzle du clavier'), course: tx('La course aux notes'), fugitives: tx('Les notes fugitives') };
 
 export const RECOMMEND_RULES = Object.freeze({
   minResults: 6, // réponses enregistrées avant toute personnalisation
@@ -64,16 +65,16 @@ export function recommend({ map, lessonProgress = {}, catalog = [], firstLesson 
   for (const c of noteConfusions(activities).slice(0, 1)) {
     const a = noteName(c.a);
     const b = noteName(c.b);
-    push({ rule: 'R6', kind: 'game', title: `Réviser : ${a} et ${b}`, reason: `Réviser la reconnaissance des notes ${a} et ${b}, car les dernières tentatives montrent des confusions fréquentes (${c.count} fois sur les ${c.total} dernières réponses aux jeux de notes).`, competency: null, game: { id: c.game, level: [c.a, c.b].some((pc) => [1, 3, 6, 8, 10].includes(pc)) && c.game !== 'fugitives' ? 2 : 1, focus: [c.a, c.b], title: GAME_TITLES[c.game] || c.game } });
+    push({ rule: 'R6', kind: 'game', title: tx`Réviser : ${a} et ${b}`, reason: tx`Réviser la reconnaissance des notes ${a} et ${b}, car les dernières tentatives montrent des confusions fréquentes (${c.count} fois sur les ${c.total} dernières réponses aux jeux de notes).`, competency: null, game: { id: c.game, level: [c.a, c.b].some((pc) => [1, 3, 6, 8, 10].includes(pc)) && c.game !== 'fugitives' ? 2 : 1, focus: [c.a, c.b], title: GAME_TITLES[c.game] || c.game } });
   }
 
   // R0 — pas assez de données : aucune conclusion sur les capacités de l'élève
   if (total < rules.minResults) {
     const start = map.filter((c) => c.state === 'undiscovered' && !c.requires.length).sort((a, b) => a.level - b.level);
-    if (firstLesson) push({ rule: 'R0', kind: 'start', title: `Commencer : ${firstLesson.title}`, reason: `Moins de ${rules.minResults} réponses enregistrées : PianoMaster ne tire encore aucune conclusion sur vos capacités. Suivez l'ordre du programme (ou faites l'évaluation de départ si vous jouez déjà).`, competency: null, lesson: firstLesson });
+    if (firstLesson) push({ rule: 'R0', kind: 'start', title: tx`Commencer : ${firstLesson.title}`, reason: tx`Moins de ${rules.minResults} réponses enregistrées : PianoMaster ne tire encore aucune conclusion sur vos capacités. Suivez l'ordre du programme (ou faites l'évaluation de départ si vous jouez déjà).`, competency: null, lesson: firstLesson });
     for (const c of start.slice(0, 2)) {
       const l = lessonFor(c, lessonProgress);
-      if (l) push({ rule: 'R0', kind: 'start', title: l.title, reason: `Compétence de départ, sans prérequis : « ${c.title} ».`, competency: c.id, lesson: l });
+      if (l) push({ rule: 'R0', kind: 'start', title: l.title, reason: tx`Compétence de départ, sans prérequis : « ${c.title} ».`, competency: c.id, lesson: l });
     }
     return { enoughData: false, total, items };
   }
@@ -84,7 +85,7 @@ export function recommend({ map, lessonProgress = {}, catalog = [], firstLesson 
   for (const c of review) {
     if (k >= rules.maxReview) break;
     const l = lessonFor(c, {}); // réviser : la leçon la plus simple de la compétence
-    if (l && push({ rule: 'R1', kind: 'review', title: `Réviser : ${c.title}`, reason: c.reason, competency: c.id, lesson: l })) k++;
+    if (l && push({ rule: 'R1', kind: 'review', title: tx`Réviser : ${c.title}`, reason: c.reason, competency: c.id, lesson: l })) k++;
   }
 
   // R2 — difficulté persistante : préparer (prérequis) ou simplifier
@@ -93,21 +94,21 @@ export function recommend({ map, lessonProgress = {}, catalog = [], firstLesson 
     .sort((a, b) => (a.recent ?? 0) - (b.recent ?? 0));
   for (const c of struggling) {
     const weak = c.requires.map((r) => byId.get(r)).filter((p) => p && !SECURE.has(p.state));
-    const facts = `« ${c.title} » reste difficile : ${c.attempts} essais, résultat récent ${pct(c.recent ?? 0)}.`;
+    const facts = tx`« ${c.title} » reste difficile : ${c.attempts} essais, résultat récent ${pct(c.recent ?? 0)}.`;
     if (weak.length) {
       const p = weak.sort((a, b) => a.level - b.level)[0];
       const l = lessonFor(p, lessonProgress);
-      if (l) push({ rule: 'R2', kind: 'prepare', title: `Préparer : ${l.title}`, reason: `${facts} Elle s'appuie sur « ${p.title} », pas encore assurée (${p.state === 'undiscovered' ? 'jamais travaillée' : 'en apprentissage'}) : commencez par là.`, competency: c.id, lesson: l });
+      if (l) push({ rule: 'R2', kind: 'prepare', title: tx`Préparer : ${l.title}`, reason: tx`${facts} Elle s'appuie sur « ${p.title} », pas encore assurée (${p.state === 'undiscovered' ? tx('jamais travaillée') : tx('en apprentissage')}) : commencez par là.`, competency: c.id, lesson: l });
     } else {
       const l = target(competencyLessons(c)[0]);
-      if (l) push({ rule: 'R2', kind: 'easier', title: `Plus simple : ${l.title}`, reason: `${facts} Ses prérequis sont assurés : reprenez la leçon la plus simple qui l'exerce (niveau ${l.level}), avec de nouvelles questions.`, competency: c.id, lesson: l });
+      if (l) push({ rule: 'R2', kind: 'easier', title: tx`Plus simple : ${l.title}`, reason: tx`${facts} Ses prérequis sont assurés : reprenez la leçon la plus simple qui l'exerce (niveau ${l.level}), avec de nouvelles questions.`, competency: c.id, lesson: l });
     }
   }
 
   // R3 — confirmer un autre jour ce qui n'a été réussi qu'une fois
   for (const c of map.filter((x) => x.state === 'practiced' && x.days < 2 && (x.elapsed ?? 0) >= 1).sort((a, b) => b.elapsed - a.elapsed).slice(0, 1)) {
     const l = lessonFor(c, {});
-    if (l) push({ rule: 'R3', kind: 'confirm', title: `Confirmer : ${c.title}`, reason: c.reason, competency: c.id, lesson: l });
+    if (l) push({ rule: 'R3', kind: 'confirm', title: tx`Confirmer : ${c.title}`, reason: c.reason, competency: c.id, lesson: l });
   }
 
   // R4 — nouvelles compétences dont les prérequis sont assurés, en variant les domaines
@@ -120,8 +121,8 @@ export function recommend({ map, lessonProgress = {}, catalog = [], firstLesson 
       if (n >= rules.maxNew) break;
       if (pass === 0 && domains.has(c.domain)) continue;
       const l = lessonFor(c, lessonProgress);
-      const why = c.requires.length ? `Prérequis assurés : ${c.requires.map((r) => `« ${byId.get(r).title} »`).join(', ')}.` : 'Aucun prérequis.';
-      if (l && push({ rule: 'R4', kind: 'new', title: `Découvrir : ${c.title}`, reason: `${why} C'est la suite logique de votre progression (niveau ${c.level}).`, competency: c.id, lesson: l })) { n++; domains.add(c.domain); }
+      const why = c.requires.length ? tx`Prérequis assurés : ${c.requires.map((r) => `« ${byId.get(r).title} »`).join(', ')}.` : tx('Aucun prérequis.');
+      if (l && push({ rule: 'R4', kind: 'new', title: tx`Découvrir : ${c.title}`, reason: tx`${why} C'est la suite logique de votre progression (niveau ${c.level}).`, competency: c.id, lesson: l })) { n++; domains.add(c.domain); }
     }
   }
 
@@ -130,7 +131,7 @@ export function recommend({ map, lessonProgress = {}, catalog = [], firstLesson 
   for (const c of succeeded) {
     if (items.length >= max) break;
     const found = competencyLessons(c).map((x) => ({ x, rep: repertoireFor(x.lesson, catalog, 1)[0] })).find((y) => y.rep);
-    if (found && push({ rule: 'R5', kind: 'piece', title: `Mettre en pratique : ${found.rep.piece.title}`, reason: `Vous avez réussi « ${c.title} » : ce morceau (niveau ${found.rep.piece.level}) la met en pratique — ${found.rep.reason}.`, competency: c.id, piece: found.rep.piece })) break;
+    if (found && push({ rule: 'R5', kind: 'piece', title: tx`Mettre en pratique : ${found.rep.piece.title}`, reason: tx`Vous avez réussi « ${c.title} » : ce morceau (niveau ${found.rep.piece.level}) la met en pratique — ${found.rep.reason}.`, competency: c.id, piece: found.rep.piece })) break;
   }
 
   return { enoughData: true, total, items };

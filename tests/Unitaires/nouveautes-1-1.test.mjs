@@ -320,7 +320,7 @@ test('Gammes : orthographe exacte, armures des 12 tonalités majeures, mineures,
   assert.deepEqual(spelledScale(3, 1, 'major').map((n) => n.fr), ['Fa♯', 'Sol♯', 'La♯', 'Si', 'Do♯', 'Ré♯', 'Mi♯']);
   assert.deepEqual(spelledScale(5, 0, 'harmonic').map((n) => n.fr), ['La', 'Si', 'Do', 'Ré', 'Mi', 'Fa', 'Sol♯']);
   assert.deepEqual(spelledScale(5, 0, 'melodic').map((n) => n.en), ['A', 'B', 'C', 'D', 'E', 'F♯', 'G♯']);
-  const sigs = MAJOR_KEYS.map(([l, a]) => keySignature(l, a).count * (keySignature(l, a).kind === 'bémol' ? -1 : 1));
+  const sigs = MAJOR_KEYS.map(([l, a]) => keySignature(l, a).count * (keySignature(l, a).kind === 'flat' ? -1 : 1));
   assert.deepEqual(sigs, [0, 1, 2, 3, 4, 5, 6, -5, -4, -3, -2, -1]);
   assert.equal(keySignature(6, -1).text, '2 bémols : Si♭, Mi♭');
   assert.deepEqual(degreeChords(0, 0).map((c) => c.roman), ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°']);

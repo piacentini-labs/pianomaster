@@ -3,6 +3,8 @@
 // Négatif ou supérieur à 8 : lignes supplémentaires. Clé de sol : 1re ligne = Mi4 ; clé de fa : 1re ligne = Sol2.
 // (numérotation internationale : Do4 = Do central = MIDI 60)
 
+import { tx } from '../../Core/I18n/i18n.js';
+
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11]; // Do Ré Mi Fa Sol La Si
 // Mi4, Sol2 (lettre + 7 × octave). `none` (2.0) : portée sans clé de la leçon « lignes et interlignes » ; mêmes
 // positions que la clé de sol, mais aucune note n'y est nommée (sans clé, une position n'a pas de nom)
@@ -44,15 +46,15 @@ export function onLine(position) {
 export function positionName(position) {
   if (position >= 0 && position <= 8) {
     const n = Math.floor(position / 2) + 1;
-    return position % 2 === 0 ? `${n === 1 ? '1re' : `${n}e`} ligne` : `${n === 1 ? '1er' : `${n}e`} interligne`;
+    return position % 2 === 0 ? tx`${n === 1 ? '1re' : `${n}e`} ligne` : tx`${n === 1 ? '1er' : `${n}e`} interligne`;
   }
-  if (position === -1) return 'sous la portée';
-  if (position === 9) return 'au-dessus de la portée';
+  if (position === -1) return tx('sous la portée');
+  if (position === 9) return tx('au-dessus de la portée');
   const below = position < 0;
   const k = below ? Math.floor(-position / 2) : Math.floor((position - 8) / 2); // rang de la ligne supplémentaire
   const ord = k === 1 ? '1re' : `${k}e`;
-  if (Math.abs(position) % 2 === 0) return `${ord} ligne supplémentaire ${below ? 'au-dessous' : 'au-dessus'}`;
-  return below ? `sous la ${ord} ligne supplémentaire` : `au-dessus de la ${ord} ligne supplémentaire`;
+  if (Math.abs(position) % 2 === 0) return tx`${ord} ligne supplémentaire ${below ? tx('au-dessous') : tx('au-dessus')}`;
+  return below ? tx`sous la ${ord} ligne supplémentaire` : tx`au-dessus de la ${ord} ligne supplémentaire`;
 }
 
 /** Lignes supplémentaires nécessaires (positions des petites lignes, au-dessous ou au-dessus de la portée). */

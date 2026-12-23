@@ -1,18 +1,19 @@
 // PianoMaster — Piano › Gammes et tonalités
 // Gammes, tonalités, armures et doigtés standards (uniquement lorsqu'ils sont pédagogiquement établis).
 
-import { pitchClassName } from '../Notes/notes.js';
+import { tx } from '../../Core/I18n/i18n.js';
+import { pitchClassName, TEXT_NOTATION } from '../Notes/notes.js';
 
 export const SCALES = {
-  major: { label: 'Majeure', intervals: [0, 2, 4, 5, 7, 9, 11] },
-  minor: { label: 'Mineure naturelle', intervals: [0, 2, 3, 5, 7, 8, 10] },
-  harmonic: { label: 'Mineure harmonique', intervals: [0, 2, 3, 5, 7, 8, 11] },
-  melodic: { label: 'Mineure mélodique', intervals: [0, 2, 3, 5, 7, 9, 11] },
-  pentaMajor: { label: 'Pentatonique majeure', intervals: [0, 2, 4, 7, 9] },
-  pentaMinor: { label: 'Pentatonique mineure', intervals: [0, 3, 5, 7, 10] },
-  blues: { label: 'Blues', intervals: [0, 3, 5, 6, 7, 10] },
-  dorian: { label: 'Mode dorien', intervals: [0, 2, 3, 5, 7, 9, 10] },
-  chromatic: { label: 'Chromatique', intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+  major: { label: tx('Majeure'), intervals: [0, 2, 4, 5, 7, 9, 11] },
+  minor: { label: tx('Mineure naturelle'), intervals: [0, 2, 3, 5, 7, 8, 10] },
+  harmonic: { label: tx('Mineure harmonique'), intervals: [0, 2, 3, 5, 7, 8, 11] },
+  melodic: { label: tx('Mineure mélodique'), intervals: [0, 2, 3, 5, 7, 9, 11] },
+  pentaMajor: { label: tx('Pentatonique majeure'), intervals: [0, 2, 4, 7, 9] },
+  pentaMinor: { label: tx('Pentatonique mineure'), intervals: [0, 3, 5, 7, 10] },
+  blues: { label: tx('Blues'), intervals: [0, 3, 5, 6, 7, 10] },
+  dorian: { label: tx('Mode dorien'), intervals: [0, 2, 3, 5, 7, 9, 10] },
+  chromatic: { label: tx('Chromatique'), intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
 };
 
 /** Tonalités usuelles : tonique (classe de hauteur) et armure (sf : dièses > 0, bémols < 0). */
@@ -36,12 +37,15 @@ export function usesFlats(pc, minor = false) {
   return key ? key.sf < 0 : false;
 }
 
-export function keyName(pc, minor = false, lang = 'fr') {
+export function keyName(pc, minor = false, lang = TEXT_NOTATION) {
   const flats = usesFlats(pc, minor);
   const name = pitchClassName(pc, { lang, flats });
   if (lang === 'en') return `${name} ${minor ? 'minor' : 'major'}`;
-  return `${name} ${minor ? 'mineur' : 'majeur'}`;
+  return `${name} ${minor ? tx('mineur') : tx('majeur')}`;
 }
+
+/** Nom de tonalité enregistré dans la base : toujours en solfège français (traduit à l'affichage, shown-piece.js). */
+export const storedKeyName = (pc, minor = false) => `${pitchClassName(pc, { lang: 'fr', flats: usesFlats(pc, minor) })} ${minor ? 'mineur' : 'majeur'}`;
 
 export function keySignatureFor(pc, minor = false) {
   const key = minor ? KEYS.find((k) => k.minorPc === pc) : KEYS.find((k) => k.pc === pc);
@@ -60,7 +64,7 @@ export function scalePitches(rootPitch, scaleId = 'major', octaves = 1) {
 // Doigtés usuels d'une octave (ascendant) — main droite / main gauche. Source : doigtés d'usage des méthodes et examens
 // de piano (tables de gammes de l'ABRSM, Hanon « Le Pianiste virtuose », 3e partie). Les tonalités absentes (gammes
 // mineures sur touche noire) ne sont volontairement pas fournies : mieux vaut ne rien afficher qu'un doigté faux.
-export const FINGERING_SOURCE = 'Doigtés d\'usage (tables de gammes ABRSM ; Hanon, Le Pianiste virtuose, 3e partie). Référence pédagogique courante : d\'autres doigtés existent, suivez ceux de votre professeur s\'ils diffèrent.';
+export const FINGERING_SOURCE = tx('Doigtés d\'usage (tables de gammes ABRSM ; Hanon, Le Pianiste virtuose, 3e partie). Référence pédagogique courante : d\'autres doigtés existent, suivez ceux de votre professeur s\'ils diffèrent.');
 const WHITE = { R: [1, 2, 3, 1, 2, 3, 4, 5], L: [5, 4, 3, 2, 1, 3, 2, 1] };
 const FINGERING_MAJOR = {
   0: WHITE, 7: WHITE, 2: WHITE, 9: WHITE, 4: WHITE,

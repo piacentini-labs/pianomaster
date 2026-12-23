@@ -13,16 +13,18 @@
 //   - si l'écoute est impossible, un message explicite est renvoyé (et affiché par l'écran) ;
 //   - stop() (fin d'activité, page quittée) nettoie tout.
 
+import { tx } from '../../Core/I18n/i18n.js';
+
 /** L'écoute peut-elle produire du son ? { ok, reason } (réglages et sortie audio). */
 export function audioCheck(ctx) {
   const a = ctx.settings?.audio || {};
-  if (a.muted) return { ok: false, reason: 'Le son est coupé (bouton « son » ou touche M) : rétablissez-le pour entendre l\'écoute.' };
-  if ((a.volume ?? 1) <= 0.001) return { ok: false, reason: 'Le volume général est à zéro (Paramètres › Audio).' };
-  if ((a.musicVolume ?? 1) <= 0.001) return { ok: false, reason: 'Le volume de la musique est à zéro (Paramètres › Audio).' };
+  if (a.muted) return { ok: false, reason: tx('Le son est coupé (bouton « son » ou touche M) : rétablissez-le pour entendre l\'écoute.') };
+  if ((a.volume ?? 1) <= 0.001) return { ok: false, reason: tx('Le volume général est à zéro (Paramètres › Audio).') };
+  if ((a.musicVolume ?? 1) <= 0.001) return { ok: false, reason: tx('Le volume de la musique est à zéro (Paramètres › Audio).') };
   if (a.output === 'midi') {
     let out = null;
     try { out = ctx.devices?.output?.() || null; } catch { out = null; }
-    if (!out) return { ok: false, reason: 'La sortie audio choisie est un instrument MIDI externe, mais aucun n\'est connecté : choisissez le synthétiseur intégré dans « Clavier et son ».' };
+    if (!out) return { ok: false, reason: tx('La sortie audio choisie est un instrument MIDI externe, mais aucun n\'est connecté : choisissez le synthétiseur intégré dans « Clavier et son ».') };
   }
   return { ok: true };
 }
@@ -67,7 +69,7 @@ export function createPlayback(ctx, { onState = null } = {}) {
     stop();
     const check = audioCheck(ctx);
     if (!check.ok) return { ok: false, error: check.reason };
-    try { ctx.synth.ensure(); } catch (e) { return { ok: false, error: `Le son ne démarre pas : ${e.message}` }; }
+    try { ctx.synth.ensure(); } catch (e) { return { ok: false, error: tx`Le son ne démarre pas : ${e.message}` }; }
     const my = ++token;
     for (const c of clicks) ctx.synth.click(Boolean(c.accent), c.at);
     for (const ev of events) {

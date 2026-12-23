@@ -2,17 +2,18 @@
 // Analyse automatique (recalculable) : tonalité, tempo, accords, étendue, polyphonie, difficulté,
 // répartition des mains, empreinte musicale et classement automatique.
 
-import { estimateKey, keyName } from '../../Piano/Scales/scales.js';
+import { tx } from '../../Core/I18n/i18n.js';
+import { estimateKey, keyName, storedKeyName } from '../../Piano/Scales/scales.js';
 import { isBlack } from '../../Piano/Notes/notes.js';
 import { UNSORTED } from './sorting.js';
 
 export const LEVELS = [
-  { level: 0, label: 'Découverte' },
-  { level: 1, label: 'Débutant' },
-  { level: 2, label: 'Facile' },
-  { level: 3, label: 'Intermédiaire' },
-  { level: 4, label: 'Avancé' },
-  { level: 5, label: 'Virtuose' },
+  { level: 0, label: tx('Découverte') },
+  { level: 1, label: tx('Débutant') },
+  { level: 2, label: tx('Facile') },
+  { level: 3, label: tx('Intermédiaire') },
+  { level: 4, label: tx('Avancé') },
+  { level: 5, label: tx('Virtuose') },
 ];
 
 export function levelLabel(level) {
@@ -133,7 +134,7 @@ export function analyzeSong(song) {
   }
   const ks = song.keySignatures[0];
   const est = estimateKey(histogram, ks || null);
-  result.keyName = est?.name ?? null;
+  result.keyName = est ? storedKeyName(est.pc, est.minor) : null;
   result.keyConfidence = est ? Math.round(est.confidence * 100) / 100 : 0;
   result.keyPc = est?.pc ?? null;
   result.keyMinor = est?.minor ?? null;
@@ -234,6 +235,9 @@ const GENRES = [
   ['Classique', /sonat|nocturne|prelude|prélude|fugue|valse|waltz|menuet|minuet|concerto|symphon|mazurka|polonaise|invention|bwv|op\.|opus|k\.\s?\d/i],
 ];
 
+/** Genres enregistrés dans la base (en français ; traduits à l'affichage). */
+export const GENRE_NAMES = [...GENRES.map(([g]) => g), 'Néo-classique', 'Ragtime', UNSORTED];
+
 export function titleFromFileName(fileName) {
   let base = fileName.replace(/\.(mid|midi|kar|rmi)$/i, '');
   base = base.replace(/[_]+/g, ' ').replace(/([a-zà-ÿ])([A-Z])/g, '$1 $2').replace(/([A-Za-z])(\d)/g, '$1 $2').replace(/\s+/g, ' ').trim();
@@ -274,7 +278,7 @@ export function suggestMetadata(fileName, song) {
 /** Nom de fichier « intelligent » : « Compositeur - Titre.mid ». */
 export function smartFileName(meta, ext = '.mid') {
   const clean = (s) => String(s || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const t = clean(meta.title) || 'Sans titre';
+  const t = clean(meta.title) || tx('Sans titre');
   const c = clean(meta.composer);
   return `${c ? `${c} - ` : ''}${t}${ext}`;
 }

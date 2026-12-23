@@ -2,25 +2,26 @@
 // Génération automatique d'exercices (gammes, arpèges, accords, position de cinq doigts, lecture, rythme, agilité).
 // Chaque exercice est décrit par une « spécification » sérialisable : il peut être régénéré à l'identique.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { scalePitches, scaleFingering, triadPitches, arpeggioFingering, keyName, keySignatureFor, SCALES } from '../../Piano/Scales/scales.js';
 import { pitchClassName } from '../../Piano/Notes/notes.js';
 import { SIGHT_RULES, barViolations, melodyViolations, rhythmCells, rhythmViolations } from './music-rules.js';
 
 export const EXERCISE_TYPES = [
-  { id: 'scale', label: 'Gamme', icon: 'scale', description: 'Montée et descente de la gamme, avec doigtés.', mode: 'wait' },
-  { id: 'arpeggio', label: 'Arpège', icon: 'wave', description: 'Accord parfait égrené sur une ou deux octaves.', mode: 'wait' },
-  { id: 'fiveFinger', label: 'Position de 5 doigts', icon: 'hand', description: 'Indépendance et régularité des cinq doigts.', mode: 'wait' },
-  { id: 'chords', label: 'Cadence I–IV–V–I', icon: 'chord', description: 'Enchaînement des accords principaux de la tonalité.', mode: 'wait' },
-  { id: 'inversions', label: 'Renversements', icon: 'stairs', description: 'Accord parfait et ses renversements.', mode: 'wait' },
-  { id: 'diatonic', label: 'Accords de la gamme', icon: 'grid', description: 'Les sept accords construits sur la gamme.', mode: 'wait' },
-  { id: 'reading', label: 'Lecture de notes', icon: 'eye', description: 'Notes aléatoires à trouver sur le clavier.', mode: 'wait' },
-  { id: 'rhythm', label: 'Rythme', icon: 'metronome', description: 'Figures rythmiques à jouer en mesure.', mode: 'play' },
-  { id: 'hanon', label: 'Agilité (Hanon n°1)', icon: 'bolt', description: 'Motif progressif pour la vélocité.', mode: 'play' },
-  { id: 'sight', label: 'Lecture à vue', icon: 'eye', description: 'Mélodie inconnue (mouvements conjoints, rythmes simples) à déchiffrer sans s\'arrêter.', mode: 'play' },
-  { id: 'intervals', label: 'Intervalles', icon: 'stairs', description: 'Seconde, tierce, quarte… depuis la tonique : repérer les distances.', mode: 'wait' },
-  { id: 'contrary', label: 'Coordination des mains', icon: 'hand', description: 'Mouvements parallèle puis contraire des deux mains.', mode: 'wait' },
-  { id: 'progression', label: 'Enchaînement d\'accords', icon: 'chord', description: 'Suites d\'accords courantes (variété, jazz…) jouées avec des renversements proches.', mode: 'wait' },
-  { id: 'accompanied', label: 'Mélodie accompagnée', icon: 'music', description: 'Une petite mélodie à la main droite, des accords à la main gauche.', mode: 'wait' },
+  { id: 'scale', label: tx('Gamme'), icon: 'scale', description: tx('Montée et descente de la gamme, avec doigtés.'), mode: 'wait' },
+  { id: 'arpeggio', label: tx('Arpège'), icon: 'wave', description: tx('Accord parfait égrené sur une ou deux octaves.'), mode: 'wait' },
+  { id: 'fiveFinger', label: tx('Position de 5 doigts'), icon: 'hand', description: tx('Indépendance et régularité des cinq doigts.'), mode: 'wait' },
+  { id: 'chords', label: tx('Cadence I–IV–V–I'), icon: 'chord', description: tx('Enchaînement des accords principaux de la tonalité.'), mode: 'wait' },
+  { id: 'inversions', label: tx('Renversements'), icon: 'stairs', description: tx('Accord parfait et ses renversements.'), mode: 'wait' },
+  { id: 'diatonic', label: tx('Accords de la gamme'), icon: 'grid', description: tx('Les sept accords construits sur la gamme.'), mode: 'wait' },
+  { id: 'reading', label: tx('Lecture de notes'), icon: 'eye', description: tx('Notes aléatoires à trouver sur le clavier.'), mode: 'wait' },
+  { id: 'rhythm', label: tx('Rythme'), icon: 'metronome', description: tx('Figures rythmiques à jouer en mesure.'), mode: 'play' },
+  { id: 'hanon', label: tx('Agilité (Hanon n°1)'), icon: 'bolt', description: tx('Motif progressif pour la vélocité.'), mode: 'play' },
+  { id: 'sight', label: tx('Lecture à vue'), icon: 'eye', description: tx('Mélodie inconnue (mouvements conjoints, rythmes simples) à déchiffrer sans s\'arrêter.'), mode: 'play' },
+  { id: 'intervals', label: tx('Intervalles'), icon: 'stairs', description: tx('Seconde, tierce, quarte… depuis la tonique : repérer les distances.'), mode: 'wait' },
+  { id: 'contrary', label: tx('Coordination des mains'), icon: 'hand', description: tx('Mouvements parallèle puis contraire des deux mains.'), mode: 'wait' },
+  { id: 'progression', label: tx('Enchaînement d\'accords'), icon: 'chord', description: tx('Suites d\'accords courantes (variété, jazz…) jouées avec des renversements proches.'), mode: 'wait' },
+  { id: 'accompanied', label: tx('Mélodie accompagnée'), icon: 'music', description: tx('Une petite mélodie à la main droite, des accords à la main gauche.'), mode: 'wait' },
 ];
 
 function rng(seed) {
@@ -58,12 +59,12 @@ function upDown(pitches, fingers) {
  * descente (forme d'origine), descente puis montée, notes doublées, groupes de trois notes (gammes, une octave).
  */
 export const SCALE_SHAPES = {
-  'montee-descente': 'montée puis descente',
-  'descente-montee': 'descente puis montée',
-  'notes-doublees': 'chaque note jouée deux fois',
-  'groupes-de-trois': 'par groupes de trois notes',
+  'montee-descente': tx('montée puis descente'),
+  'descente-montee': tx('descente puis montée'),
+  'notes-doublees': tx('chaque note jouée deux fois'),
+  'groupes-de-trois': tx('par groupes de trois notes'),
 };
-export const ARPEGGIO_SHAPES = { 'montee-descente': 'montée puis descente', 'descente-montee': 'descente puis montée' };
+export const ARPEGGIO_SHAPES = { 'montee-descente': tx('montée puis descente'), 'descente-montee': tx('descente puis montée') };
 
 function shaped(pitches, fingers, shape) {
   const notes = pitches.map((p, i) => ({ p, f: fingers?.[i] }));
@@ -107,14 +108,14 @@ function arpeggioExercise(spec) {
  * dans les cinq notes de la position : aucune note nouvelle, mêmes doigts, seul l'ordre change.
  */
 export const FIVE_PATTERNS = {
-  'monte-descend': { label: 'montée, descente, puis tierces', idx: [0, 1, 2, 3, 4, 3, 2, 1, 0, 2, 1, 3, 2, 4, 3, 1, 0] },
-  'descend-monte': { label: 'descente puis montée', idx: [4, 3, 2, 1, 0, 1, 2, 3, 4, 2, 3, 1, 2, 0, 1, 3, 4] },
-  tierces: { label: 'par tierces', idx: [0, 2, 1, 3, 2, 4, 3, 1, 2, 0] },
-  broderies: { label: 'broderies (note voisine et retour)', idx: [0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 2, 1, 0] },
-  echos: { label: 'échos (aller-retour de trois notes)', idx: [0, 1, 2, 1, 0, 2, 3, 4, 3, 2, 0] },
-  'notes-repetees': { label: 'chaque note répétée', idx: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 3, 2, 1, 0] },
-  'pouce-auriculaire': { label: 'du pouce vers chaque doigt', idx: [0, 1, 0, 2, 0, 3, 0, 4, 3, 2, 1, 0] },
-  'grands-ecarts': { label: 'écarts de la position', idx: [0, 4, 1, 3, 2, 3, 1, 4, 0] },
+  'monte-descend': { label: tx('montée, descente, puis tierces'), idx: [0, 1, 2, 3, 4, 3, 2, 1, 0, 2, 1, 3, 2, 4, 3, 1, 0] },
+  'descend-monte': { label: tx('descente puis montée'), idx: [4, 3, 2, 1, 0, 1, 2, 3, 4, 2, 3, 1, 2, 0, 1, 3, 4] },
+  tierces: { label: tx('par tierces'), idx: [0, 2, 1, 3, 2, 4, 3, 1, 2, 0] },
+  broderies: { label: tx('broderies (note voisine et retour)'), idx: [0, 1, 0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 2, 1, 0] },
+  echos: { label: tx('échos (aller-retour de trois notes)'), idx: [0, 1, 2, 1, 0, 2, 3, 4, 3, 2, 0] },
+  'notes-repetees': { label: tx('chaque note répétée'), idx: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 3, 2, 1, 0] },
+  'pouce-auriculaire': { label: tx('du pouce vers chaque doigt'), idx: [0, 1, 0, 2, 0, 3, 0, 4, 3, 2, 1, 0] },
+  'grands-ecarts': { label: tx('écarts de la position'), idx: [0, 4, 1, 3, 2, 3, 1, 4, 0] },
 };
 
 function fiveFingerExercise(spec) {
@@ -482,11 +483,11 @@ function contraryExercise(spec) {
 // ——— Enchaînements d'accords et mélodies accompagnées (1.2) ———
 // Degrés exprimés en demi-tons depuis la tonique, avec le type d'accord.
 export const PROGRESSIONS = {
-  cadence: { label: 'I – IV – V – I (cadence)', chords: [[0, 'maj'], [5, 'maj'], [7, 'maj'], [0, 'maj']] },
-  pop: { label: 'I – V – vi – IV (variété)', chords: [[0, 'maj'], [7, 'maj'], [9, 'min'], [5, 'maj']] },
-  doowop: { label: 'I – vi – IV – V (années 50)', chords: [[0, 'maj'], [9, 'min'], [5, 'maj'], [7, 'maj']] },
-  minor: { label: 'i – iv – V – i (mineur)', chords: [[0, 'min'], [5, 'min'], [7, 'maj'], [0, 'min']] },
-  jazz: { label: 'ii7 – V7 – Imaj7 (jazz)', chords: [[2, 'm7'], [7, '7'], [0, 'maj7'], [0, 'maj7']] },
+  cadence: { label: tx('I – IV – V – I (cadence)'), chords: [[0, 'maj'], [5, 'maj'], [7, 'maj'], [0, 'maj']] },
+  pop: { label: tx('I – V – vi – IV (variété)'), chords: [[0, 'maj'], [7, 'maj'], [9, 'min'], [5, 'maj']] },
+  doowop: { label: tx('I – vi – IV – V (années 50)'), chords: [[0, 'maj'], [9, 'min'], [5, 'maj'], [7, 'maj']] },
+  minor: { label: tx('i – iv – V – i (mineur)'), chords: [[0, 'min'], [5, 'min'], [7, 'maj'], [0, 'min']] },
+  jazz: { label: tx('ii7 – V7 – Imaj7 (jazz)'), chords: [[2, 'm7'], [7, '7'], [0, 'maj7'], [0, 'maj7']] },
 };
 const CHORD_SHAPES = { maj: [0, 4, 7], min: [0, 3, 7], '7': [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], dim: [0, 3, 6], aug: [0, 4, 8], sus4: [0, 5, 7] };
 
@@ -627,11 +628,11 @@ export function normalizeSpec(spec) {
 export function exerciseTitle(spec) {
   const s = normalizeSpec(spec);
   if (s.title) return s.title;
-  const type = EXERCISE_TYPES.find((t) => t.id === s.type)?.label || 'Exercice';
-  const hands = { R: 'main droite', L: 'main gauche', both: 'deux mains' }[s.hands];
+  const type = EXERCISE_TYPES.find((t) => t.id === s.type)?.label || tx('Exercice');
+  const hands = { R: tx('main droite'), L: tx('main gauche'), both: tx('deux mains') }[s.hands];
   const key = s.type === 'scale' ? `${pitchClassName(s.key)} ${SCALES[s.scale].label.toLowerCase()}` : keyName(s.key, s.minor);
   const prog = ['progression', 'accompanied'].includes(s.type) ? ` ${PROGRESSIONS[s.prog].label}` : '';
-  return `${type}${prog} — ${key}${s.octaves > 1 && ['scale', 'arpeggio'].includes(s.type) ? ` (${s.octaves} octaves)` : ''}, ${hands}`;
+  return `${type}${prog} — ${key}${s.octaves > 1 && ['scale', 'arpeggio'].includes(s.type) ? ` ${tx`(${s.octaves} octaves)`}` : ''}, ${hands}`;
 }
 
 /** Génère les notes (en temps) d'un exercice. */

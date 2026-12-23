@@ -6,6 +6,7 @@
 // Restauration : programmée, appliquée au redémarrage avant l'ouverture de la base, avec retour arrière automatique
 // si la copie échoue (l'ancienne base est mise de côté, jamais effacée avant que la nouvelle soit en place).
 
+import { tx } from '../../Core/I18n/i18n.js';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -17,18 +18,18 @@ const stamp = () => new Date().toISOString().replace(/[-:]/g, '').replace('T', '
 export function validateBackup(dir) {
   const problems = [];
   const dbFile = path.join(dir, 'pianomaster.db');
-  if (!fs.existsSync(dbFile)) problems.push('base de données absente');
+  if (!fs.existsSync(dbFile)) problems.push(tx('base de données absente'));
   else {
     try {
       const r = checkDatabaseFile(dbFile);
-      if (r !== 'ok') problems.push(`base endommagée (${r})`);
+      if (r !== 'ok') problems.push(tx`base endommagée (${r})`);
     } catch (e) {
-      problems.push(`base illisible (${e.message})`);
+      problems.push(tx`base illisible (${e.message})`);
     }
   }
   const settings = path.join(dir, 'settings.json');
   if (fs.existsSync(settings)) {
-    try { JSON.parse(fs.readFileSync(settings, 'utf8')); } catch { problems.push('paramètres illisibles'); }
+    try { JSON.parse(fs.readFileSync(settings, 'utf8')); } catch { problems.push(tx('paramètres illisibles')); }
   }
   return { ok: problems.length === 0, problems };
 }
@@ -80,7 +81,7 @@ export class BackupService {
     this.db.log('sauvegarde', { dir, reason, verified });
     this.logger.info('Sauvegarde créée', { dir, reason, verified });
     await this.prune();
-    if (verified === false) throw new Error('La sauvegarde a été créée mais sa vérification a échoué.');
+    if (verified === false) throw new Error(tx('La sauvegarde a été créée mais sa vérification a échoué.'));
     return { path: dir, ...info };
   }
 
@@ -105,10 +106,10 @@ export class BackupService {
   /** Prépare une restauration : les fichiers sont copiés au prochain démarrage (base fermée). */
   async scheduleRestore(backupPath) {
     const v = validateBackup(backupPath);
-    if (!v.ok) throw new Error(`Sauvegarde invalide : ${v.problems.join(', ')}. Restauration annulée.`);
+    if (!v.ok) throw new Error(tx`Sauvegarde invalide : ${v.problems.join(', ')}. Restauration annulée.`);
     const info = await fsp.readFile(path.join(backupPath, 'sauvegarde.json'), 'utf8').then(JSON.parse).catch(() => ({}));
     if (info.schema != null && this.schemaVersion != null && info.schema > this.schemaVersion) {
-      throw new Error(`Cette sauvegarde provient d'une version plus récente de PianoMaster (${info.app_version || 'inconnue'}). Installez cette version pour la restaurer.`);
+      throw new Error(tx`Cette sauvegarde provient d'une version plus récente de PianoMaster (${info.app_version || 'inconnue'}). Installez cette version pour la restaurer.`);
     }
     await this.create('avant restauration');
     await fsp.writeFile(path.join(this.dataDir, 'restauration-en-attente.json'), JSON.stringify({ from: backupPath }), 'utf8');
@@ -124,7 +125,7 @@ export function applyPendingRestore(dataDir, dbFile, settingsFile, logger) {
   try {
     const { from } = JSON.parse(fs.readFileSync(marker, 'utf8'));
     const v = validateBackup(from);
-    if (!v.ok) throw new Error(`sauvegarde invalide : ${v.problems.join(', ')}`);
+    if (!v.ok) throw new Error(tx`sauvegarde invalide : ${v.problems.join(', ')}`);
     // l'ancienne base est mise de côté (pas supprimée) avant la copie
     for (const ext of ['', '-wal', '-shm']) if (fs.existsSync(dbFile + ext)) { fs.renameSync(dbFile + ext, aside + ext); moved.push(ext); }
     fs.copyFileSync(path.join(from, 'pianomaster.db'), dbFile);

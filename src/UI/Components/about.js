@@ -2,7 +2,7 @@
 
 import { LOGO, icon } from '../Icons/icons.js';
 import { esc, modal } from './ui.js';
-import { t } from '../../Core/I18n/i18n.js';
+import { t, tx } from '../../Core/I18n/i18n.js';
 import { PRODUCT, copyright } from '../../Core/Configuration/product.js';
 
 export function aboutDialog(ctx) {
@@ -16,7 +16,7 @@ export function aboutDialog(ctx) {
     <h4>${icon('info', 16)} ${esc(t('about.information'))}</h4>
     <div class="kv"><div><span>${esc(t('about.creator'))}</span><strong>${esc(PRODUCT.creator)}</strong></div><div><span>${esc(t('about.publisher'))}</span><strong>${esc(PRODUCT.publisher)}</strong></div>
       <div><span>${esc(t('about.versionLabel'))}</span><strong>${esc(info.version || '—')}</strong></div><div><span>${esc(t('about.license'))}</span><strong>${esc(PRODUCT.license)}</strong></div>
-      <div><span>${esc(t('about.engine'))}</span><strong>Electron ${esc(info.electron || '')}</strong></div><div><span>${esc(t('about.data'))}</span><strong>${esc(t('about.dataValue'))}</strong></div></div>
+      <div><span>${esc(t('about.engine'))}</span>${tx`<strong>Electron ${esc(info.electron || '')}</strong>`}</div><div><span>${esc(t('about.data'))}</span><strong>${esc(t('about.dataValue'))}</strong></div></div>
     <h4>${icon('shield', 16)} ${esc(t('about.credits'))}</h4>
     <ul class="about-list">${PRODUCT.thirdParty.map(([n, l]) => `<li><strong>${esc(n)}</strong> : ${esc(l)}</li>`).join('')}</ul>
     <p class="faint">${esc(PRODUCT.content)}</p>

@@ -3,17 +3,18 @@
 // (temps en noires). Enregistrement au clavier, quantification, mains, silences, accords, édition, et conversion
 // vers / depuis un véritable fichier MIDI (deux pistes : main droite, main gauche ; tempo et chiffrage conservés).
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { writeMidi } from '../Library/midi-writer.js';
 import { parseMidi } from '../Parser/midi-parser.js';
 
-export const GRIDS = { 0: 'Aucune (jeu libre)', 1: 'Noire', 0.5: 'Croche', 0.25: 'Double croche' };
+export const GRIDS = { 0: tx('Aucune (jeu libre)'), 1: tx('Noire'), 0.5: tx('Croche'), 0.25: tx('Double croche') };
 export const CHORD_TYPES = { maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8], sus4: [0, 5, 7], '7': [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10] };
 
 let seq = 0;
 const nid = () => `n${Date.now().toString(36)}${(seq++).toString(36)}`;
 const round = (x, g) => (g > 0 ? Math.round(x / g) * g : Math.round(x * 1000) / 1000);
 
-export function emptyComposition(title = 'Ma composition') {
+export function emptyComposition(title = tx('Ma composition')) {
   return { title, bpm: 90, timeSignature: [4, 4], split: 60, notes: [] };
 }
 
@@ -98,7 +99,7 @@ export function resplit(notes, split) {
 /** Fichier MIDI (Uint8Array) : piste « Main droite » et piste « Main gauche », tempo et chiffrage. */
 export function compositionToMidi(c) {
   const track = (hand, name, channel) => ({ name, channel, program: 0, notes: c.notes.filter((n) => n.hand === hand).map(({ pitch, beat, beats, velocity }) => ({ pitch, beat, beats, velocity })) });
-  return writeMidi({ title: c.title, bpm: c.bpm, timeSignature: c.timeSignature, tracks: [track('R', 'Main droite', 0), track('L', 'Main gauche', 1)] });
+  return writeMidi({ title: c.title, bpm: c.bpm, timeSignature: c.timeSignature, tracks: [track('R', tx('Main droite'), 0), track('L', tx('Main gauche'), 1)] });
 }
 
 /**
@@ -106,7 +107,7 @@ export function compositionToMidi(c) {
  * la portée 1 et main gauche pour la portée 2 d'une partie de piano (sinon le point de partage), doigtés conservés.
  * Le fichier d'origine n'est jamais modifié ; les notes restent vérifiables et corrigeables avant l'export MIDI.
  */
-export function compositionFromMusicXml(song, { title = 'Partition importée', split = 60 } = {}) {
+export function compositionFromMusicXml(song, { title = tx('Partition importée'), split = 60 } = {}) {
   const twoStaves = song.notes.some((n) => n.staff === 2);
   const notes = song.notes.map((n) => ({
     id: nid(), pitch: n.pitch, beat: round(n.tick / song.ppq, 0), beats: round(Math.max(1, n.durationTicks) / song.ppq, 0), velocity: n.velocity || 80,
@@ -117,7 +118,9 @@ export function compositionFromMusicXml(song, { title = 'Partition importée', s
 }
 
 /** Composition à partir d'un fichier MIDI (temps en noires ; mains d'après le nom des pistes, sinon le point de partage). */
-export function compositionFromMidi(bytes, { title = 'Import MIDI', split = 60 } = {}) {
+export const IMPORT_TITLE = tx('Import MIDI');
+
+export function compositionFromMidi(bytes, { title = IMPORT_TITLE, split = 60 } = {}) {
   const song = parseMidi(bytes);
   const handOfTrack = new Map(song.tracks.map((t) => [t.index, /gauche|left|\bl\.?h\b|bass/i.test(t.name || '') ? 'L' : /droite|right|\br\.?h\b|melod/i.test(t.name || '') ? 'R' : null]));
   const notes = song.notes.map((n) => ({

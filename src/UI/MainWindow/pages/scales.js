@@ -1,6 +1,6 @@
 // PianoMaster — Gammes : notes, armure, doigtés, démonstration, exercices, accords des degrés, morceaux associés.
 
-import { i18n } from '../../../Core/I18n/i18n.js';
+import { i18n, tx } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
@@ -9,24 +9,24 @@ import { createGuidedPractice, TEMPO_MIN, TEMPO_MAX } from '../../Components/gui
 import { MAJOR_KEYS, MINOR_KEYS, scaleSheet, scaleMidi, inversions, scaleCoverage } from '../../../Piano/Scales/theory.js';
 import { FINGERING_SOURCE } from '../../../Piano/Scales/scales.js';
 import { computerKeyToPitch } from '../../../MIDI/Devices/devices.js';
-import { pitchClassName, keyboardNotation } from '../../../Piano/Notes/notes.js';
+import { pitchClassName, keyboardNotation, textNotation } from '../../../Piano/Notes/notes.js';
 
-const TYPES = [['major', 'Majeures'], ['minor', 'Mineures naturelles'], ['harmonic', 'Mineures harmoniques'], ['melodic', 'Mineures mélodiques'], ['chromatic', 'Chromatique']];
+const TYPES = [['major', tx('Majeures')], ['minor', tx('Mineures naturelles')], ['harmonic', tx('Mineures harmoniques')], ['melodic', tx('Mineures mélodiques')], ['chromatic', tx('Chromatique')]];
 // gamme chromatique : orthographe usuelle (dièses sauf Mi♭, La♭, Si♭), dans la notation choisie
 const CHROMATIC_FLATS = new Set([3, 8, 10]);
 // 2.2 (refonte R7) : une phrase simple par type de gamme, pour un débutant (le vocabulaire est expliqué)
 const TYPE_TEXT = {
-  major: 'Une gamme majeure sonne claire et joyeuse. Elle suit toujours le même escalier : ton, ton, demi-ton, ton, ton, ton, demi-ton (un demi-ton = la touche voisine, blanche ou noire ; un ton = deux demi-tons).',
-  minor: 'Une gamme mineure sonne plus sombre, plus mélancolique. La mineure « naturelle » utilise les mêmes touches que sa relative majeure.',
-  harmonic: 'La mineure harmonique est une mineure dont la 7e note est montée d\'un demi-ton : on entend un petit saut, d\'une couleur orientale.',
-  melodic: 'La mineure mélodique monte ses 6e et 7e notes en montant, puis redescend comme la mineure naturelle.',
+  major: tx('Une gamme majeure sonne claire et joyeuse. Elle suit toujours le même escalier : ton, ton, demi-ton, ton, ton, ton, demi-ton (un demi-ton = la touche voisine, blanche ou noire ; un ton = deux demi-tons).'),
+  minor: tx('Une gamme mineure sonne plus sombre, plus mélancolique. La mineure « naturelle » utilise les mêmes touches que sa relative majeure.'),
+  harmonic: tx('La mineure harmonique est une mineure dont la 7e note est montée d\'un demi-ton : on entend un petit saut, d\'une couleur orientale.'),
+  melodic: tx('La mineure mélodique monte ses 6e et 7e notes en montant, puis redescend comme la mineure naturelle.'),
 };
 const TEMPO_KEY = 'pm.gammes.tempo';
 const INTRO_KEY = 'pm.gammes.intro-vue';
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* stockage indisponible : réglage non mémorisé */ } } };
 
 export default {
-  title: 'Gammes',
+  title: tx('Gammes'),
   handlesMidi: true,
   async mount(view, ctx, params) {
     const s = () => ctx.settings;
@@ -64,10 +64,10 @@ export default {
       const host = $('[data-intro]');
       if (store.get(INTRO_KEY)) { host.innerHTML = ''; return; }
       host.innerHTML = `<section class="card intro-card" style="margin-bottom:16px"><div class="intro-ico">${icon('scale', 24)}</div>
-        <h2>Qu'est-ce qu'une gamme ?</h2>
-        <p class="lead">Une <b>gamme</b>, c'est une suite de notes jouées dans l'ordre, comme les marches d'un escalier. Elle part d'une note (la <b>tonique</b>, qui donne son nom à la gamme) et monte jusqu'à la même note, une <b>octave</b> plus haut (huit touches blanches plus loin pour Do majeur).
-        Pour commencer : choisissez <b>Do majeur</b>, écoutez-la, puis cliquez sur <b>Jouer pas à pas</b> : la touche à jouer s'allume en jaune.</p>
-        <div class="row wrap"><button class="btn sm ghost" data-intro-ok>${icon('check', 14)}J'ai compris</button></div></section>`;
+        <h2>${tx`Qu'est-ce qu'une gamme ?`}</h2>
+        <p class="lead">${tx`Une <b>gamme</b>, c'est une suite de notes jouées dans l'ordre, comme les marches d'un escalier. Elle part d'une note (la <b>tonique</b>, qui donne son nom à la gamme) et monte jusqu'à la même note, une <b>octave</b> plus haut (huit touches blanches plus loin pour Do majeur).
+        Pour commencer : choisissez <b>Do majeur</b>, écoutez-la, puis cliquez sur <b>Jouer pas à pas</b> : la touche à jouer s'allume en jaune.`}</p>
+        <div class="row wrap"><button class="btn sm ghost" data-intro-ok>${icon('check', 14)}${tx`J'ai compris`}</button></div></section>`;
     }
 
     function play(pitches, step = 0.35, show = true, button = null) {
@@ -90,13 +90,13 @@ export default {
     }
 
     function exerciseButtons(pc, scaleId) {
-      return `<div class="row wrap"><div class="seg" data-hands>${[['R', 'Main droite'], ['L', 'Main gauche'], ['both', 'Deux mains']].map(([v, l]) => `<button data-hand="${v}" class="${hands === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <div class="seg" data-octs>${[1, 2].map((o) => `<button data-oct="${o}" class="${octaves === o ? 'on' : ''}">${o} octave${o > 1 ? 's' : ''}</button>`).join('')}</div></div>
+      return `<div class="row wrap"><div class="seg" data-hands>${[['R', tx('Main droite')], ['L', tx('Main gauche')], ['both', tx('Deux mains')]].map(([v, l]) => `<button data-hand="${v}" class="${hands === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div class="seg" data-octs>${[1, 2].map((o) => `<button data-oct="${o}" class="${octaves === o ? 'on' : ''}">${tx`${o} octave${o > 1 ? 's' : ''}`}</button>`).join('')}</div></div>
         <div class="row wrap" style="margin-top:10px">
-          <button class="btn primary" data-ex="slow">${icon('target', 15)}Exercice lent (mode Attente)</button>
-          <button class="btn" data-ex="metro">${icon('metronome', 15)}Avec métronome (60 bpm)</button>
-          <button class="btn" data-ex="test">${icon('trophy', 15)}Test en mesure (80 bpm)</button>
-          <button class="btn ghost" data-ex="arp">${icon('wave', 15)}Arpège</button>
+          <button class="btn primary" data-ex="slow">${icon('target', 15)}${tx`Exercice lent (mode Attente)`}</button>
+          <button class="btn" data-ex="metro">${icon('metronome', 15)}${tx`Avec métronome (60 bpm)`}</button>
+          <button class="btn" data-ex="test">${icon('trophy', 15)}${tx`Test en mesure (80 bpm)`}</button>
+          <button class="btn ghost" data-ex="arp">${icon('wave', 15)}${tx`Arpège`}</button>
         </div>`;
     }
 
@@ -111,13 +111,13 @@ export default {
     function renderChromatic() {
       const notes = Array.from({ length: 13 }, (_, i) => 60 + i);
       const rh = [1, 3, 1, 3, 1, 2, 3, 1, 3, 1, 3, 1, 2];
-      $('[data-sheet]').innerHTML = `<section class="card"><h2>${icon('scale', 20)}Gamme chromatique</h2>
-        <p class="muted" style="margin-top:0">Toutes les touches, blanches et noires, dans l'ordre : 12 demi-tons par octave. En montant, on l'écrit plutôt avec des dièses ; en descendant, avec des bémols.</p>
-        <div class="scale-notes">${notes.map((p, i) => `<span>${esc(pitchClassName(p, { lang: s().general.noteNames, flats: CHROMATIC_FLATS.has(p % 12) }))}<small>doigt ${rh[i]}</small></span>`).join('')}</div>
-        <p class="faint" style="font-size:.88em">Doigté main droite (montée depuis Do) : 1 sur les touches blanches, 3 sur les noires, 2 sur Fa et sur Do après Mi et Si. ${esc(FINGERING_SOURCE)}</p>
+      $('[data-sheet]').innerHTML = `<section class="card"><h2>${icon('scale', 20)}${tx`Gamme chromatique`}</h2>
+        <p class="muted" style="margin-top:0">${tx`Toutes les touches, blanches et noires, dans l'ordre : 12 demi-tons par octave. En montant, on l'écrit plutôt avec des dièses ; en descendant, avec des bémols.`}</p>
+        <div class="scale-notes">${notes.map((p, i) => `<span>${tx`${esc(pitchClassName(p, { lang: s().general.noteNames, flats: CHROMATIC_FLATS.has(p % 12) }))}<small>doigt ${rh[i]}</small>`}</span>`).join('')}</div>
+        <p class="faint" style="font-size:.88em">${tx`Doigté main droite (montée depuis Do) : 1 sur les touches blanches, 3 sur les noires, 2 sur Fa et sur Do après Mi et Si. ${esc(FINGERING_SOURCE)}`}</p>
         <div class="kv-host" data-kb></div>
-        <div class="row wrap" style="margin-top:12px"><button class="btn" data-play="chrom">${icon('volume', 15)}Écouter</button>
-        <button class="btn primary" data-chrom="slow">${icon('target', 15)}Exercice lent</button><button class="btn" data-chrom="metro">${icon('metronome', 15)}Avec métronome</button></div></section>`;
+        <div class="row wrap" style="margin-top:12px"><button class="btn" data-play="chrom">${icon('volume', 15)}${tx`Écouter`}</button>
+        <button class="btn primary" data-chrom="slow">${icon('target', 15)}${tx`Exercice lent`}</button><button class="btn" data-chrom="metro">${icon('metronome', 15)}${tx`Avec métronome`}</button></div></section>`;
       kb = makeKb(55, 79);
       kb.setMarks(Object.fromEntries(notes.map((p) => [p, p === 60 || p === 72 ? 'mark-root' : 'mark-scale'])));
       kb.setTexts(Object.fromEntries(notes.map((p, i) => [p, String(rh[i])])));
@@ -144,45 +144,45 @@ export default {
       const close = assoc.filter((k) => !sameKey.includes(k) && k.coverage >= 0.9).sort((a, b) => b.coverage - a.coverage).slice(0, 6);
       const noHist = keyData.filter((k) => !k.histogram).length;
       const pieceRow = (k) => `<div class="track-row" data-piece="${k.id}" style="cursor:pointer"><span class="name">${esc(k.title)}${k.composer ? ` <span class="faint">— ${esc(k.composer)}</span>` : ''}</span>
-        <span class="chip" title="Estimation automatique (algorithme de Krumhansl-Schmuckler)">${esc(k.key_name || '?')} · estimation${k.keyConfidence != null ? `, confiance ${Math.round(k.keyConfidence * 100)} %` : ''}</span>
-        <span class="chip" title="Part de la durée des notes qui appartient à la gamme">${Math.round(k.coverage * 100)} % des notes dans la gamme</span></div>`;
+        <span class="chip" title="${tx`Estimation automatique (algorithme de Krumhansl-Schmuckler)`}">${tx`${esc(k.key_name || '?')} · estimation${k.keyConfidence != null ? tx`, confiance ${Math.round(k.keyConfidence * 100)} %` : ''}`}</span>
+        <span class="chip" title="${tx`Part de la durée des notes qui appartient à la gamme`}">${tx`${Math.round(k.coverage * 100)} % des notes dans la gamme`}</span></div>`;
       const blacks = midi.slice(0, 7).filter((p) => [1, 3, 6, 8, 10].includes(p % 12)).length;
       $('[data-sheet]').innerHTML = `
         <section class="card" data-main>
           <div class="card-head"><h2>${icon('scale', 20)}${esc(sh.name)} <span class="muted" style="font-weight:400">— ${esc(sh.typeLabel.toLowerCase())} · ${esc(sh.nameEn)}</span></h2><span class="spacer"></span>
-            ${r ? `<span class="chip on">Meilleur résultat ${Math.round(r.best)} % · ${r.count} essai${r.count > 1 ? 's' : ''}</span>` : '<span class="chip">Pas encore travaillée</span>'}</div>
-          <p class="lead" style="margin-top:0">${esc(TYPE_TEXT[type] || '')} ${blacks ? `${esc(sh.name)} utilise <b>${blacks} touche${blacks > 1 ? 's' : ''} noire${blacks > 1 ? 's' : ''}</b>.` : `${esc(sh.name)} n'utilise <b>que des touches blanches</b> : idéale pour commencer.`}</p>
-          <div class="scale-notes">${sh.notes.map((n, i) => `<span>${esc(n.fr)}<small>${esc(n.en)}${sh.fingering ? ` · doigt ${sh.fingering.R[i]}` : ''}</small></span>`).join('')}<span>${esc(sh.notes[0].fr)}<small>${esc(sh.notes[0].en)}${sh.fingering ? ` · doigt ${sh.fingering.R[7]}` : ''}</small></span></div>
-          ${sh.descending ? `<p class="muted" style="margin-bottom:0">En descendant, la mineure mélodique reprend la forme naturelle : ${sh.descending.map((n) => esc(n.fr)).join(' – ')}.</p>` : ''}
-          <p class="faint" style="font-size:.86em">${sh.fingering ? `Les chiffres sur les touches sont les doigts de la main droite (1 = pouce, 5 = auriculaire). ${esc(sh.fingering.source)}` : 'Doigté non fourni pour cette gamme : aucune référence fiable n\'est intégrée au logiciel. Demandez conseil à votre professeur.'}</p>
+            ${r ? `<span class="chip on">${tx`Meilleur résultat ${Math.round(r.best)} % · ${r.count} essai${r.count > 1 ? 's' : ''}`}</span>` : `<span class="chip">${tx`Pas encore travaillée`}</span>`}</div>
+          <p class="lead" style="margin-top:0">${esc(TYPE_TEXT[type] || '')} ${blacks ? tx`${esc(sh.name)} utilise <b>${blacks} touche${blacks > 1 ? 's' : ''} noire${blacks > 1 ? 's' : ''}</b>.` : tx`${esc(sh.name)} n'utilise <b>que des touches blanches</b> : idéale pour commencer.`}</p>
+          <div class="scale-notes">${sh.notes.map((n, i) => `<span>${esc(n.name)}<small>${esc(n.name === n.en ? n.fr : n.en)}${sh.fingering ? ` ${tx`· doigt ${sh.fingering.R[i]}`}` : ''}</small></span>`).join('')}<span>${esc(sh.notes[0].name)}<small>${esc(sh.notes[0].name === sh.notes[0].en ? sh.notes[0].fr : sh.notes[0].en)}${sh.fingering ? ` ${tx`· doigt ${sh.fingering.R[7]}`}` : ''}</small></span></div>
+          ${sh.descending ? `<p class="muted" style="margin-bottom:0">${tx`En descendant, la mineure mélodique reprend la forme naturelle : ${sh.descending.map((n) => esc(n.name)).join(' – ')}.`}</p>` : ''}
+          <p class="faint" style="font-size:.86em">${sh.fingering ? tx`Les chiffres sur les touches sont les doigts de la main droite (1 = pouce, 5 = auriculaire). ${esc(sh.fingering.source)}` : tx('Doigté non fourni pour cette gamme : aucune référence fiable n\'est intégrée au logiciel. Demandez conseil à votre professeur.')}</p>
           <div data-stage>
-            <div class="row wrap" style="margin-bottom:12px;align-items:center"><button class="btn" data-play="scale">${icon('volume', 15)}Écouter la gamme</button><button class="btn ghost" data-play="arp">${icon('volume', 15)}L'arpège</button><button class="btn ghost" data-play="cadence">${icon('volume', 15)}La cadence I–IV–V–I</button>
-              <label class="guided-tempo" title="Vitesse des écoutes">${icon('metronome', 15)}<span>Vitesse</span><input type="range" min="${TEMPO_MIN}" max="${TEMPO_MAX}" step="4" value="${tempo}" data-tempo aria-label="Vitesse des écoutes, en notes par minute"><output data-bpm>${tempo}</output></label>
-              <span class="spacer"></span><button class="btn primary" data-guided-start>${icon('target', 15)}Jouer pas à pas</button></div><div class="kv-host" data-kb></div></div>
+            <div class="row wrap" style="margin-bottom:12px;align-items:center"><button class="btn" data-play="scale">${icon('volume', 15)}${tx`Écouter la gamme`}</button><button class="btn ghost" data-play="arp">${icon('volume', 15)}${tx`L'arpège`}</button><button class="btn ghost" data-play="cadence">${icon('volume', 15)}${tx`La cadence I–IV–V–I`}</button>
+              <label class="guided-tempo" title="${tx`Vitesse des écoutes`}">${icon('metronome', 15)}<span>${tx`Vitesse`}</span><input type="range" min="${TEMPO_MIN}" max="${TEMPO_MAX}" step="4" value="${tempo}" data-tempo aria-label="${tx`Vitesse des écoutes, en notes par minute`}"><output data-bpm>${tempo}</output></label>
+              <span class="spacer"></span><button class="btn primary" data-guided-start>${icon('target', 15)}${tx`Jouer pas à pas`}</button></div><div class="kv-host" data-kb></div></div>
           <div data-guided class="hidden"></div>
         </section>
-        <section class="card"><h2>${icon('dumbbell', 20)}S'exercer dans le lecteur</h2>
-          <p class="muted" style="margin-top:0">Exercice complet avec les notes qui tombent, le métronome et un bilan enregistré dans vos statistiques.</p>${exerciseButtons(sh.tonicPc, type)}
-          ${r ? `<p class="muted" style="margin-bottom:0">Dernier essai : ${Math.round(r.last.accuracy)} % le ${new Date(r.last.started_at).toLocaleDateString(i18n.locale)} (${r.last.mode === 'play' ? 'en mesure' : 'mode Attente'}, vitesse ${Math.round((r.last.speed || 1) * 100)} %).</p>` : ''}</section>
-        <details class="card more"><summary>${icon('chord', 18)}Pour aller plus loin : armure, accords et morceaux de cette gamme</summary>
-          <div class="kv" style="margin:6px 0 12px"><div><span>Armure (altérations écrites au début de la partition)</span><strong>${esc(sh.signature.text)}</strong></div><div><span>${minor ? 'Relative majeure' : 'Relative mineure'} (mêmes touches, autre point de départ)</span><strong>${esc(sh.relative.fr)} ${minor ? 'majeur' : 'mineur'}</strong></div></div>
-          ${sh.fingering ? `<p class="faint" style="font-size:.86em;margin-top:0">Main gauche, en montant : ${sh.fingering.L.map((f) => esc(String(f))).join(' – ')}.</p>` : ''}
-          <h3 style="margin:14px 0 6px">Accords sur les degrés${type !== 'major' ? ' (mineur harmonique)' : ''}</h3>
-          <p class="muted" style="margin-top:0">Un <b>accord</b>, ce sont plusieurs notes jouées ensemble. Sur chaque note de la gamme (chaque <b>degré</b>), on peut construire un accord avec les notes de la gamme.</p>
-          <table class="table-mini"><tr><th>Degré</th><th>Accord</th><th>Notes</th><th>Anglais</th><th></th></tr>${sh.chords.map((c, i) => `<tr><td><strong>${esc(c.roman)}</strong></td><td>${esc(c.fr)}</td><td>${c.notes.map((n) => esc(n.fr)).join(' – ')}</td><td>${esc(c.en)}</td><td><button class="icon-btn sm" data-chord="${i}" title="Écouter" aria-label="Écouter l'accord ${esc(c.fr)}">${icon('volume', 14)}</button></td></tr>`).join('')}</table>
-          <h3 class="faint" style="font-size:.8em;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px">Renversements de l'accord de tonique</h3>
-          <div class="row wrap">${inversions(tonic).map((inv, i) => `<button class="btn sm" data-inv="${i}">${icon('volume', 13)}${esc(inv.label)} : ${inv.notes.map((n) => esc(n.fr)).join(' – ')}</button>`).join('')}</div>
-          <h3 style="margin:18px 0 6px">Morceaux associés</h3>
-          <p class="muted" style="margin-top:0">La tonalité d'un morceau est <strong>estimée</strong> automatiquement d'après les notes jouées ; elle peut se tromper (modulations, modes, morceaux courts). La colonne « % des notes dans la gamme » indique honnêtement la part des notes réellement comprises dans la gamme : un morceau n'utilise presque jamais uniquement les notes d'une gamme.</p>
-          ${sameKey.length ? `<strong>Tonalité estimée : ${esc(sh.name)}</strong>${sameKey.map(pieceRow).join('')}` : '<p class="muted">Aucun morceau de la bibliothèque n\'est estimé dans cette tonalité.</p>'}
-          ${close.length ? `<strong style="display:block;margin-top:12px">Autres morceaux utilisant surtout ces notes (au moins 90 %)</strong>${close.map(pieceRow).join('')}` : ''}
-          ${noHist ? `<p class="faint">${noHist} morceau(x) n'ont pas pu être analysés (fichier introuvable).</p>` : ''}</details>`;
+        <section class="card"><h2>${icon('dumbbell', 20)}${tx`S'exercer dans le lecteur`}</h2>
+          <p class="muted" style="margin-top:0">${tx`Exercice complet avec les notes qui tombent, le métronome et un bilan enregistré dans vos statistiques.`}</p>${exerciseButtons(sh.tonicPc, type)}
+          ${r ? `<p class="muted" style="margin-bottom:0">${tx`Dernier essai : ${Math.round(r.last.accuracy)} % le ${new Date(r.last.started_at).toLocaleDateString(i18n.locale)} (${r.last.mode === 'play' ? tx('en mesure') : tx('mode Attente')}, vitesse ${Math.round((r.last.speed || 1) * 100)} %).`}</p>` : ''}</section>
+        <details class="card more"><summary>${icon('chord', 18)}${tx`Pour aller plus loin : armure, accords et morceaux de cette gamme`}</summary>
+          <div class="kv" style="margin:6px 0 12px"><div><span>${tx`Armure (altérations écrites au début de la partition)`}</span><strong>${esc(sh.signature.text)}</strong></div><div><span>${tx`${minor ? tx('Relative majeure') : tx('Relative mineure')} (mêmes touches, autre point de départ)`}</span><strong>${esc(sh.relative.name)} ${minor ? tx('majeur') : tx('mineur')}</strong></div></div>
+          ${sh.fingering ? `<p class="faint" style="font-size:.86em;margin-top:0">${tx`Main gauche, en montant : ${sh.fingering.L.map((f) => esc(String(f))).join(' – ')}.`}</p>` : ''}
+          <h3 style="margin:14px 0 6px">${tx`Accords sur les degrés${type !== 'major' ? tx(' (mineur harmonique)') : ''}`}</h3>
+          <p class="muted" style="margin-top:0">${tx`Un <b>accord</b>, ce sont plusieurs notes jouées ensemble. Sur chaque note de la gamme (chaque <b>degré</b>), on peut construire un accord avec les notes de la gamme.`}</p>
+          <table class="table-mini"><tr><th>${tx`Degré`}</th><th>${tx`Accord`}</th><th>${tx`Notes`}</th><th>${tx`Anglais`}</th><th></th></tr>${sh.chords.map((c, i) => `<tr><td><strong>${esc(c.roman)}</strong></td><td>${esc(c.fr)}</td><td>${c.notes.map((n) => esc(n.name)).join(' – ')}</td><td>${esc(c.en)}</td><td><button class="icon-btn sm" data-chord="${i}" title="${tx`Écouter`}" aria-label="${tx`Écouter l'accord ${esc(c.fr)}`}">${icon('volume', 14)}</button></td></tr>`).join('')}</table>
+          <h3 class="faint" style="font-size:.8em;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px">${tx`Renversements de l'accord de tonique`}</h3>
+          <div class="row wrap">${inversions(tonic).map((inv, i) => `<button class="btn sm" data-inv="${i}">${icon('volume', 13)}${esc(inv.label)} : ${inv.notes.map((n) => esc(n.name)).join(' – ')}</button>`).join('')}</div>
+          <h3 style="margin:18px 0 6px">${tx`Morceaux associés`}</h3>
+          <p class="muted" style="margin-top:0">${tx`La tonalité d'un morceau est <strong>estimée</strong> automatiquement d'après les notes jouées ; elle peut se tromper (modulations, modes, morceaux courts). La colonne « % des notes dans la gamme » indique honnêtement la part des notes réellement comprises dans la gamme : un morceau n'utilise presque jamais uniquement les notes d'une gamme.`}</p>
+          ${sameKey.length ? tx`<strong>Tonalité estimée : ${esc(sh.name)}</strong>${sameKey.map(pieceRow).join('')}` : `<p class="muted">${tx`Aucun morceau de la bibliothèque n'est estimé dans cette tonalité.`}</p>`}
+          ${close.length ? `<strong style="display:block;margin-top:12px">${tx`Autres morceaux utilisant surtout ces notes (au moins 90 %)</strong>${close.map(pieceRow).join('')}`}` : ''}
+          ${noHist ? `<p class="faint">${tx`${noHist} morceau(x) n'ont pas pu être analysés (fichier introuvable).`}</p>` : ''}</details>`;
       const lo = Math.min(...midi) - 2;
       const hi = Math.max(...midi) + 2;
       kb = makeKb(lo, hi);
       kb.setMarks(Object.fromEntries(midi.map((p) => [p, p % 12 === sh.tonicPc ? 'mark-root' : 'mark-scale'])));
       if (sh.fingering) kb.setTexts(Object.fromEntries(midi.map((p, i) => [p, String(sh.fingering.R[i])])));
-      else kb.setTexts(Object.fromEntries(midi.map((p, i) => [p, sh.notes[i % 7].fr])));
+      else kb.setTexts(Object.fromEntries(midi.map((p, i) => [p, sh.notes[i % 7].name])));
     }
 
     // ——— Pratique guidée pas à pas (refonte R7) : la touche à jouer s'allume, chaque note est vérifiée ———
@@ -204,15 +204,15 @@ export default {
       $('[data-stage]').classList.add('hidden');
       const host = $('[data-guided]');
       host.classList.remove('hidden');
-      host.innerHTML = `<div class="row wrap" style="margin-bottom:10px;align-items:center"><strong>Pas à pas — ${esc(sh.name)}, ${left ? 'main gauche' : 'main droite'}</strong><span class="spacer"></span>
-        <div class="seg" data-dirs>${[['up', 'Montée'], ['both', 'Montée et descente']].map(([v, l]) => `<button data-dir="${v}" class="${direction === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <div class="seg" data-ghands>${[['R', 'Main droite'], ['L', 'Main gauche']].map(([v, l]) => `<button data-ghand="${v}" class="${(left ? 'L' : 'R') === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <button class="btn sm ghost" data-guided-stop>${icon('x', 14)}Fermer</button></div><div data-guided-body></div>`;
+      host.innerHTML = `<div class="row wrap" style="margin-bottom:10px;align-items:center">${tx`<strong>Pas à pas — ${esc(sh.name)}, ${left ? 'main gauche' : 'main droite'}</strong>`}<span class="spacer"></span>
+        <div class="seg" data-dirs>${[['up', tx('Montée')], ['both', tx('Montée et descente')]].map(([v, l]) => `<button data-dir="${v}" class="${direction === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div class="seg" data-ghands>${[['R', tx('Main droite')], ['L', tx('Main gauche')]].map(([v, l]) => `<button data-ghand="${v}" class="${(left ? 'L' : 'R') === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <button class="btn sm ghost" data-guided-stop>${icon('x', 14)}${tx`Fermer`}</button></div><div data-guided-body></div>`;
       guided = createGuidedPractice(host.querySelector('[data-guided-body]'), ctx, {
         steps: seq, low: Math.min(...seq) - 2, high: Math.max(...seq) + 2, texts, bpm: tempo,
-        instruction: (st, i) => `Note ${i + 1} sur ${seq.length} : jouez ${nameOf(st.pitches[0])}${fingers ? ` avec le doigt ${fingerOf(i)}` : ''}`,
+        instruction: (st, i) => tx`Note ${i + 1} sur ${seq.length} : jouez ${nameOf(st.pitches[0])}${fingers ? ` ${tx`avec le doigt ${fingerOf(i)}`}` : ''}`,
         onTempo: (v) => { tempo = v; store.set(TEMPO_KEY, String(v)); },
-        doneActions: `<button class="btn" data-ex="slow">${icon('play', 15)}Continuer dans le lecteur</button>`,
+        doneActions: `<button class="btn" data-ex="slow">${icon('play', 15)}${tx`Continuer dans le lecteur`}</button>`,
         onDone: (sum) => {
           ctx.api('activity:add', {
             skill: type === 'major' ? 'gamme-majeure-jouer' : 'gammes-mineures-jouer', activity: 'gammes:pas-a-pas', outcome: sum.outcome, correct: sum.outcome !== 'failed',
@@ -221,7 +221,7 @@ export default {
         },
       });
     }
-    const nameOf = (p) => pitchClassName(p, { lang: s().general.noteNames === 'none' ? 'fr' : s().general.noteNames });
+    const nameOf = (p) => pitchClassName(p, { lang: textNotation(s().general.noteNames) });
 
     function render() {
       stopGuided();

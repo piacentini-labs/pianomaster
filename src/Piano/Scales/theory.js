@@ -2,9 +2,11 @@
 // Orthographe exacte des gammes (chaque lettre une seule fois : Fa♯ majeur contient Mi♯, pas Fa), armures,
 // accords sur les degrés, renversements, noms latins et anglo-saxons.
 
+import { tx } from '../../Core/I18n/i18n.js';
+import { TEXT_NOTATION } from '../Notes/notes.js';
 import { scaleFingering, arpeggioFingering, FINGERING_SOURCE } from './scales.js';
 
-const LETTERS_FR = ['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
+const LETTERS_FR = ['Do', tx('Ré'), 'Mi', 'Fa', tx('Sol'), 'La', 'Si'];
 const LETTERS_EN = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
 const ACC = { '-2': '𝄫', '-1': '♭', 0: '', 1: '♯', 2: '𝄪' };
@@ -18,10 +20,10 @@ export const MINOR_KEYS = [
 ];
 
 export const SCALE_TYPES = {
-  major: { label: 'Majeure', steps: [0, 2, 4, 5, 7, 9, 11] },
-  minor: { label: 'Mineure naturelle', steps: [0, 2, 3, 5, 7, 8, 10] },
-  harmonic: { label: 'Mineure harmonique', steps: [0, 2, 3, 5, 7, 8, 11] },
-  melodic: { label: 'Mineure mélodique (ascendante)', steps: [0, 2, 3, 5, 7, 9, 11] },
+  major: { label: tx('Majeure'), steps: [0, 2, 4, 5, 7, 9, 11] },
+  minor: { label: tx('Mineure naturelle'), steps: [0, 2, 3, 5, 7, 8, 10] },
+  harmonic: { label: tx('Mineure harmonique'), steps: [0, 2, 3, 5, 7, 8, 11] },
+  melodic: { label: tx('Mineure mélodique (ascendante)'), steps: [0, 2, 3, 5, 7, 9, 11] },
 };
 
 export function spell(letter, acc, lang = 'fr') {
@@ -37,23 +39,26 @@ export function spelledScale(letter, acc, type = 'major') {
     let a = pc - LETTER_PC[l];
     if (a > 6) a -= 12;
     if (a < -6) a += 12;
-    return { letter: l, acc: a, pc, fr: spell(l, a, 'fr'), en: spell(l, a, 'en') };
+    return { letter: l, acc: a, pc, fr: spell(l, a, 'fr'), en: spell(l, a, 'en'), name: spell(l, a, TEXT_NOTATION) };
   });
 }
 
 /** Armure (altérations à la clé) d'une tonalité, lue sur sa gamme naturelle. */
+/** « 1 dièse », « 3 bémols ». */
+export const alterations = (count, kind) => (kind === 'sharp' ? tx`${count} dièse${count > 1 ? 's' : ''}` : tx`${count} bémol${count > 1 ? 's' : ''}`);
+
 export function keySignature(letter, acc, minor = false) {
   const notes = spelledScale(letter, acc, minor ? 'minor' : 'major');
   const sharps = notes.filter((n) => n.acc > 0);
   const flats = notes.filter((n) => n.acc < 0);
   const order = sharps.length ? ['Fa', 'Do', 'Sol', 'Ré', 'La', 'Mi', 'Si'] : ['Si', 'Mi', 'La', 'Ré', 'Sol', 'Do', 'Fa'];
-  const list = (sharps.length ? sharps : flats).map((n) => n.fr).sort((a, b) => order.indexOf(a.replace(/[♯♭]/g, '')) - order.indexOf(b.replace(/[♯♭]/g, '')));
+  const list = (sharps.length ? sharps : flats).sort((a, b) => order.indexOf(a.fr.replace(/[♯♭]/g, '')) - order.indexOf(b.fr.replace(/[♯♭]/g, ''))).map((n) => n.name);
   const count = sharps.length || flats.length;
-  return { count, kind: sharps.length ? 'dièse' : flats.length ? 'bémol' : null, list, text: count ? `${count} ${sharps.length ? 'dièse' : 'bémol'}${count > 1 ? 's' : ''} : ${list.join(', ')}` : 'aucune altération' };
+  return { count, kind: sharps.length ? 'sharp' : flats.length ? 'flat' : null, list, text: count ? tx`${alterations(count, sharps.length ? 'sharp' : 'flat')} : ${list.join(', ')}` : tx('aucune altération') };
 }
 
 const QUALITY = (third, fifth) => (third === 4 && fifth === 7 ? 'maj' : third === 3 && fifth === 7 ? 'min' : third === 3 && fifth === 6 ? 'dim' : third === 4 && fifth === 8 ? 'aug' : '?');
-const QUALITY_FR = { maj: 'majeur', min: 'mineur', dim: 'diminué', aug: 'augmenté', '?': '?' };
+const QUALITY_FR = { maj: tx('majeur'), min: tx('mineur'), dim: tx('diminué'), aug: tx('augmenté'), '?': '?' };
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
 /** Accords de trois sons construits sur chaque degré de la gamme. */
@@ -67,7 +72,7 @@ export function degreeChords(letter, acc, type = 'major') {
     if (q === 'min' || q === 'dim') roman = roman.toLowerCase();
     if (q === 'dim') roman += '°';
     if (q === 'aug') roman += '+';
-    return { degree: i + 1, roman, quality: q, notes: [root, third, fifth], fr: `${root.fr} ${QUALITY_FR[q]}`, en: `${root.en}${q === 'min' ? 'm' : q === 'dim' ? 'dim' : q === 'aug' ? 'aug' : ''}` };
+    return { degree: i + 1, roman, quality: q, notes: [root, third, fifth], fr: `${root.name} ${QUALITY_FR[q]}`, en: `${root.en}${q === 'min' ? 'm' : q === 'dim' ? 'dim' : q === 'aug' ? 'aug' : ''}` };
   });
 }
 
@@ -75,9 +80,9 @@ export function degreeChords(letter, acc, type = 'major') {
 export function inversions(chord) {
   const [a, b, c] = chord.notes;
   return [
-    { label: 'État fondamental', notes: [a, b, c] },
-    { label: '1er renversement', notes: [b, c, a] },
-    { label: '2e renversement', notes: [c, a, b] },
+    { label: tx('État fondamental'), notes: [a, b, c] },
+    { label: tx('1er renversement'), notes: [b, c, a] },
+    { label: tx('2e renversement'), notes: [c, a, b] },
   ];
 }
 
@@ -102,7 +107,7 @@ export function scaleSheet(letter, acc, type = 'major') {
   return {
     id: `${letter}${acc}-${type}`,
     tonicPc,
-    name: `${spell(letter, acc, 'fr')} ${minor ? 'mineur' : 'majeur'}`,
+    name: `${spell(letter, acc, TEXT_NOTATION)} ${minor ? tx('mineur') : tx('majeur')}`,
     nameEn: `${spell(letter, acc, 'en')} ${minor ? 'minor' : 'major'}`,
     type,
     typeLabel: SCALE_TYPES[type].label,

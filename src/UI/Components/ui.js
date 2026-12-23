@@ -1,5 +1,6 @@
 // PianoMaster — Composants d'interface (notifications, fenêtres, badges, graphiques)
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { icon } from '../Icons/icons.js';
 import { levelLabel } from '../../MIDI/Library/analysis.js';
 
@@ -21,7 +22,7 @@ export function toast(message, { kind = 'info', timeout = 3800, action = null } 
     b.onclick = () => { action.run(); close(); };
     node.append(b);
   }
-  const x = el(`<button class="icon-btn sm" title="Fermer" aria-label="Fermer">${icon('x', 14)}</button>`);
+  const x = el(`<button class="icon-btn sm" title="${tx`Fermer`}" aria-label="${tx`Fermer`}">${icon('x', 14)}</button>`);
   x.onclick = () => close();
   node.append(x);
   root.append(node);
@@ -43,7 +44,7 @@ export function modal({ title, body = '', actions = [], wide = false, icon: ic =
   const titleId = `modal-title-${++modalCount}`;
   const opener = document.activeElement;
   const back = el(`<div class="modal-back"><div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="${titleId}">
-    <div class="modal-head">${ic ? `<span class="stat-ic">${icon(ic, 20)}</span>` : ''}<h3 id="${titleId}">${esc(title)}</h3><button class="icon-btn" data-x title="Fermer" aria-label="Fermer">${icon('x', 16)}</button></div>
+    <div class="modal-head">${ic ? `<span class="stat-ic">${icon(ic, 20)}</span>` : ''}<h3 id="${titleId}">${esc(title)}</h3><button class="icon-btn" data-x title="${tx`Fermer`}" aria-label="${tx`Fermer`}">${icon('x', 16)}</button></div>
     <div class="modal-body"></div><div class="modal-foot"></div></div></div>`);
   const bodyEl = back.querySelector('.modal-body');
   if (typeof body === 'string') bodyEl.innerHTML = body; else bodyEl.append(body);
@@ -86,11 +87,11 @@ export function modal({ title, body = '', actions = [], wide = false, icon: ic =
   return { close, body: bodyEl, root: back };
 }
 
-export function confirmDialog(title, text, { okLabel = 'Confirmer', danger = false } = {}) {
+export function confirmDialog(title, text, { okLabel = tx('Confirmer'), danger = false } = {}) {
   return new Promise((resolve) => {
     modal({
       title, body: `<p>${text}</p>`, icon: danger ? 'alert' : 'info',
-      actions: [{ label: 'Annuler', kind: 'ghost', value: false }, { label: okLabel, kind: danger ? 'danger' : 'primary', value: true }],
+      actions: [{ label: tx('Annuler'), kind: 'ghost', value: false }, { label: okLabel, kind: danger ? 'danger' : 'primary', value: true }],
       onClose: (v) => resolve(Boolean(v)),
     });
   });
@@ -100,7 +101,7 @@ export function promptDialog(title, label, value = '') {
   return new Promise((resolve) => {
     const m = modal({
       title, body: `<label class="field">${esc(label)}<input class="input" value="${esc(value)}"></label>`,
-      actions: [{ label: 'Annuler', kind: 'ghost', value: null }, { label: 'Valider', kind: 'primary', run: (b) => b.querySelector('input').value.trim() || false }],
+      actions: [{ label: tx('Annuler'), kind: 'ghost', value: null }, { label: tx('Valider'), kind: 'primary', run: (b) => b.querySelector('input').value.trim() || false }],
       onClose: (v) => resolve(v || null),
     });
     m.body.querySelector('input').addEventListener('keydown', (e) => {
@@ -112,7 +113,7 @@ export function promptDialog(title, label, value = '') {
 // ——— Petits éléments ———
 export function levelBadge(level) {
   const l = Math.max(0, Math.min(5, Math.round(level ?? 0)));
-  return `<span class="level lv${l}" title="Niveau ${l} — ${levelLabel(l)}"><i>${[1, 2, 3, 4, 5].map((i) => `<b class="${i <= l ? 'f' : ''}"></b>`).join('')}</i>${levelLabel(l)}</span>`;
+  return `<span class="level lv${l}" title="${tx`Niveau ${l} — ${levelLabel(l)}`}"><i>${[1, 2, 3, 4, 5].map((i) => `<b class="${i <= l ? 'f' : ''}"></b>`).join('')}</i>${levelLabel(l)}</span>`;
 }
 
 const COVER_HUES = [262, 199, 330, 160, 28, 220, 290, 12, 180, 245];
@@ -166,7 +167,7 @@ export function barChart(items, { height = 170, width = 1000, format = (v) => v,
     const label = items.length <= 14 || i % Math.ceil(items.length / 10) === 0 ? `<text x="${x + bw * 0.32}" y="${height - 6}" text-anchor="middle">${esc(it.label)}</text>` : '';
     return `<rect x="${x}" y="${height - pad.b - bh}" width="${bw * 0.64}" height="${bh}" rx="3" fill="${it.color || color}" opacity="${it.dim ? 0.45 : 1}"><title>${esc(it.title || `${it.label} : ${format(it.value)}`)}</title></rect>${label}`;
   }).join('');
-  const goalLine = goal ? `<line x1="${pad.l}" x2="${w - pad.r}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--warning)" stroke-dasharray="5 4"/><text x="${w - pad.r}" y="${y(goal) - 4}" text-anchor="end" style="fill:var(--warning)">objectif</text>` : '';
+  const goalLine = goal ? `<line x1="${pad.l}" x2="${w - pad.r}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--warning)" stroke-dasharray="5 4"/><text x="${w - pad.r}" y="${y(goal) - 4}" text-anchor="end" style="fill:var(--warning)">${tx`objectif`}</text>` : '';
   return `<svg class="chart" viewBox="0 0 ${w} ${height}" style="width:100%;height:auto">${ticks}${bars}${goalLine}</svg>`;
 }
 
@@ -178,7 +179,7 @@ export function lineChart(points, { height = 170, width = 1000, min = 0, max = 1
   const x = (i) => pad.l + (w - pad.l - pad.r) * (points.length <= 1 ? 0.5 : i / (points.length - 1));
   const y = (v) => pad.t + (height - pad.t - pad.b) * (1 - (v - min) / (max - min || 1));
   const ticks = [min, (min + max) / 2, max].map((v) => `<text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end">${esc(format(v))}</text><line class="axis" x1="${pad.l}" x2="${w - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke-dasharray="3 4" opacity=".6"/>`).join('');
-  if (!valid.length) return `<svg class="chart" viewBox="0 0 ${w} ${height}" style="width:100%;height:auto">${ticks}<text x="${w / 2}" y="${height / 2}" text-anchor="middle">Pas encore de données</text></svg>`;
+  if (!valid.length) return `<svg class="chart" viewBox="0 0 ${w} ${height}" style="width:100%;height:auto">${ticks}<text x="${w / 2}" y="${height / 2}" text-anchor="middle">${tx`Pas encore de données`}</text></svg>`;
   const d = valid.map((p, k) => `${k ? 'L' : 'M'}${x(p.i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
   const area = `${d} L${x(valid[valid.length - 1].i).toFixed(1)},${height - pad.b} L${x(valid[0].i).toFixed(1)},${height - pad.b} Z`;
   const id = `lc${Math.random().toString(36).slice(2, 8)}`;
@@ -200,5 +201,5 @@ export function debounce(fn, ms = 200) {
 }
 
 export function friendlyError(error) {
-  return String(error?.message || error || 'Erreur inconnue').replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+  return String(error?.message || error || tx('Erreur inconnue')).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 }

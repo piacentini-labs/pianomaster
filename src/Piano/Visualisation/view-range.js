@@ -2,6 +2,7 @@
 // Calcul pur (testable) de l'étendue visible du piano roll et du clavier situé dessous : les deux utilisent toujours
 // exactement la même plage. Changer la plage ne modifie jamais le contenu musical : seules les notes visibles changent.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { isBlack, PIANO_LOW, PIANO_HIGH } from '../Notes/notes.js';
 
 export const MIDI_LOW = 0;
@@ -9,19 +10,19 @@ export const MIDI_HIGH = 127;
 
 /** Choix proposés à l'utilisateur (valeur du paramètre display.keyboardRange). */
 export const RANGE_MODES = [
-  ['auto', 'Automatique (selon le morceau, 3 octaves minimum)'],
-  ['fit', 'Ajustée aux notes du morceau (notes agrandies)'],
-  ['oct1', '1 octave'],
-  ['oct2', '2 octaves'],
-  ['oct3', '3 octaves'],
-  ['oct4', '4 octaves'],
-  ['oct5', '5 octaves'],
-  ['49', '49 touches'],
-  ['61', '61 touches'],
-  ['76', '76 touches'],
-  ['88', '88 touches (piano complet)'],
-  ['midi', 'Toute la plage MIDI (128 notes)'],
-  ['custom', 'Personnalisée (note minimale et maximale)'],
+  ['auto', tx('Automatique (selon le morceau, 3 octaves minimum)')],
+  ['fit', tx('Ajustée aux notes du morceau (notes agrandies)')],
+  ['oct1', tx('1 octave')],
+  ['oct2', tx('2 octaves')],
+  ['oct3', tx('3 octaves')],
+  ['oct4', tx('4 octaves')],
+  ['oct5', tx('5 octaves')],
+  ['49', tx('49 touches')],
+  ['61', tx('61 touches')],
+  ['76', tx('76 touches')],
+  ['88', tx('88 touches (piano complet)')],
+  ['midi', tx('Toute la plage MIDI (128 notes)')],
+  ['custom', tx('Personnalisée (note minimale et maximale)')],
 ];
 
 const FIXED = { 88: [21, 108], 76: [28, 103], 61: [36, 96], 49: [36, 84], midi: [MIDI_LOW, MIDI_HIGH] };

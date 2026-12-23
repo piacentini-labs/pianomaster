@@ -5,6 +5,7 @@
 // l'enregistrement mais jamais renvoyé vers les haut-parleurs (pas d'effet Larsen).
 // Rien n'est enregistré en secret : l'enregistrement est toujours lancé par l'utilisateur et signalé à l'écran.
 
+import { tx } from '../Core/I18n/i18n.js';
 import { Emitter } from '../Core/Events/emitter.js';
 
 const VIDEO_TYPES = [
@@ -51,8 +52,8 @@ export class SessionRecorder extends Emitter {
     });
   }
 
-  async start({ kind = 'audio', name = 'Séance', includeMic = false, canvas = null, fps = 30, meta = {} } = {}) {
-    if (this.busy) throw new Error('Un enregistrement est déjà en cours.');
+  async start({ kind = 'audio', name = tx('Séance'), includeMic = false, canvas = null, fps = 30, meta = {} } = {}) {
+    if (this.busy) throw new Error(tx('Un enregistrement est déjà en cours.'));
     const actx = this.synth.ensure();
     await actx.resume();
     this.kind = kind;
@@ -66,7 +67,7 @@ export class SessionRecorder extends Emitter {
         this.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false });
       } catch {
         this.cleanupNodes();
-        throw new Error('Micro refusé ou indisponible : vérifiez qu\'un micro est branché et autorisé dans Paramètres Windows › Confidentialité › Microphone.');
+        throw new Error(tx('Micro refusé ou indisponible : vérifiez qu\'un micro est branché et autorisé dans Paramètres Windows › Confidentialité › Microphone.'));
       }
       this.micNode = actx.createMediaStreamSource(this.mic);
       this.micNode.connect(this.mix);
@@ -107,9 +108,9 @@ export class SessionRecorder extends Emitter {
   }
 
   async startVideo(actx, name, canvas, fps) {
-    if (!canvas?.captureStream) throw new Error('La capture de la scène de jeu n\'est pas disponible.');
+    if (!canvas?.captureStream) throw new Error(tx('La capture de la scène de jeu n\'est pas disponible.'));
     const type = pickVideoType();
-    if (!type) throw new Error('Aucun format vidéo n\'est disponible dans ce moteur.');
+    if (!type) throw new Error(tx('Aucun format vidéo n\'est disponible dans ce moteur.'));
     this.dest = actx.createMediaStreamDestination();
     this.mix.connect(this.dest);
     const video = canvas.captureStream(fps);
@@ -122,7 +123,7 @@ export class SessionRecorder extends Emitter {
     this.mr.ondataavailable = async (e) => {
       if (e.data?.size) this.enqueue(new Uint8Array(await e.data.arrayBuffer()));
     };
-    this.mr.onerror = (e) => this.emit('error', e.error || new Error('Erreur de l\'enregistreur vidéo.'));
+    this.mr.onerror = (e) => this.emit('error', e.error || new Error(tx('Erreur de l\'enregistreur vidéo.')));
     this.mr.start(1000);
   }
 
@@ -167,13 +168,13 @@ export class SessionRecorder extends Emitter {
     this.state = 'idle';
     this.lastElapsed = seconds;
     const meta = {
-      ...this.meta, ...extraMeta, type: this.kind === 'audio' ? 'audio WAV 16 bits stéréo' : `vidéo (${this.mime})`,
+      ...this.meta, ...extraMeta, type: this.kind === 'audio' ? tx('audio WAV 16 bits stéréo') : tx`vidéo (${this.mime})`,
       started_at: this.startedAt?.toISOString(), duration_seconds: Math.round(seconds * 10) / 10, microphone: Boolean(this.mic),
       sample_rate: this.synth.ctx?.sampleRate,
     };
     const r = await this.api('rec:close', this.fileId, meta);
     this.emit('state', this.state);
-    if (this.writeError) throw new Error(`Enregistrement incomplet : ${this.writeError.message || this.writeError}`);
+    if (this.writeError) throw new Error(tx`Enregistrement incomplet : ${this.writeError.message || this.writeError}`);
     return r;
   }
 

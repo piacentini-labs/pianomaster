@@ -5,6 +5,7 @@
 // sont arrondies à la valeur de note la plus proche et l'orthographe des altérations est déduite de l'armure ;
 // depuis un fichier MusicXML, l'orthographe, les figures de notes, les portées et les doigtés du fichier sont respectés.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { fitGlyph, MUSIC_FONT } from '../Notation/glyphs.js';
 
 const SHARP_SPELL =[[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0]];
@@ -17,7 +18,7 @@ const ACC = { '-2': '𝄫', '-1': '♭', 0: '♮', 1: '♯', 2: '𝄪' };
 const TREBLE_BOTTOM = 30; // Mi4 (indice diatonique)
 const BASS_BOTTOM = 18; // Sol2
 // chiffres du chiffrage : police de texte ; symboles musicaux : Noto Music ajustée (glyphs.js, 1.5)
-const FONT = '"Segoe UI", system-ui, sans-serif';
+const FONT = tx('"Segoe UI", system-ui, sans-serif');
 
 /** Dessine un symbole musical (clé, altération) à la taille et à la place prévues pour la mise en page d'origine. */
 function musicText(ctx, ch, x, y, size) {
@@ -243,7 +244,7 @@ export class ScoreView {
       }
     }
     // numéros de mesure
-    ctx.font = `${Math.round(9 * this.zoom)}px "Segoe UI", sans-serif`;
+    ctx.font = tx`${Math.round(9 * this.zoom)}px "Segoe UI", sans-serif`;
     ctx.fillStyle = this.colors.muted;
     ctx.fillText(String(sys.measures[0].number), x0, Y.trebleTop - s * 1.2);
     for (const m of sys.measures) this.drawMeasure(m, Y, pressed, expected, time);

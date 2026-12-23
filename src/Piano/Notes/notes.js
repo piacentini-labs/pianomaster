@@ -2,6 +2,8 @@
 // Noms de notes, octaves, touches noires. Référence unique de la notation dans tout le logiciel :
 // numéro MIDI 60 = Do central = C4 en notation internationale (Do3 dans l'usage français traditionnel).
 
+import { tx, i18n } from '../../Core/I18n/i18n.js';
+
 const SHARP_FR = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
 const FLAT_FR = ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
 const SHARP_EN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
@@ -18,17 +20,25 @@ export const MIDDLE_C = 60;
  * désigner une note (leçons, statistiques, diagnostic) emploient alors le solfège.
  */
 export const NOTATIONS = [
-  ['en', 'Internationale : C, D, E…'],
-  ['fr', 'Solfège : Do, Ré, Mi…'],
-  ['both', 'Combinée : C/Do, D/Ré…'],
-  ['none', 'Aucun nom de note'],
+  ['en', tx('Internationale : C, D, E…')],
+  ['fr', tx('Solfège : Do, Ré, Mi…')],
+  ['both', tx('Combinée : C/Do, D/Ré…')],
+  ['none', tx('Aucun nom de note')],
 ];
 
 /** Numérotation des octaves : internationale (scientifique, C4 = Do central) ou usage français (Do3 = Do central). */
 export const OCTAVE_STYLES = [
-  ['intl', 'Internationale : C4 / Do4 = Do central'],
-  ['fr', 'Française : Do3 = Do central'],
+  ['intl', tx('Internationale : C4 / Do4 = Do central')],
+  ['fr', tx('Française : Do3 = Do central')],
 ];
+
+/**
+ * Notation employée par les TEXTES quand aucune n'est choisie ou qu'elle est masquée : solfège en français, en espagnol,
+ * en italien et en portugais ; lettres (C, D, E) dans les langues où l'on nomme les notes ainsi.
+ */
+export const TEXT_NOTATION = ['en', 'nl', 'de'].includes(i18n.language) ? 'en' : 'fr';
+/** Notation d'un texte d'après le réglage « Nom des notes ». */
+export const textNotation = (setting) => (!setting || setting === 'none' ? TEXT_NOTATION : setting);
 
 const mod12 = (n) => ((n % 12) + 12) % 12;
 
@@ -43,7 +53,7 @@ export function isBlack(pitch) {
  */
 export function keyboardNotation(settings = {}) {
   const k = settings.display?.keyNoteNames;
-  return k && k !== 'same' ? k : settings.general?.noteNames || 'fr';
+  return k && k !== 'same' ? k : settings.general?.noteNames || TEXT_NOTATION;
 }
 
 /** Les noms doivent-ils apparaître sur les éléments visuels (clavier, notes qui tombent, consignes de jeu) ? */
@@ -51,11 +61,11 @@ export function namesShown(lang) {
   return lang !== 'none';
 }
 
-export function pitchClassName(pc, { lang = 'fr', flats = false } = {}) {
+export function pitchClassName(pc, { lang = TEXT_NOTATION, flats = false } = {}) {
   const i = mod12(pc);
-  if (lang === 'en') return (flats ? FLAT_EN : SHARP_EN)[i];
+  if (lang === 'en' || (lang === 'none' && TEXT_NOTATION === 'en')) return (flats ? FLAT_EN : SHARP_EN)[i];
   if (lang === 'both') return `${(flats ? FLAT_EN : SHARP_EN)[i]}/${(flats ? FLAT_FR : SHARP_FR)[i]}`;
-  return (flats ? FLAT_FR : SHARP_FR)[i]; // 'fr' et, pour les textes, 'none'
+  return (flats ? FLAT_FR : SHARP_FR)[i]; // 'fr' et, pour les textes en français, 'none'
 }
 
 /** Numéro d'octave d'une note MIDI : 'intl' → 60 = 4 ; 'fr' → 60 = 3. */
@@ -67,7 +77,7 @@ export function octaveNumber(pitch, octaveStyle = 'intl') {
  * Nom complet d'une note MIDI (ex. 60 → « Do4 », « C4 », « C/Do4 » en numérotation internationale).
  * octaveStyle 'intl' : C4 / Do4 = Do central ; 'fr' : Do3 = Do central (usage français).
  */
-export function noteName(pitch, { lang = 'fr', octave = true, octaveStyle = 'intl', flats = false } = {}) {
+export function noteName(pitch, { lang = TEXT_NOTATION, octave = true, octaveStyle = 'intl', flats = false } = {}) {
   const name = pitchClassName(pitch, { lang, flats });
   if (!octave) return name;
   return `${name}${octaveNumber(pitch, octaveStyle)}`;

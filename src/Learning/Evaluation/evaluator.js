@@ -14,17 +14,18 @@
 // (la fonction `gate` retient le lecteur) ; il repart dès que les notes manquées sont jouées. La note reste comptée
 // manquée (aucun résultat embelli) ; la reprise est comptée à part (`recovered`).
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { Emitter } from '../../Core/Events/emitter.js';
 import { onsetGroups } from '../../MIDI/Library/analysis.js';
 import { measureIndexAt } from '../../MIDI/Parser/midi-parser.js';
 
 export const ERROR_TYPES = {
-  pitch: 'Fausses notes',
-  extra: 'Notes en trop',
-  missing: 'Notes manquées',
-  chord: 'Accords incomplets',
-  early: 'Notes en avance',
-  late: 'Notes en retard',
+  pitch: tx('Fausses notes'),
+  extra: tx('Notes en trop'),
+  missing: tx('Notes manquées'),
+  chord: tx('Accords incomplets'),
+  early: tx('Notes en avance'),
+  late: tx('Notes en retard'),
 };
 
 export class Evaluator extends Emitter {

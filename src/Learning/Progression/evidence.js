@@ -14,6 +14,7 @@
 // Les activités qui ne correspondent à aucune compétence mesurable sont enregistrées sans compétence (limite
 // documentée dans competences-et-recommandations.md) : elles ne modifient pas la carte.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { competenciesFor, stepCapacity, competencyOf } from './competencies.js';
 
 /**
@@ -43,17 +44,17 @@ export function gameRoundCompetency(gameId, level, round = {}) {
     case 'doigtes': return lv <= 2 ? hit('doigts-numeros', 'know') : hit('doigtes-savoir', 'know');
     case 'gammes': return round.type === 'seq' ? hit('gamme-majeure-jouer', 'play') : hit('gammes-entendre', 'hear');
     case 'atelier': return hit('improviser', 'play');
-    case 'intervalles': return round.listen ? hit('intervalles-entendre', 'hear') : none('Intervalles repérés sur le clavier : aucune compétence de la carte ne correspond exactement (les intervalles lus sont mesurés sur la portée).');
+    case 'intervalles': return round.listen ? hit('intervalles-entendre', 'hear') : none(tx('Intervalles repérés sur le clavier : aucune compétence de la carte ne correspond exactement (les intervalles lus sont mesurés sur la portée).'));
     case 'quiz': {
-      if (!round.lessonId) return none('Question sans leçon d\'origine.');
+      if (!round.lessonId) return none(tx('Question sans leçon d\'origine.'));
       const cap = stepCapacity(round);
       const c = competenciesFor(round.lessonId, cap)[0] || competenciesFor(round.lessonId, 'know')[0];
       if (c) return hit(c.id, c.capacity);
       // questions de réserve sans équivalent dans les étapes de la leçon : notion de connaissance la plus proche
       if (QUIZ_KNOW_FALLBACK[round.lessonId] && cap === 'know') return hit(QUIZ_KNOW_FALLBACK[round.lessonId], 'know');
-      return none(`Aucune compétence pour ${round.lessonId}.`);
+      return none(tx`Aucune compétence pour ${round.lessonId}.`);
     }
-    default: return none(`Jeu inconnu : ${id}.`);
+    default: return none(tx`Jeu inconnu : ${id}.`);
   }
 }
 
@@ -62,7 +63,7 @@ export function gameRoundCompetency(gameId, level, round = {}) {
 const QUIZ_KNOW_FALLBACK = { 'solf-06': 'valeurs-savoir' };
 
 function hit(competency, capacity) {
-  return competencyOf(competency) ? { competency, capacity } : none(`Compétence absente de la carte : ${competency}.`);
+  return competencyOf(competency) ? { competency, capacity } : none(tx`Compétence absente de la carte : ${competency}.`);
 }
 function none(why) { return { competency: null, capacity: null, why }; }
 
@@ -137,7 +138,7 @@ const MINOR_SCALES = new Set(['minor', 'harmonic', 'melodic', 'pentaMinor', 'pen
 
 /** Compétence démontrée par un exercice généré (spécification de generator.js). */
 export function exerciseCompetency(spec) {
-  if (!spec?.type) return none('Exercice sans type.');
+  if (!spec?.type) return none(tx('Exercice sans type.'));
   const both = spec.hands === 'both';
   switch (spec.type) {
     case 'reading': return hit('notes-clavier', 'play');
@@ -152,8 +153,8 @@ export function exerciseCompetency(spec) {
     case 'rhythm': return (spec.level ?? 1) >= 3 ? hit('rythme-avance-jouer', 'play') : hit('rythme-simple-jouer', 'play');
     case 'hanon': return hit('vitesse-precision', 'play');
     case 'sight': return hit('dechiffrer-phrase', 'play');
-    case 'intervals': return none('Intervalles joués depuis la tonique : aucune compétence de la carte ne correspond exactement.');
-    default: return none(`Type d'exercice non relié : ${spec.type}.`);
+    case 'intervals': return none(tx('Intervalles joués depuis la tonique : aucune compétence de la carte ne correspond exactement.'));
+    default: return none(tx`Type d'exercice non relié : ${spec.type}.`);
   }
 }
 

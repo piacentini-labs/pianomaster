@@ -4,13 +4,14 @@
 // Entrées : clic ou toucher sur le petit clavier, clavier MIDI et clavier d'ordinateur (transmis par l'écran : press).
 // Les touches simplement « montrées » (jaune) ne sont jamais confondues avec les notes jouées (vert / rouge).
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { icon } from '../Icons/icons.js';
 import { esc } from './ui.js';
 import { KeyboardView } from './keyboard.js';
 import { createPlayback } from './playback.js';
 import { createSequenceTrainer, starsFor } from '../../Learning/Exercises/sequence-trainer.js';
 import { explainNote, LANDMARKS } from '../../Learning/Course/course.js';
-import { noteName, keyboardNotation } from '../../Piano/Notes/notes.js';
+import { noteName, keyboardNotation, textNotation } from '../../Piano/Notes/notes.js';
 
 export const TEMPO_MIN = 40;
 export const TEMPO_MAX = 160;
@@ -23,7 +24,7 @@ export const TEMPO_MAX = 160;
  */
 export function createGuidedPractice(host, ctx, o) {
   const s = () => ctx.settings;
-  const nn = (p, octave = false) => noteName(p, { lang: s().general.noteNames === 'none' ? 'fr' : s().general.noteNames, octave, octaveStyle: s().general.octaveStyle });
+  const nn = (p, octave = false) => noteName(p, { lang: textNotation(s().general.noteNames), octave, octaveStyle: s().general.octaveStyle });
   const trainer = createSequenceTrainer(o.steps, { anyOctave: Boolean(o.anyOctave), hintAfter: o.hintAfter ?? 2 });
   const playback = createPlayback(ctx);
   let bpm = Math.min(TEMPO_MAX, Math.max(TEMPO_MIN, o.bpm || 72));
@@ -36,8 +37,8 @@ export function createGuidedPractice(host, ctx, o) {
 
   const stepLabel = (st) => st.label || st.pitches.map((p) => nn(p)).join(' + ');
   const instruction = (st) => (o.instruction ? o.instruction(st, trainer.index) : st.pitches.length > 1
-    ? `Jouez ensemble : ${stepLabel(st)}`
-    : `Jouez la touche jaune : ${stepLabel(st)}`);
+    ? tx`Jouez ensemble : ${stepLabel(st)}`
+    : tx`Jouez la touche jaune : ${stepLabel(st)}`);
 
   host.innerHTML = `<div class="guided ${o.child ? 'guided-child' : ''}">
       <div class="guided-head"><div class="guided-instr" data-instr aria-live="polite"></div>
@@ -45,13 +46,13 @@ export function createGuidedPractice(host, ctx, o) {
       <div class="kv-host" data-gkb></div>
       <div class="step-feedback" data-fb aria-live="polite"></div>
       <div class="row wrap guided-actions">
-        <button class="btn" data-g="listen">${icon('volume', 15)}Écouter le modèle</button>
-        <label class="guided-tempo ${o.child ? 'hidden' : ''}" title="Vitesse de l'écoute du modèle">${icon('metronome', 15)}<span>Vitesse</span>
-          <input type="range" min="${TEMPO_MIN}" max="${TEMPO_MAX}" step="4" value="${bpm}" data-g-tempo aria-label="Vitesse de l'écoute, en notes par minute">
+        <button class="btn" data-g="listen">${icon('volume', 15)}${tx`Écouter le modèle`}</button>
+        <label class="guided-tempo ${o.child ? 'hidden' : ''}" title="${tx`Vitesse de l'écoute du modèle`}">${icon('metronome', 15)}<span>${tx`Vitesse`}</span>
+          <input type="range" min="${TEMPO_MIN}" max="${TEMPO_MAX}" step="4" value="${bpm}" data-g-tempo aria-label="${tx`Vitesse de l'écoute, en notes par minute`}">
           <output data-g-bpm>${bpm}</output></label>
         <span class="spacer"></span>
-        <button class="btn ghost" data-g="hint">${icon('eye', 15)}${o.child ? 'Aide' : 'Montrer la touche'}</button>
-        <button class="btn ghost" data-g="restart">${icon('refresh', 15)}Recommencer</button>
+        <button class="btn ghost" data-g="hint">${icon('eye', 15)}${o.child ? tx('Aide') : tx('Montrer la touche')}</button>
+        <button class="btn ghost" data-g="restart">${icon('refresh', 15)}${tx`Recommencer`}</button>
       </div>
       <div class="guided-done hidden" data-done></div>
     </div>`;
@@ -88,22 +89,22 @@ export function createGuidedPractice(host, ctx, o) {
     renderPips();
     renderMarks();
     const st = trainer.current();
-    $('[data-instr]').textContent = st ? instruction(st) : 'Terminé !';
+    $('[data-instr]').textContent = st ? instruction(st) : tx('Terminé !');
   }
 
   function finish() {
     const sum = trainer.summary();
     const stars = starsFor(sum);
     const msg = o.messages?.done ? o.messages.done(stars, sum) : sum.errors === 0 && sum.hints === 0
-      ? (o.child ? 'Super ! Tout juste du premier coup !' : 'Parfait : tout est juste du premier coup.')
+      ? (o.child ? tx('Super ! Tout juste du premier coup !') : tx('Parfait : tout est juste du premier coup.'))
       : sum.hints > 0
-        ? `Terminé avec ${sum.hints} indice${sum.hints > 1 ? 's' : ''}. Recommencez sans indice pour valider.`
-        : `Terminé avec ${sum.errors} fausse${sum.errors > 1 ? 's' : ''} note${sum.errors > 1 ? 's' : ''}. Encore un essai pour le faire sans faute ?`;
+        ? tx`Terminé avec ${sum.hints} indice${sum.hints > 1 ? 's' : ''}. Recommencez sans indice pour valider.`
+        : tx`Terminé avec ${sum.errors} fausse${sum.errors > 1 ? 's' : ''} note${sum.errors > 1 ? 's' : ''}. Encore un essai pour le faire sans faute ?`;
     const d = $('[data-done]');
     d.classList.remove('hidden');
-    d.innerHTML = `<div class="guided-stars" aria-label="${stars} étoile${stars > 1 ? 's' : ''} sur 3">${[1, 2, 3].map((i) => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('')}</div>
-      <div><strong>${esc(msg)}</strong><div class="muted">${sum.total} étape${sum.total > 1 ? 's' : ''} · précision ${sum.accuracy} %</div></div>
-      <span class="spacer"></span><button class="btn primary" data-g="restart">${icon('refresh', 15)}Rejouer</button>${o.doneActions || ''}`;
+    d.innerHTML = `<div class="guided-stars" aria-label="${tx`${stars} étoile${stars > 1 ? 's' : ''} sur 3`}">${[1, 2, 3].map((i) => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('')}</div>
+      <div><strong>${esc(msg)}</strong><div class="muted">${tx`${sum.total} étape${sum.total > 1 ? 's' : ''} · précision ${sum.accuracy} %`}</div></div>
+      <span class="spacer"></span><button class="btn primary" data-g="restart">${icon('refresh', 15)}${tx`Rejouer`}</button>${o.doneActions || ''}`;
     feedback('', '');
     o.onDone?.(sum, stars);
   }
@@ -116,18 +117,18 @@ export function createGuidedPractice(host, ctx, o) {
       lastWrong = p;
       const exp = r.expected;
       const text = r.reason === 'bass'
-        ? `Les bonnes notes, mais la plus grave doit être ${nn(trainer.current().bass)} : c'est elle qui donne le renversement.`
-        : exp.length === 1 ? explainNote(exp[0], p, { exact: !o.anyOctave }) : `${nn(p)} ne fait pas partie de l'accord (${exp.map((x) => nn(x)).join(' – ')}).`;
-      feedback(o.messages?.wrong ? o.messages.wrong(r.stepErrors, text) : r.needHint ? `${text} Regardez la touche qui clignote.` : text, 'bad');
+        ? tx`Les bonnes notes, mais la plus grave doit être ${nn(trainer.current().bass)} : c'est elle qui donne le renversement.`
+        : exp.length === 1 ? explainNote(exp[0], p, { exact: !o.anyOctave }) : tx`${nn(p)} ne fait pas partie de l'accord (${exp.map((x) => nn(x)).join(' – ')}).`;
+      feedback(o.messages?.wrong ? o.messages.wrong(r.stepErrors, text) : r.needHint ? tx`${text} Regardez la touche qui clignote.` : text, 'bad');
       if (r.needHint) { revealed = trainer.index; renderMarks(); for (const x of trainer.pending()) later(() => kb.flash(x, 'demo', 500), 200); }
       // mode enfant : après trois erreurs sur la même note, on la fait entendre (aide, jamais une sanction)
       if (o.child && r.stepErrors >= 3) for (const x of trainer.pending()) later(() => { ctx.sound.noteOn(x, 80, 0.6, 'music'); kb.flash(x, 'demo', 600); }, 450);
       return r;
     }
     kb.press(p, 'hit');
-    if (r.result === 'partial') { feedback(`Bien : gardez ${nn(p)} enfoncée et ajoutez les autres notes.`, 'ok'); renderMarks(); return r; }
+    if (r.result === 'partial') { feedback(tx`Bien : gardez ${nn(p)} enfoncée et ajoutez les autres notes.`, 'ok'); renderMarks(); return r; }
     hits++;
-    feedback(r.result === 'done' ? '' : (o.messages?.hit ? o.messages.hit(hits) : o.child ? 'Bravo !' : 'Juste.'), 'ok');
+    feedback(r.result === 'done' ? '' : (o.messages?.hit ? o.messages.hit(hits) : o.child ? tx('Bravo !') : tx('Juste.')), 'ok');
     render();
     if (r.result === 'done') finish();
     return r;
@@ -168,7 +169,7 @@ export function createGuidedPractice(host, ctx, o) {
       revealed = trainer.index;
       renderMarks();
       ps.forEach((x, i) => later(() => kb.flash(x, 'demo', 700), i * 120));
-      if (ps.length) feedback(`Indice : ${ps.map((x) => nn(x)).join(' + ')} (en bleu sur le clavier).${ps.length === 1 ? ` ${LANDMARKS[((ps[0] % 12) + 12) % 12]}` : ''}`, '');
+      if (ps.length) feedback(tx`Indice : ${ps.map((x) => nn(x)).join(' + ')} (en bleu sur le clavier).${ps.length === 1 ? ` ${LANDMARKS[((ps[0] % 12) + 12) % 12]}` : ''}`, '');
     }
   });
   host.addEventListener('input', (e) => {

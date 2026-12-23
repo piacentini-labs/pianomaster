@@ -9,7 +9,7 @@ import { MidiDevices, SoundRouter } from '../../MIDI/Devices/devices.js';
 import { Emitter } from '../../Core/Events/emitter.js';
 import { SessionRecorder } from '../../Recording/recorder.js';
 import { setNotation as setCourseNotation } from '../../Learning/Course/course.js';
-import { i18n, t, resolveLanguage } from '../../Core/I18n/i18n.js';
+import { i18n, t, resolveLanguage, tx } from '../../Core/I18n/i18n.js';
 import { PRODUCT } from '../../Core/Configuration/product.js';
 import { aboutDialog } from '../Components/about.js';
 import { onboardingDialog } from '../Components/onboarding.js';
@@ -224,12 +224,12 @@ class AppContext extends Emitter {
 
   error(e, prefix = '') {
     toast(`${prefix}${friendlyError(e)}`, { kind: 'error', timeout: 6500 });
-    api('app:log', 'ERROR', prefix || 'Erreur interface', friendlyError(e)).catch(() => {});
+    api('app:log', 'ERROR', prefix || tx('Erreur interface'), friendlyError(e)).catch(() => {});
   }
 
   /** Import avec barre de progression. */
   async importWith(channel, ...args) {
-    const bar = el(`<div class="import-bar"><div class="row"><strong>Import en cours…</strong><span class="spacer"></span><span class="muted" data-n></span></div><div class="progress"><i style="width:0%"></i></div><span class="muted" data-f style="font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div>`);
+    const bar = el(`<div class="import-bar"><div class="row">${tx`<strong>Import en cours…</strong>`}<span class="spacer"></span><span class="muted" data-n></span></div><div class="progress"><i style="width:0%"></i></div><span class="muted" data-f style="font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div>`);
     let shown = false;
     const showTimer = setTimeout(() => { document.body.append(bar); shown = true; }, 250);
     const off = window.pm.onLibraryProgress((p) => {
@@ -241,17 +241,17 @@ class AppContext extends Emitter {
       const report = await api(channel, ...args);
       if (!report) return null;
       await this.refreshLibrary();
-      const parts = [`${report.added.length} morceau${report.added.length > 1 ? 'x' : ''} ajouté${report.added.length > 1 ? 's' : ''}`];
-      if (report.duplicates.length) parts.push(`${report.duplicates.length} doublon${report.duplicates.length > 1 ? 's' : ''} ignoré${report.duplicates.length > 1 ? 's' : ''}`);
+      const parts = [tx`${report.added.length} morceau${report.added.length > 1 ? 'x' : ''} ajouté${report.added.length > 1 ? 's' : ''}`];
+      if (report.duplicates.length) parts.push(tx`${report.duplicates.length} doublon${report.duplicates.length > 1 ? 's' : ''} ignoré${report.duplicates.length > 1 ? 's' : ''}`);
       if (report.corrupted.length) parts.push(`${report.corrupted.length} fichier${report.corrupted.length > 1 ? 's' : ''} illisible${report.corrupted.length > 1 ? 's' : ''}`);
-      if (report.empty.length) parts.push(`${report.empty.length} sans note`);
-      toast(`Import terminé : ${parts.join(', ')}.`, {
+      if (report.empty.length) parts.push(tx`${report.empty.length} sans note`);
+      toast(tx`Import terminé : ${parts.join(', ')}.`, {
         kind: report.corrupted.length ? 'warning' : 'success', timeout: 6000,
-        action: report.corrupted.length ? { label: 'Détails', run: () => showImportDetails(report) } : null,
+        action: report.corrupted.length ? { label: tx('Détails'), run: () => showImportDetails(report) } : null,
       });
       return report;
     } catch (e) {
-      this.error(e, 'Import impossible : ');
+      this.error(e, tx('Import impossible : '));
       return null;
     } finally {
       clearTimeout(showTimer);
@@ -295,10 +295,10 @@ function createMirror(context) {
 
 function showImportDetails(report) {
   modal({
-    title: 'Fichiers non importés', icon: 'alert', wide: true,
-    body: `<p>Ces fichiers n'ont pas pu être lus. Ils sont peut-être endommagés ou ne sont pas de vrais fichiers MIDI.</p>
+    title: tx('Fichiers non importés'), icon: 'alert', wide: true,
+    body: `<p>${tx`Ces fichiers n'ont pas pu être lus. Ils sont peut-être endommagés ou ne sont pas de vrais fichiers MIDI.`}</p>
       <div style="max-height:320px;overflow:auto">${report.corrupted.map((c) => `<div class="track-row"><span class="name" title="${esc(c.file)}">${esc(c.file)}</span><span class="faint" style="font-size:.85em">${esc(c.reason)}</span></div>`).join('')}</div>`,
-    actions: [{ label: 'Fermer', kind: 'primary' }],
+    actions: [{ label: tx('Fermer'), kind: 'primary' }],
   });
 }
 
@@ -317,7 +317,7 @@ function renderNav() {
     .filter((n, i, all) => !n.section || (all[i + 1] && !all[i + 1].section));
   nav.innerHTML = items.map((n) => (n.section
     ? `<div class="nav-section"${n.section === 'application' ? '' : ` title="${esc(t(`nav.hints.${n.section}`))}"`}>${esc(t(`nav.sections.${n.section}`))}</div>`
-    : `<button class="nav-item" data-route="${n.id}" title="${esc(navLabel(n.id))}">${icon(n.icon, 19)}<span class="nav-label">${esc(navLabel(n.id))}</span>${n.id === 'library' ? '<span class="nav-badge nav-label" data-count></span>' : ''}${n.id === 'challenges' ? '<span class="nav-badge nav-label hidden" data-challenge-dot title="Défi du jour à relever">1</span>' : ''}</button>`)).join('');
+    : `<button class="nav-item" data-route="${n.id}" title="${esc(navLabel(n.id))}">${icon(n.icon, 19)}<span class="nav-label">${esc(navLabel(n.id))}</span>${n.id === 'library' ? '<span class="nav-badge nav-label" data-count></span>' : ''}${n.id === 'challenges' ? `<span class="nav-badge nav-label hidden" data-challenge-dot title="${tx`Défi du jour à relever`}">1</span>` : ''}</button>`)).join('');
   nav.onscroll = updateNavFade;
   nav.onclick = (e) => {
     const b = e.target.closest('[data-route]');
@@ -361,7 +361,7 @@ async function updateChallengeBadge() {
     const n = (d.completed ? 0 : 1) + (w.completed ? 0 : left);
     dot.textContent = String(n);
     dot.classList.toggle('hidden', n === 0);
-    dot.title = `${d.completed ? 'Défi du jour réussi' : 'Défi du jour à relever'} · défi de la semaine : ${w.steps.length - left} / ${w.steps.length} étapes`;
+    dot.title = tx`${d.completed ? tx('Défi du jour réussi') : tx('Défi du jour à relever')} · défi de la semaine : ${w.steps.length - left} / ${w.steps.length} étapes`;
   } catch { dot.classList.add('hidden'); }
 }
 
@@ -382,7 +382,7 @@ function syncBackButton() {
   const prev = navHistory.peek();
   b.classList.toggle('hidden', !prev);
   const label = prev ? (NAV.some((n) => n.id === prev.route) ? navLabel(prev.route) : PAGES[prev.route]?.title || prev.route) : '';
-  b.title = prev ? `Retour : ${label} (Alt+←)` : 'Retour';
+  b.title = prev ? tx`Retour : ${label} (Alt+←)` : tx('Retour');
   b.setAttribute('aria-label', b.title);
 }
 
@@ -414,8 +414,8 @@ async function navigate(route, params = {}, opts = {}) {
     await Page.mount(view, ctx, params);
   } catch (e) {
     if (token === navToken) {
-      view.innerHTML = `<div class="page"><div class="empty">${icon('alert', 40)}<h3>Cette page n'a pas pu s'afficher</h3><p>${esc(friendlyError(e))}</p></div></div>`;
-      ctx.error(e, 'Affichage : ');
+      view.innerHTML = `<div class="page"><div class="empty">${icon('alert', 40)}<h3>${tx`Cette page n'a pas pu s'afficher`}</h3><p>${esc(friendlyError(e))}</p></div></div>`;
+      ctx.error(e, tx('Affichage : '));
     }
   }
 }
@@ -428,10 +428,10 @@ function renderMidiStatus() {
   const listening = list.listening;
   const connected = list.connected;
   const on = listening.length > 0;
-  const text = on ? 'Clavier connecté' : connected.length ? 'Clavier non écouté' : 'Aucun clavier';
-  const sub = on ? listening.map((i) => i.name).join(', ') : connected.length ? 'Choisissez-le dans Clavier et son' : list.status === 'denied' || list.status === 'unavailable' ? 'MIDI indisponible' : 'Clavier d\'ordinateur actif';
+  const text = on ? tx('Clavier connecté') : connected.length ? tx('Clavier non écouté') : tx('Aucun clavier');
+  const sub = on ? listening.map((i) => i.name).join(', ') : connected.length ? tx('Choisissez-le dans Clavier et son') : list.status === 'denied' || list.status === 'unavailable' ? tx('MIDI indisponible') : tx('Clavier d\'ordinateur actif');
   b.innerHTML = `<span class="ms-dot ${on ? 'on' : connected.length ? 'warn' : ''}"></span><span class="ms-text"><span>${esc(text)}</span><small>${esc(sub)}</small></span>`;
-  b.title = `${text} — ${sub}. Cliquez pour le diagnostic du clavier et du son.`;
+  b.title = tx`${text} — ${sub}. Cliquez pour le diagnostic du clavier et du son.`;
   document.body.classList.toggle('midi-on', on);
 }
 
@@ -443,15 +443,15 @@ function applyWindowState(state) {
   const was = ctx.win?.fullscreen;
   ctx.win = state;
   document.body.classList.toggle('is-fullscreen', state.fullscreen);
-  if (state.fullscreen && was === false) toast('Plein écran : appuyez sur Échap ou F11 pour en sortir.', { timeout: 3500 });
+  if (state.fullscreen && was === false) toast(tx('Plein écran : appuyez sur Échap ou F11 pour en sortir.'), { timeout: 3500 });
   ctx.emit('window', state);
 }
 
 function setupWindowControls() {
   const bar = document.getElementById('win-controls');
-  bar.innerHTML = `<button class="wc-btn wc-exit" data-wc="exit" title="Quitter le plein écran (Échap ou F11)" aria-label="Quitter le plein écran (Échap ou F11)">${icon('minimize', 16)}<span>Quitter le plein écran</span><span class="kbd">Échap</span></button>
-    <button class="wc-btn" data-wc="minimize" title="Réduire la fenêtre" aria-label="Réduire la fenêtre">${icon('minus', 16)}</button>
-    <button class="wc-btn wc-close" data-wc="close" title="Fermer PianoMaster (la séance en cours est enregistrée)" aria-label="Fermer PianoMaster (la séance en cours est enregistrée)">${icon('x', 16)}</button>`;
+  bar.innerHTML = `<button class="wc-btn wc-exit" data-wc="exit" title="${tx`Quitter le plein écran (Échap ou F11)`}" aria-label="${tx`Quitter le plein écran (Échap ou F11)`}">${icon('minimize', 16)}<span>${tx`Quitter le plein écran`}</span><span class="kbd">${tx`Échap`}</span></button>
+    <button class="wc-btn" data-wc="minimize" title="${tx`Réduire la fenêtre`}" aria-label="${tx`Réduire la fenêtre`}">${icon('minus', 16)}</button>
+    <button class="wc-btn wc-close" data-wc="close" title="${tx`Fermer PianoMaster (la séance en cours est enregistrée)`}" aria-label="${tx`Fermer PianoMaster (la séance en cours est enregistrée)`}">${icon('x', 16)}</button>`;
   bar.onclick = (e) => {
     const b = e.target.closest('[data-wc]');
     if (!b) return;
@@ -471,7 +471,7 @@ function setupWindowControls() {
 /** Barre du mode immersif : toujours un moyen visible d'en sortir ; la page Lecture y ajoute pause / reprise / arrêt. */
 function setupImmersiveBar() {
   const bar = document.getElementById('immersive-bar');
-  bar.innerHTML = `<button class="ib-btn ib-exit" data-ib="exit" title="Quitter le mode immersif (Échap)" aria-label="Quitter le mode immersif (Échap)">${icon('eye', 16)}<span>Quitter le mode immersif</span><span class="kbd">Échap</span></button><span class="ib-slot" data-ib-slot></span>`;
+  bar.innerHTML = `<button class="ib-btn ib-exit" data-ib="exit" title="${tx`Quitter le mode immersif (Échap)`}" aria-label="${tx`Quitter le mode immersif (Échap)`}">${icon('eye', 16)}<span>${tx`Quitter le mode immersif`}</span><span class="kbd">${tx`Échap`}</span></button><span class="ib-slot" data-ib-slot></span>`;
   bar.querySelector('[data-ib="exit"]').onclick = () => ctx.setLayout({ immersive: false });
   ctx.immersiveSlot = () => bar.querySelector('[data-ib-slot]');
 }
@@ -481,21 +481,21 @@ async function renderProfile() {
   const { profiles, activeId } = await api('profiles:list');
   const p = profiles.find((x) => x.id === activeId) || profiles[0];
   ctx.profile = p;
-  document.getElementById('profile-chip').innerHTML = `<span class="avatar" style="background:${esc(p.color)}33">${esc(p.avatar)}</span><span class="pc-text"><span>${esc(p.name)}</span><small>Profil actif</small></span>`;
+  document.getElementById('profile-chip').innerHTML = `<span class="avatar" style="background:${esc(p.color)}33">${esc(p.avatar)}</span><span class="pc-text"><span>${esc(p.name)}</span>${tx`<small>Profil actif</small>`}</span>`;
 }
 
 const AVATARS = ['🎹', '🎵', '🎼', '🎶', '🌟', '🦊', '🐱', '🐼', '🚀', '🌈', '🎧', '👩‍🎓', '👨‍🎓', '🧒', '👵'];
 async function profileDialog() {
   const { profiles, activeId } = await api('profiles:list');
   const byId = Object.fromEntries(profiles.map((p) => [p.id, p]));
-  const body = el(`<div class="col">${profiles.map((p) => `<div class="piece-mini" data-id="${p.id}"><span class="avatar" style="background:${esc(p.color)}33">${esc(p.avatar)}</span><div class="grow"><div class="t">${esc(p.name)}${p.has_pin ? ` <span title="Protégé par un code">${icon('lock', 12)}</span>` : ''}</div><div class="s">${p.id === activeId ? 'Profil actif' : 'Cliquer pour utiliser ce profil'}</div></div>${p.id === activeId ? icon('check', 18) : ''}
-      <button class="icon-btn sm" data-pin="${p.id}" title="${p.has_pin ? 'Modifier ou retirer le code' : 'Protéger par un code'}" aria-label="${p.has_pin ? 'Modifier ou retirer le code' : 'Protéger par un code'}">${icon(p.has_pin ? 'lock' : 'unlock', 15)}</button>${profiles.length > 1 ? `<button class="icon-btn sm" data-del="${p.id}" title="Supprimer" aria-label="Supprimer">${icon('trash', 15)}</button>` : ''}</div>`).join('')}
-    <hr class="sep"><strong>Nouveau profil</strong><div class="row"><input class="input" style="flex:1" placeholder="Prénom (ex. Léa, Professeur, Concert…)" data-name><select class="select" data-av>${AVATARS.map((a) => `<option>${a}</option>`).join('')}</select><button class="btn primary" data-create>${icon('plus', 16)}Créer</button></div>
-    <p class="faint" style="font-size:.88em">Chaque profil a ses propres paramètres, statistiques, progression, récompenses, examens, défis et compositions. Le code facultatif évite d'ouvrir le profil de quelqu'un d'autre par erreur ; ce n'est pas un chiffrement : les données restent enregistrées sur cet ordinateur.</p></div>`);
-  const m = modal({ title: 'Profils', icon: 'user', body });
-  const askPin = (title, label = 'Code du profil') => new Promise((resolve) => modal({
+  const body = el(`<div class="col">${profiles.map((p) => `<div class="piece-mini" data-id="${p.id}"><span class="avatar" style="background:${esc(p.color)}33">${esc(p.avatar)}</span><div class="grow"><div class="t">${esc(p.name)}${p.has_pin ? ` <span title="${tx`Protégé par un code`}">${icon('lock', 12)}</span>` : ''}</div><div class="s">${p.id === activeId ? tx('Profil actif') : tx('Cliquer pour utiliser ce profil')}</div></div>${p.id === activeId ? icon('check', 18) : ''}
+      <button class="icon-btn sm" data-pin="${p.id}" title="${p.has_pin ? tx('Modifier ou retirer le code') : tx('Protéger par un code')}" aria-label="${p.has_pin ? tx('Modifier ou retirer le code') : tx('Protéger par un code')}">${icon(p.has_pin ? 'lock' : 'unlock', 15)}</button>${profiles.length > 1 ? `<button class="icon-btn sm" data-del="${p.id}" title="${tx`Supprimer`}" aria-label="${tx`Supprimer`}">${icon('trash', 15)}</button>` : ''}</div>`).join('')}
+    <hr class="sep">${tx`<strong>Nouveau profil</strong>`}<div class="row"><input class="input" style="flex:1" placeholder="${tx`Prénom (ex. Léa, Professeur, Concert…)`}" data-name><select class="select" data-av>${AVATARS.map((a) => `<option>${a}</option>`).join('')}</select><button class="btn primary" data-create>${icon('plus', 16)}${tx`Créer`}</button></div>
+    <p class="faint" style="font-size:.88em">${tx`Chaque profil a ses propres paramètres, statistiques, progression, récompenses, examens, défis et compositions. Le code facultatif évite d'ouvrir le profil de quelqu'un d'autre par erreur ; ce n'est pas un chiffrement : les données restent enregistrées sur cet ordinateur.`}</p></div>`);
+  const m = modal({ title: tx('Profils'), icon: 'user', body });
+  const askPin = (title, label = tx('Code du profil')) => new Promise((resolve) => modal({
     title, icon: 'lock', body: `<label class="field">${esc(label)}<input class="input" type="password" inputmode="numeric" autocomplete="off" maxlength="8" data-pin-input></label>`,
-    actions: [{ label: 'Annuler', kind: 'ghost', value: null }, { label: 'Valider', kind: 'primary', run: (b) => b.querySelector('[data-pin-input]').value }],
+    actions: [{ label: tx('Annuler'), kind: 'ghost', value: null }, { label: tx('Valider'), kind: 'primary', run: (b) => b.querySelector('[data-pin-input]').value }],
     onClose: (v) => resolve(v),
   }));
   body.onclick = async (e) => {
@@ -504,21 +504,21 @@ async function profileDialog() {
       if (pinBtn) {
         e.stopPropagation();
         const p = byId[Number(pinBtn.dataset.pin)];
-        const current = p.has_pin ? await askPin(`Code actuel de « ${p.name} »`) : null;
+        const current = p.has_pin ? await askPin(tx`Code actuel de « ${p.name} »`) : null;
         if (p.has_pin && current == null) return;
-        const pin = await askPin(p.has_pin ? 'Nouveau code' : `Protéger « ${p.name} »`, '4 à 8 chiffres (laisser vide pour retirer le code)');
+        const pin = await askPin(p.has_pin ? tx('Nouveau code') : tx`Protéger « ${p.name} »`, tx('4 à 8 chiffres (laisser vide pour retirer le code)'));
         if (pin == null) return;
         await api('profiles:setPin', p.id, { pin: pin.trim(), current });
         m.close();
-        toast(pin.trim() ? 'Code enregistré.' : 'Code retiré.', { kind: 'success' });
+        toast(pin.trim() ? tx('Code enregistré.') : tx('Code retiré.'), { kind: 'success' });
         return profileDialog();
       }
       const del = e.target.closest('[data-del]');
       if (del) {
         e.stopPropagation();
         const p = byId[Number(del.dataset.del)];
-        if (!(await confirmDialog('Supprimer le profil', `Le profil « ${esc(p.name)} » et toutes ses données (statistiques, progression, récompenses, compositions) seront supprimés. Une sauvegarde de la base est conseillée avant (Paramètres › Sauvegardes).`, { okLabel: 'Supprimer', danger: true }))) return;
-        const pin = p.has_pin ? await askPin('Code du profil à supprimer') : null;
+        if (!(await confirmDialog(tx('Supprimer le profil'), tx`Le profil « ${esc(p.name)} » et toutes ses données (statistiques, progression, récompenses, compositions) seront supprimés. Une sauvegarde de la base est conseillée avant (Paramètres › Sauvegardes).`, { okLabel: tx('Supprimer'), danger: true }))) return;
+        const pin = p.has_pin ? await askPin(tx('Code du profil à supprimer')) : null;
         if (p.has_pin && pin == null) return;
         await api('profiles:delete', p.id, pin);
         m.close();
@@ -527,18 +527,18 @@ async function profileDialog() {
       }
       if (e.target.closest('[data-create]')) {
         const name = body.querySelector('[data-name]').value.trim();
-        if (!name) return toast('Indiquez un nom de profil.', { kind: 'warning' });
+        if (!name) return toast(tx('Indiquez un nom de profil.'), { kind: 'warning' });
         const id = await api('profiles:create', { name, avatar: body.querySelector('[data-av]').value, color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6' });
         await api('profiles:select', id);
         m.close();
         await switchedProfile();
-        toast(`Profil « ${name} » créé.`, { kind: 'success' });
+        toast(tx`Profil « ${name} » créé.`, { kind: 'success' });
         return;
       }
       const row = e.target.closest('[data-id]');
       if (row && Number(row.dataset.id) !== activeId) {
         const p = byId[Number(row.dataset.id)];
-        const pin = p.has_pin ? await askPin(`Code de « ${p.name} »`) : null;
+        const pin = p.has_pin ? await askPin(tx`Code de « ${p.name} »`) : null;
         if (p.has_pin && pin == null) return;
         await api('profiles:select', p.id, pin);
         m.close();
@@ -608,7 +608,7 @@ async function start() {
   // menu masqué : le bouton le réaffiche ; sinon il le réduit / l'agrandit
   // 2.2 — petite fenêtre (≤ 1100 px) : menu réduit aux icônes automatiquement (styles.css) ; le bouton l'ouvre ou le
   // referme alors temporairement, sans modifier le réglage « menu réduit » de l'utilisateur
-  const narrow = window.matchMedia('(max-width: 1100px)');
+  const narrow = window.matchMedia(tx('(max-width: 1100px)'));
   narrow.addEventListener?.('change', () => { document.getElementById('app').classList.remove('force-expanded'); updateNavFade(); });
   collapse.onclick = () => {
     if (ctx.layout?.navHidden || ctx.layout?.immersive) return ctx.setLayout({ navHidden: false, immersive: false });
@@ -672,7 +672,7 @@ async function start() {
     if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) {
       if (e.code === sc.toggleNav) { e.preventDefault(); ctx.setLayout({ navHidden: !(ctx.layout.navHidden || ctx.layout.immersive), immersive: false }); return; }
       if (e.code === sc.immersive) { e.preventDefault(); ctx.toggleLayout('immersive'); return; }
-      if (e.code === sc.mute) { e.preventDefault(); ctx.patchSettings({ 'audio.muted': !ctx.settings.audio.muted }).then(() => toast(ctx.settings.audio.muted ? 'Son coupé' : 'Son rétabli', { timeout: 1500 })); return; }
+      if (e.code === sc.mute) { e.preventDefault(); ctx.patchSettings({ 'audio.muted': !ctx.settings.audio.muted }).then(() => toast(ctx.settings.audio.muted ? tx('Son coupé') : tx('Son rétabli'), { timeout: 1500 })); return; }
     }
     ctx.page?.onKey?.(e, 'down');
   };
@@ -685,7 +685,7 @@ async function start() {
   window.addEventListener('keyup', onKeyUp);
   installA11y();
   // préférences de Windows modifiées pendant l'utilisation (mode sombre du thème automatique, moins d'animations)
-  for (const q of ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: reduce)']) window.matchMedia?.(q).addEventListener?.('change', () => ctx.applySettings());
+  for (const q of [tx('(prefers-color-scheme: dark)'), tx('(prefers-reduced-motion: reduce)')]) window.matchMedia?.(q).addEventListener?.('change', () => ctx.applySettings());
   // second écran interactif : ses touches de clavier suivent exactement le même chemin que celles de cet écran ;
   // touches cliquées et commandes de lecture vont à la page en cours (le lecteur)
   window.pm.onMirrorInput?.((m) => {
@@ -703,20 +703,20 @@ async function start() {
   if (info.candidate) {
     const badge = document.createElement('div');
     badge.className = 'candidate-badge';
-    badge.textContent = `Version d'essai ${info.version}`;
+    badge.textContent = tx`Version d'essai ${info.version}`;
     const extra = document.createElement('span');
     extra.className = 'cb-extra';
-    extra.textContent = ' · données séparées';
+    extra.textContent = tx(' · données séparées');
     badge.append(extra);
-    badge.title = `Dossier des données de cette version d'essai : ${info.dataDir}`;
+    badge.title = tx`Dossier des données de cette version d'essai : ${info.dataDir}`;
     // dans la barre de titre, avant la recherche (2.2 : superposé au centre de l'écran, il masquait le champ de recherche)
     const searchWrap = document.getElementById('global-search-wrap');
     if (searchWrap) searchWrap.before(badge); else document.body.appendChild(badge);
-    document.title = `PianoMaster ${info.version} (version d'essai)`;
+    document.title = tx`PianoMaster ${info.version} (version d'essai)`;
   }
-  if (info.settingsRecovered) toast('Vos paramètres étaient illisibles : les valeurs par défaut ont été rétablies (ancien fichier conservé).', { kind: 'warning', timeout: 9000 });
-  if (info.dbRecovered) toast('La base de données était endommagée : une base neuve a été créée (ancienne conservée). Vous pouvez restaurer une sauvegarde dans Paramètres › Sauvegardes.', { kind: 'warning', timeout: 12000 });
-  if (info.restored) toast('Sauvegarde restaurée avec succès.', { kind: 'success' });
+  if (info.settingsRecovered) toast(tx('Vos paramètres étaient illisibles : les valeurs par défaut ont été rétablies (ancien fichier conservé).'), { kind: 'warning', timeout: 9000 });
+  if (info.dbRecovered) toast(tx('La base de données était endommagée : une base neuve a été créée (ancienne conservée). Vous pouvez restaurer une sauvegarde dans Paramètres › Sauvegardes.'), { kind: 'warning', timeout: 12000 });
+  if (info.restored) toast(tx('Sauvegarde restaurée avec succès.'), { kind: 'success' });
 
   await navigate('home');
   if (!ctx.settings.general.welcomeDone) welcome();
@@ -727,7 +727,7 @@ window.addEventListener('unhandledrejection', (e) => api('app:log', 'ERROR', 'Pr
 
 // Double écran : la même page sert d'affichage élève (fenêtre secondaire), sans menus ni MIDI ni son.
 if (new URLSearchParams(location.search).get('view') === 'student') {
-  import('./student.js').then((m) => m.startStudent()).catch((e) => { document.body.textContent = `Affichage élève impossible : ${friendlyError(e)}`; });
+  import('./student.js').then((m) => m.startStudent()).catch((e) => { document.body.textContent = tx`Affichage élève impossible : ${friendlyError(e)}`; });
 } else {
   // Fermeture demandée (bouton, Alt+F4…) : la page en cours enregistre son travail (séance de lecture) avant.
   window.pm.onBeforeClose?.(async () => {
@@ -740,7 +740,7 @@ if (new URLSearchParams(location.search).get('view') === 'student') {
     }
   });
   start().catch((e) => {
-    document.getElementById('view').innerHTML = `<div class="page"><div class="empty"><h3>Démarrage impossible</h3><p>${esc(friendlyError(e))}</p></div></div>`;
+    document.getElementById('view').innerHTML = `<div class="page"><div class="empty"><h3>${tx`Démarrage impossible`}</h3><p>${esc(friendlyError(e))}</p></div></div>`;
   });
 }
 

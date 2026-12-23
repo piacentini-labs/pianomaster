@@ -33,7 +33,7 @@
   "UI/MainWindow/pages/player.js | MODES.map((m) => `<button data-mode=\"${m.id}\" title=\"${esc(m.help)}\" aria-label=\"${m.label}\">${icon(m.icon, 15)}<span class=\"mode-label\">${m.label}</s",
   "UI/MainWindow/pages/player.js | Object.entries(TOLERANCES).map(([k, t]) => `<option value=\"${k}\" ${cs.learning.tolerance === k ? 'selected' : ''}>${t.label}</option>`).join('')",
   "UI/MainWindow/pages/player.js | devs.length ? esc(devs.map((d) => d.name).join(', ')) : 'Aucun clavier MIDI'",
-  "UI/MainWindow/pages/player.js | ex.finished && !placement && !ex.runPassed ? `<p style=\"margin:0\">Les épreuves réussies sont conservées. ${remaining.length ? `Il reste à réussir : ${",
+  "UI/MainWindow/pages/player.js | ex.finished && !placement && !ex.runPassed ? `<p style=\"margin:0\">${`Les épreuves réussies sont conservées. ${remaining.length ? `Il reste à réussir :",
   "UI/MainWindow/pages/player.js | h.label",
   "UI/MainWindow/pages/player.js | m.label",
   "UI/MainWindow/pages/player.js | remaining.length ? `Il reste à réussir : ${esc(remaining.map((x) => x.skill || x.title).join(', '))}. Le prochain passage ne proposera que ${remaining",

@@ -12,9 +12,11 @@
 // Recette : build(synth, ctx, v) avec v = { pitch, f, vn (vélocité 0–1), t, out (gain de la voix, enveloppe à régler),
 // oscs (toute source démarrée y est ajoutée : elle sera arrêtée au relâchement), voice (releaseTau), peak, register }.
 
+import { tx } from '../../Core/I18n/i18n.js';
+
 export const FAMILIES = [
-  ['pianos', 'Pianos'], ['claviers', 'Claviers anciens et orgues'], ['cordes', 'Cordes'], ['percussions', 'Percussions mélodiques'],
-  ['voix', 'Voix et nappes'], ['synthes', 'Synthétiseurs et basse'],
+  ['pianos', tx('Pianos')], ['claviers', tx('Claviers anciens et orgues')], ['cordes', tx('Cordes')], ['percussions', tx('Percussions mélodiques')],
+  ['voix', tx('Voix et nappes')], ['synthes', tx('Synthétiseurs et basse')],
 ];
 
 const RECIPES = new Map();
@@ -22,7 +24,7 @@ export const INSTRUMENTS = [];
 
 /** Ajoute un instrument. `available` (facultatif) : faux tant que la ressource nécessaire manque (il n'est pas proposé). */
 export function registerInstrument({ id, label, family, desc = '', build, available = () => true }) {
-  if (!id || typeof build !== 'function') throw new Error('Instrument invalide.');
+  if (!id || typeof build !== 'function') throw new Error(tx('Instrument invalide.'));
   const i = INSTRUMENTS.findIndex((x) => x.id === id);
   const entry = { id, label, family, desc, available };
   if (i >= 0) INSTRUMENTS[i] = entry; else INSTRUMENTS.push(entry);
@@ -102,12 +104,12 @@ function piano(synth, ctx, v, { harpsi = false, bright = 1 } = {}) {
   v.oscs.push(n);
 }
 
-registerInstrument({ id: 'piano', label: 'Piano de concert', family: 'pianos', desc: 'Le son de référence.', build: (s, c, v) => piano(s, c, v) });
-registerInstrument({ id: 'piano-doux', label: 'Piano doux', family: 'pianos', desc: 'Plus feutré, pour travailler tard ou au casque.', build: (s, c, v) => piano(s, c, v, { bright: 0.55 }) });
-registerInstrument({ id: 'piano-brillant', label: 'Piano brillant', family: 'pianos', desc: 'Attaque plus claire, qui ressort mieux.', build: (s, c, v) => piano(s, c, v, { bright: 1.6 }) });
+registerInstrument({ id: 'piano', label: tx('Piano de concert'), family: 'pianos', desc: tx('Le son de référence.'), build: (s, c, v) => piano(s, c, v) });
+registerInstrument({ id: 'piano-doux', label: tx('Piano doux'), family: 'pianos', desc: tx('Plus feutré, pour travailler tard ou au casque.'), build: (s, c, v) => piano(s, c, v, { bright: 0.55 }) });
+registerInstrument({ id: 'piano-brillant', label: tx('Piano brillant'), family: 'pianos', desc: tx('Attaque plus claire, qui ressort mieux.'), build: (s, c, v) => piano(s, c, v, { bright: 1.6 }) });
 
 registerInstrument({
-  id: 'epiano', label: 'Piano électrique', family: 'pianos', desc: 'Son rond et chaleureux des années 1970.',
+  id: 'epiano', label: tx('Piano électrique'), family: 'pianos', desc: tx('Son rond et chaleureux des années 1970.'),
   build(synth, ctx, v) {
     const { f, vn, t, out, peak, register } = v;
     const carrier = ctx.createOscillator();
@@ -131,10 +133,10 @@ registerInstrument({
   },
 });
 
-registerInstrument({ id: 'harpsichord', label: 'Clavecin', family: 'claviers', desc: 'Cordes pincées, son baroque.', build: (s, c, v) => piano(s, c, v, { harpsi: true }) });
+registerInstrument({ id: 'harpsichord', label: tx('Clavecin'), family: 'claviers', desc: tx('Cordes pincées, son baroque.'), build: (s, c, v) => piano(s, c, v, { harpsi: true }) });
 
 registerInstrument({
-  id: 'organ', label: 'Orgue', family: 'claviers', desc: 'Son tenu tant que la touche est enfoncée.',
+  id: 'organ', label: tx('Orgue'), family: 'claviers', desc: tx('Son tenu tant que la touche est enfoncée.'),
   build(synth, ctx, v) {
     const { t, out, peak } = v;
     osc(ctx, v, { wave: synth.wave('organ', [0, 1, 0.8, 0.1, 0.55, 0.05, 0.35, 0, 0.3, 0, 0, 0, 0.15]), dest: out });
@@ -147,7 +149,7 @@ registerInstrument({
 
 // ——— Cordes ———
 registerInstrument({
-  id: 'strings', label: 'Ensemble de cordes', family: 'cordes', desc: 'Violons et altos : attaque douce, vibrato.',
+  id: 'strings', label: tx('Ensemble de cordes'), family: 'cordes', desc: tx('Violons et altos : attaque douce, vibrato.'),
   build(synth, ctx, v) {
     const { f, t, out, peak, vn } = v;
     const flt = lowpass(ctx, Math.min(7000, f * (4 + 3 * vn)), out, 0.5);
@@ -190,7 +192,7 @@ function pluckBuffer(synth, ctx, f, seconds) {
 }
 
 registerInstrument({
-  id: 'guitar', label: 'Guitare (nylon)', family: 'cordes', desc: 'Corde pincée, son naturel qui s\'éteint doucement.',
+  id: 'guitar', label: tx('Guitare (nylon)'), family: 'cordes', desc: tx('Corde pincée, son naturel qui s\'éteint doucement.'),
   build(synth, ctx, v) {
     const { f, t, out, peak, register } = v;
     const src = ctx.createBufferSource();
@@ -232,13 +234,13 @@ function mallet(ctx, v, { partial, partialGain, partialDecay, tau, tremolo = 0 }
   g.linearRampToValueAtTime(peak * 0.9, t + 0.003);
   g.setTargetAtTime(0, t + 0.01, tau);
 }
-registerInstrument({ id: 'vibraphone', label: 'Vibraphone', family: 'percussions', desc: 'Lames de métal, son long qui ondule.', build: (s, c, v) => { mallet(c, v, { partial: 4, partialGain: 0.25, partialDecay: 0.12, tau: 1.2 + 1.2 * (1 - v.register), tremolo: 0.28 }); v.voice.releaseTau = 0.25; } });
-registerInstrument({ id: 'marimba', label: 'Marimba', family: 'percussions', desc: 'Lames de bois, son court et boisé.', build: (s, c, v) => { mallet(c, v, { partial: 4, partialGain: 0.5, partialDecay: 0.03, tau: 0.22 + 0.35 * (1 - v.register) }); v.voice.releaseTau = 0.06; } });
-registerInstrument({ id: 'musicbox', label: 'Boîte à musique', family: 'percussions', desc: 'Petit son cristallin, idéal pour les enfants.', build: (s, c, v) => { mallet(c, v, { partial: 2.76, partialGain: 0.35, partialDecay: 0.25, tau: 0.55 }); v.voice.releaseTau = 0.2; } });
+registerInstrument({ id: 'vibraphone', label: tx('Vibraphone'), family: 'percussions', desc: tx('Lames de métal, son long qui ondule.'), build: (s, c, v) => { mallet(c, v, { partial: 4, partialGain: 0.25, partialDecay: 0.12, tau: 1.2 + 1.2 * (1 - v.register), tremolo: 0.28 }); v.voice.releaseTau = 0.25; } });
+registerInstrument({ id: 'marimba', label: tx('Marimba'), family: 'percussions', desc: tx('Lames de bois, son court et boisé.'), build: (s, c, v) => { mallet(c, v, { partial: 4, partialGain: 0.5, partialDecay: 0.03, tau: 0.22 + 0.35 * (1 - v.register) }); v.voice.releaseTau = 0.06; } });
+registerInstrument({ id: 'musicbox', label: tx('Boîte à musique'), family: 'percussions', desc: tx('Petit son cristallin, idéal pour les enfants.'), build: (s, c, v) => { mallet(c, v, { partial: 2.76, partialGain: 0.35, partialDecay: 0.25, tau: 0.55 }); v.voice.releaseTau = 0.2; } });
 
 // ——— Voix et nappes ———
 registerInstrument({
-  id: 'pad', label: 'Nappe douce', family: 'voix', desc: 'Son enveloppant qui monte lentement.',
+  id: 'pad', label: tx('Nappe douce'), family: 'voix', desc: tx('Son enveloppant qui monte lentement.'),
   build(synth, ctx, v) {
     const { f, t, out, peak } = v;
     const flt = lowpass(ctx, Math.min(6000, f * 4), out, 0.7);
@@ -250,7 +252,7 @@ registerInstrument({
   },
 });
 registerInstrument({
-  id: 'choir', label: 'Chœur « Aah »', family: 'voix', desc: 'Voix chantées sur la voyelle « a ».',
+  id: 'choir', label: tx('Chœur « Aah »'), family: 'voix', desc: tx('Voix chantées sur la voyelle « a ».'),
   build(synth, ctx, v) {
     const { t, out, peak } = v;
     const mix = ctx.createGain();
@@ -278,7 +280,7 @@ registerInstrument({
 
 // ——— Synthétiseurs et basse ———
 registerInstrument({
-  id: 'lead', label: 'Synthé solo', family: 'synthes', desc: 'Son électronique net, pour les mélodies.',
+  id: 'lead', label: tx('Synthé solo'), family: 'synthes', desc: tx('Son électronique net, pour les mélodies.'),
   build(synth, ctx, v) {
     const { f, t, out, peak, vn } = v;
     const flt = ctx.createBiquadFilter();
@@ -296,7 +298,7 @@ registerInstrument({
   },
 });
 registerInstrument({
-  id: 'bass', label: 'Basse électrique', family: 'synthes', desc: 'Son grave et rond, joué aux doigts.',
+  id: 'bass', label: tx('Basse électrique'), family: 'synthes', desc: tx('Son grave et rond, joué aux doigts.'),
   build(synth, ctx, v) {
     const { f, t, out, peak, vn } = v;
     const flt = ctx.createBiquadFilter();

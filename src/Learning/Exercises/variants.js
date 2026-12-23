@@ -13,6 +13,7 @@
 //   - est reproductible avec une graine fournie (tests, comparaison), variée sinon.
 // La banque n'est pas « infinie » : elle est finie, extensible (ajouter des motifs, des formes) et renouvelée.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { normalizeSpec, FIVE_PATTERNS, SCALE_SHAPES, ARPEGGIO_SHAPES, readingPool } from './generator.js';
 
 export const VARIANT_RULES = Object.freeze({
@@ -76,16 +77,16 @@ export function variantBank(spec, rules = VARIANT_RULES) {
   if (SEEDED.has(s.type)) {
     const base = hash(fam);
     const seeds = Array.from({ length: rules.seedBank }, (_, k) => ((base + k * 7919) % 99991) + 1);
-    const out = seeds.map((seed, k) => ({ key: `serie:${seed}`, label: `série ${k + 1}`, fields: { seed, motifs: false } }));
+    const out = seeds.map((seed, k) => ({ key: `serie:${seed}`, label: tx`série ${k + 1}`, fields: { seed, motifs: false } }));
     if (s.type === 'reading' && new Set(readingPool(s)).size >= 3) {
       for (let k = 0; k < rules.motifBank; k++) {
         const seed = ((base + 104729 + k * 6113) % 99991) + 1;
-        out.push({ key: `motifs:${seed}`, label: `motifs mélodiques ${k + 1}`, fields: { seed, motifs: true } });
+        out.push({ key: `motifs:${seed}`, label: tx`motifs mélodiques ${k + 1}`, fields: { seed, motifs: true } });
       }
     }
     return out;
   }
-  return [{ key: 'unique', label: 'forme unique', fields: {} }];
+  return [{ key: 'unique', label: tx('forme unique'), fields: {} }];
 }
 
 /** Variantes déjà faites d'une famille, des plus récentes aux plus anciennes (séances : récentes d'abord). */
@@ -133,8 +134,8 @@ function rank(recent, key) { const i = recent.indexOf(key); return i < 0 ? Infin
 /** Texte affiché quand la banque de variantes est limitée ou renouvelée (jamais de répétition sans avertissement). */
 export function variantNotice(choice) {
   if (!choice) return '';
-  if (choice.limited) return 'Cet exercice n\'existe que sous une forme : il est identique à la fois précédente.';
-  if (choice.renewal) return `Vous avez déjà fait récemment les ${choice.bankSize} variantes de cet exercice : la plus ancienne revient.`;
+  if (choice.limited) return tx('Cet exercice n\'existe que sous une forme : il est identique à la fois précédente.');
+  if (choice.renewal) return tx`Vous avez déjà fait récemment les ${choice.bankSize} variantes de cet exercice : la plus ancienne revient.`;
   return '';
 }
 

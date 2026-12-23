@@ -3,6 +3,7 @@
 // enregistrées dans les paramètres du profil et modifiables ensuite. Fin : point de départ conseillé, expliqué, et
 // toujours la possibilité de commencer au niveau Découverte.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { icon } from '../Icons/icons.js';
 import { esc, modal } from './ui.js';
 import { ONBOARDING_QUESTIONS, onboardingRecommendation } from '../../Learning/Progression/onboarding.js';
@@ -12,7 +13,7 @@ export function onboardingDialog(ctx, { first = false, signature = '', onName = 
   const steps = [...(first ? ['name'] : []), ...ONBOARDING_QUESTIONS.map((q) => q.key), 'result'];
   let i = 0;
   let name = '';
-  const m = modal({ title: first ? 'Bienvenue !' : 'Profil d\'apprentissage', icon: 'sparkles', wide: true, body: '<div data-ob></div>', onClose: () => finish(false) });
+  const m = modal({ title: first ? tx('Bienvenue !') : tx('Profil d\'apprentissage'), icon: 'sparkles', wide: true, body: '<div data-ob></div>', onClose: () => finish(false) });
   const box = m.body.querySelector('[data-ob]');
   let finished = false;
   async function finish(navigateTo) {
@@ -32,10 +33,10 @@ export function onboardingDialog(ctx, { first = false, signature = '', onName = 
     box.onclick = null; // gestionnaire propre à l'écran final
 
     if (step === 'name') {
-      box.innerHTML = `${dots()}<p>Bienvenue dans <strong>PianoMaster</strong>, votre professeur de piano personnel.<br><span class="faint">${esc(signature)}</span></p>
-        <p class="muted">Quelques questions facultatives permettent de vous proposer un point de départ adapté. Vous pouvez passer chaque question et tout modifier plus tard (Paramètres › Profil d'apprentissage). Aucun examen n'est imposé.</p>
-        <label class="field">Votre prénom (facultatif)<input class="input" data-name placeholder="Moi" value="${esc(name)}"></label>
-        <div class="row" style="margin-top:14px"><button class="btn ghost" data-skipall>Passer l'accueil</button><span class="spacer"></span><button class="btn primary" data-next>Continuer${icon('chevronRight', 15)}</button></div>`;
+      box.innerHTML = `${dots()}<p>${tx`Bienvenue dans <strong>PianoMaster</strong>, votre professeur de piano personnel.<br>`}<span class="faint">${esc(signature)}</span></p>
+        <p class="muted">${tx`Quelques questions facultatives permettent de vous proposer un point de départ adapté. Vous pouvez passer chaque question et tout modifier plus tard (Paramètres › Profil d'apprentissage). Aucun examen n'est imposé.`}</p>
+        <label class="field">${tx`Votre prénom (facultatif)`}<input class="input" data-name placeholder="${tx`Moi`}" value="${esc(name)}"></label>
+        <div class="row" style="margin-top:14px"><button class="btn ghost" data-skipall>${tx`Passer l'accueil`}</button><span class="spacer"></span><button class="btn primary" data-next>${tx`Continuer`}${icon('chevronRight', 15)}</button></div>`;
       box.querySelector('[data-name]').focus();
       return;
     }
@@ -44,10 +45,10 @@ export function onboardingDialog(ctx, { first = false, signature = '', onName = 
       box.innerHTML = `${dots()}<h3 style="margin:0 0 6px;display:flex;align-items:center;gap:8px">${icon('target', 18)}${esc(rec.title)}</h3>
         ${rec.reasons.map((r) => `<p>${esc(r)}</p>`).join('')}
         ${rec.notes.length ? `<ul class="muted">${rec.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-        ${rec.dailyGoal ? `<p class="faint">Objectif quotidien enregistré : ${rec.dailyGoal} minutes (modifiable dans Paramètres › Statistiques).</p>` : ''}
+        ${rec.dailyGoal ? `<p class="faint">${tx`Objectif quotidien enregistré : ${rec.dailyGoal} minutes (modifiable dans Paramètres › Statistiques).`}</p>` : ''}
         <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn primary" data-go="primary">${icon('play', 15)}${esc(rec.primary.label)}</button>
         ${rec.others.map((o, k) => `<button class="btn" data-go="${k}">${esc(o.label)}</button>`).join('')}
-        <span class="spacer"></span><button class="btn ghost" data-back>${icon('chevronLeft', 15)}Retour</button></div>`;
+        <span class="spacer"></span><button class="btn ghost" data-back>${icon('chevronLeft', 15)}${tx`Retour`}</button></div>`;
       box.onclick = (e) => {
         if (e.target.closest('[data-back]')) { i--; return render(); }
         const g = e.target.closest('[data-go]');
@@ -62,9 +63,9 @@ export function onboardingDialog(ctx, { first = false, signature = '', onName = 
     const selected = q.multi ? new Set(cur.split(',').filter(Boolean)) : new Set([cur]);
     box.innerHTML = `${dots()}<h3 style="margin:0 0 10px">${esc(q.title)}</h3>
       <div class="col" style="gap:8px">${q.options.map(([k, l]) => `<button class="btn ob-opt ${selected.has(k) ? 'on' : ''}" data-opt="${k}" style="justify-content:flex-start">${q.multi ? icon(selected.has(k) ? 'check' : 'plus', 15) : ''}${esc(l)}</button>`).join('')}</div>
-      ${step === 'midi' ? `<p class="faint" style="margin-top:8px">${ctx.devices.list().listening.length ? `${icon('usb', 13)} Clavier détecté : ${esc(ctx.devices.list().listening.map((d) => d.name).join(', '))}.` : 'Aucun clavier MIDI détecté pour l\'instant.'}</p>` : ''}
-      <div class="row" style="margin-top:14px"><button class="btn ghost" data-back ${i === 0 ? 'disabled' : ''}>${icon('chevronLeft', 15)}Retour</button><span class="spacer"></span>
-        <button class="btn ghost" data-skip>Passer</button>${q.multi ? `<button class="btn primary" data-next>Continuer${icon('chevronRight', 15)}</button>` : ''}</div>`;
+      ${step === 'midi' ? `<p class="faint" style="margin-top:8px">${ctx.devices.list().listening.length ? `${icon('usb', 13)} ${tx`Clavier détecté : ${esc(ctx.devices.list().listening.map((d) => d.name).join(', '))}.`}` : tx('Aucun clavier MIDI détecté pour l\'instant.')}</p>` : ''}
+      <div class="row" style="margin-top:14px"><button class="btn ghost" data-back ${i === 0 ? 'disabled' : ''}>${icon('chevronLeft', 15)}${tx`Retour`}</button><span class="spacer"></span>
+        <button class="btn ghost" data-skip>${tx`Passer`}</button>${q.multi ? `<button class="btn primary" data-next>${tx`Continuer`}${icon('chevronRight', 15)}</button>` : ''}</div>`;
   }
   box.addEventListener('click', (e) => {
     if (steps[i] === 'result') return;

@@ -2,6 +2,7 @@
 // Écriture progressive d'un enregistrement sur le disque. Pour un WAV, l'en-tête est mis à jour à chaque bloc écrit :
 // même en cas d'arrêt brutal (coupure, plantage), le fichier reste lisible jusqu'au dernier bloc reçu.
 
+import { tx } from '../Core/I18n/i18n.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -48,8 +49,8 @@ export function readWavInfo(file) {
 const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])$/i;
 
 export function uniqueFile(folder, name, ext) {
-  let clean = String(name || 'Enregistrement').replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120).replace(/[. ]+$/, '');
-  if (!clean || /^\.+$/.test(clean)) clean = 'Enregistrement';
+  let clean = String(name || tx('Enregistrement')).replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120).replace(/[. ]+$/, '');
+  if (!clean || /^\.+$/.test(clean)) clean = tx('Enregistrement');
   if (WINDOWS_RESERVED.test(clean)) clean = `_${clean}`;
   let file = path.join(folder, `${clean}${ext}`);
   for (let i = 2; fs.existsSync(file); i++) file = path.join(folder, `${clean} (${i})${ext}`);
@@ -60,7 +61,7 @@ export function uniqueFile(folder, name, ext) {
 // débordaient (RangeError de writeUInt32LE après l'écriture du bloc, message technique à l'arrêt, données au-delà de la
 // taille déclarée). La limite est alignée sur un échantillon complet (2.2).
 export const WAV_MAX_DATA_BYTES = 0xffffffff - 36;
-export const WAV_LIMIT_MESSAGE = 'Limite de 4 Go du format WAV atteinte : la suite de la séance n\'est pas enregistrée. Le fichier reste lisible jusqu\'à ce point.';
+export const WAV_LIMIT_MESSAGE = tx('Limite de 4 Go du format WAV atteinte : la suite de la séance n\'est pas enregistrée. Le fichier reste lisible jusqu\'à ce point.');
 
 export class RecordingFile {
   /** kind : 'wav' (données PCM 16 bits entrelacées) ou 'raw' (flux déjà encodé : WebM, MP4). */
@@ -78,7 +79,7 @@ export class RecordingFile {
   }
 
   append(chunk) {
-    if (this.fd == null) throw new Error('Enregistrement déjà terminé.');
+    if (this.fd == null) throw new Error(tx('Enregistrement déjà terminé.'));
     let buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk.buffer ? new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength) : chunk);
     if (!buf.length) return this.bytes;
     let full = false;

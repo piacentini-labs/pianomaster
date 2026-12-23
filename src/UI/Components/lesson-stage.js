@@ -6,6 +6,7 @@
 // sous-titres de la phrase lue ; en lecture automatique, il enchaîne les étapes et joue les démonstrations, puis
 // s'arrête à l'exercice. La position dans la leçon est mémorisée sur ce poste, par profil : on reprend où on s'était arrêté.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { icon } from '../Icons/icons.js';
 import { esc, toast } from './ui.js';
 import { KeyboardView } from './keyboard.js';
@@ -15,7 +16,7 @@ import { sentences } from '../../Learning/Course/slides.js';
 import { linkTerms, termsIn, termReminder, termById } from '../../Learning/Glossary/glossary.js';
 import { showTermCard, renderIllustration, recordTermCheck } from './term-card.js';
 import { pageOf } from '../../Learning/Course/registry.js';
-import { noteName, keyboardNotation } from '../../Piano/Notes/notes.js';
+import { noteName, keyboardNotation, TEXT_NOTATION, textNotation } from '../../Piano/Notes/notes.js';
 
 const KIND_ICON = { intro: 'info', explain: 'book', demo: 'volume', mistakes: 'alert', practice: 'target', recap: 'check' };
 const POS_KEY = 'pm.cours.position';
@@ -54,7 +55,7 @@ export function createLessonStage(host, ctx, o) {
   const view = () => (s().learning.lessonView === 'immersive' ? 'immersive' : 'split');
 
   host.innerHTML = `<div class="ls" data-ls>
-    <ol class="ls-steps" data-ls-steps aria-label="Étapes de la leçon"></ol>
+    <ol class="ls-steps" data-ls-steps aria-label="${tx`Étapes de la leçon`}"></ol>
     <div class="ls-body" data-ls-body>
       <div class="ls-text"><h3 class="ls-title" data-ls-title></h3><div class="ls-content explain" data-ls-content></div><div class="ls-extra" data-ls-extra></div></div>
       <figure class="ls-figure" data-ls-figure><div class="kv-host" data-ls-kb></div><figcaption data-ls-caption></figcaption><div class="row wrap ls-demo hidden" data-ls-demo></div></figure>
@@ -62,15 +63,15 @@ export function createLessonStage(host, ctx, o) {
     <div class="ls-term hidden" data-ls-term></div>
     <div class="ls-sub hidden" data-ls-sub aria-live="polite"></div>
     <div class="ls-controls">
-      <button class="btn" data-ls="prev">${icon('chevronLeft', 15)}Précédent</button>
+      <button class="btn" data-ls="prev">${icon('chevronLeft', 15)}${tx`Précédent`}</button>
       <div class="ls-voice">
-        <button class="btn" data-ls="voice" aria-pressed="false">${icon('volume', 15)}<span data-ls-voice-label>Écouter le professeur</span></button>
-        <button class="icon-btn" data-ls="replay" title="Réécouter cette étape depuis le début" aria-label="Réécouter cette étape">${icon('restart', 16)}</button>
-        <label class="ls-auto" title="Le professeur lit chaque étape, joue les démonstrations et passe à la suivante, jusqu'à l'exercice"><input type="checkbox" data-ls-auto ${auto() ? 'checked' : ''}> Lecture continue</label>
+        <button class="btn" data-ls="voice" aria-pressed="false">${icon('volume', 15)}<span data-ls-voice-label>${tx`Écouter le professeur`}</span></button>
+        <button class="icon-btn" data-ls="replay" title="${tx`Réécouter cette étape depuis le début`}" aria-label="${tx`Réécouter cette étape`}">${icon('restart', 16)}</button>
+        <label class="ls-auto" title="${tx`Le professeur lit chaque étape, joue les démonstrations et passe à la suivante, jusqu'à l'exercice`}"><input type="checkbox" data-ls-auto ${auto() ? 'checked' : ''}> ${tx`Lecture continue`}</label>
       </div>
       <span class="spacer"></span>
-      <div class="seg" data-ls-views aria-label="Présentation"><button data-view="split">Cours</button><button data-view="immersive">Illustration</button></div>
-      <button class="btn primary" data-ls="next">Suivant${icon('chevronRight', 15)}</button>
+      <div class="seg" data-ls-views aria-label="${tx`Présentation`}"><button data-view="split">${tx`Cours`}</button><button data-view="immersive">${tx`Illustration`}</button></div>
+      <button class="btn primary" data-ls="next">${tx`Suivant`}${icon('chevronRight', 15)}</button>
     </div>
   </div>`;
   const $ = (q) => host.querySelector(q);
@@ -81,7 +82,7 @@ export function createLessonStage(host, ctx, o) {
       if (!b) return;
       b.setAttribute('aria-pressed', state === 'speaking' ? 'true' : 'false');
       b.classList.toggle('playing', state === 'speaking');
-      $('[data-ls-voice-label]').textContent = state === 'speaking' ? 'Pause' : state === 'paused' ? 'Reprendre' : 'Écouter le professeur';
+      $('[data-ls-voice-label]').textContent = state === 'speaking' ? tx('Pause') : state === 'paused' ? tx('Reprendre') : tx('Écouter le professeur');
       b.querySelector('svg')?.replaceWith(document.createRange().createContextualFragment(icon(state === 'speaking' ? 'pause' : 'volume', 15)));
       if (state !== 'speaking' && state !== 'paused') $('[data-ls-sub]').classList.add('hidden');
     },
@@ -96,7 +97,7 @@ export function createLessonStage(host, ctx, o) {
   let currentSentences = [];
 
   function names(spec) {
-    const lang = s().general.noteNames === 'none' ? 'fr' : s().general.noteNames === 'both' ? 'fr' : s().general.noteNames;
+    const lang = s().general.noteNames === 'both' ? TEXT_NOTATION : textNotation(s().general.noteNames);
     const out = { ...(spec.texts || {}) };
     for (const p of spec.names || []) out[p] ??= noteName(p, { lang, octave: false });
     for (const p of spec.octaveNames || []) out[p] ??= noteName(p, { lang, octave: true, octaveStyle: s().general.octaveStyle });
@@ -125,9 +126,9 @@ export function createLessonStage(host, ctx, o) {
     });
     kb.setMarks(spec.marks || {});
     kb.setTexts(names(spec));
-    $('[data-ls-caption]').textContent = spec.caption || (slide.kind === 'demo' ? '' : 'Cliquez sur les touches pour les entendre.');
+    $('[data-ls-caption]').textContent = spec.caption || (slide.kind === 'demo' ? '' : tx('Cliquez sur les touches pour les entendre.'));
     if (slide.kind === 'demo') {
-      $('[data-ls-demo]').innerHTML = `<button class="btn primary" data-demo-play="1">${icon('play', 15)}Écouter</button><button class="btn" data-demo-play="0.6">${icon('play', 15)}Plus lentement</button>`;
+      $('[data-ls-demo]').innerHTML = `<button class="btn primary" data-demo-play="1">${icon('play', 15)}${tx`Écouter`}</button><button class="btn" data-demo-play="0.6">${icon('play', 15)}${tx`Plus lentement`}</button>`;
     }
   }
 
@@ -160,11 +161,11 @@ export function createLessonStage(host, ctx, o) {
     $('[data-ls-content]').innerHTML = linkTerms(slide.html);
     closeTerm();
     $('[data-ls-extra]').innerHTML = slide.kind === 'practice'
-      ? `<button class="btn primary" data-ls="practice">${icon('target', 15)}Aller à l'exercice</button>`
+      ? `<button class="btn primary" data-ls="practice">${icon('target', 15)}${tx`Aller à l'exercice`}</button>`
       : slide.kind === 'recap' && recapResult
-        ? `<p class="${recapResult.passed ? 'ok-text' : 'muted'}"><strong>${recapResult.passed ? 'Leçon validée' : 'Leçon pas encore validée'}</strong> — ${recapResult.score} % d'étapes réussies du premier coup.</p>
-           <div class="row wrap">${recapResult.passed && recapResult.hasNext ? `<button class="btn primary" data-a="nextlesson">Leçon suivante${icon('chevronRight', 15)}</button>` : ''}<button class="btn ${recapResult.passed ? '' : 'primary'}" data-ls="practice">${icon('restart', 15)}${recapResult.passed ? 'Refaire l\'exercice' : 'Retenter l\'exercice'}</button></div>`
-        : slide.kind === 'recap' ? '<p class="muted">Faites l\'exercice « À vous de jouer » pour valider la leçon.</p>' : '';
+        ? `<p class="${recapResult.passed ? 'ok-text' : 'muted'}">${tx`<strong>${recapResult.passed ? tx('Leçon validée') : tx('Leçon pas encore validée')}</strong> — ${recapResult.score} % d'étapes réussies du premier coup.`}</p>
+           <div class="row wrap">${recapResult.passed && recapResult.hasNext ? `<button class="btn primary" data-a="nextlesson">${tx`Leçon suivante`}${icon('chevronRight', 15)}</button>` : ''}<button class="btn ${recapResult.passed ? '' : 'primary'}" data-ls="practice">${icon('restart', 15)}${recapResult.passed ? tx('Refaire l\'exercice') : tx('Retenter l\'exercice')}</button></div>`
+        : slide.kind === 'recap' ? `<p class="muted">${tx`Faites l'exercice « À vous de jouer » pour valider la leçon.`}</p>` : '';
     renderFigure(slide);
     renderSteps();
     $('[data-ls="prev"]').disabled = index === 0;
@@ -182,7 +183,7 @@ export function createLessonStage(host, ctx, o) {
     for (const id of termsIn(`${slide.speech}`)) {
       if (out.length >= 2 || reminded.has(id) || termById(id).lesson === lesson.id) continue;
       reminded.add(id);
-      out.push(`Petit rappel. ${termReminder(id)}`);
+      out.push(tx`Petit rappel. ${termReminder(id)}`);
     }
     return out;
   }

@@ -1,17 +1,19 @@
 // PianoMaster — Application (processus principal Electron)
 // Démarrage, fenêtre, sécurité, accès MIDI, services (base, bibliothèque, sauvegardes, Knowledge Base) et canal IPC.
 
-import { i18n, t, resolveLanguage } from '../I18n/i18n.js';
+import { appRoot, pkg, portableDir, dataDir, personalDir, candidate, usesPersonalData, refused, languageFor } from './demarrage.js'; // en premier : fixe la langue
+import { i18n, t, tx } from '../I18n/i18n.js';
 import { app, BrowserWindow, ipcMain, dialog, shell, session, Menu, nativeTheme, screen } from 'electron';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { Logger } from '../Logging/logger.js';
 import { SettingsStore } from '../Configuration/settings-store.js';
-import { PianoDatabase, RESOURCE_KINDS, resourceKind, SCHEMA_VERSION, isCorruptionError } from '../../Database/SQLite/database.js';
+import { DEFAULT_PROFILE_NAME, PianoDatabase, RESOURCE_KINDS, resourceKind, SCHEMA_VERSION, isCorruptionError } from '../../Database/SQLite/database.js';
 import { BackupService, applyPendingRestore, validateBackup } from '../../Database/Backup/backup.js';
+import { shownPiece, shownCatalogEntry, storedFields } from '../Services/shown-piece.js';
 import { LibraryService } from '../Services/library-service.js';
 import { KnowledgeBaseService } from '../Services/kb-service.js';
 import { enrichSummary, localDay } from '../../Learning/Statistics/stats.js';
@@ -25,7 +27,6 @@ import { pitchMastery, handMastery, measureMastery, exerciseMastery, errorTypeTo
 import { stageProgress } from '../../Learning/Progression/path.js';
 import { RecordingFile, uniqueFile } from '../../Recording/wav-file.js';
 import { sanitizeMirrorInput, pickStudentDisplay } from './mirror-input.js';
-import { resolveDataDir } from './data-dir.js';
 import { followPortableMove } from '../Services/portable-paths.js';
 import { piperStatus, piperSynthesize } from '../Services/piper-voice.js';
 import { revisionPlan } from '../../Learning/Progression/revision.js';
@@ -43,29 +44,14 @@ import { notionsProfile, phaseCounts, sessionSufficient, PHASES, HAND_LABELS } f
 import { chooseVariant, recentVariantKeys, variantNotice } from '../../Learning/Exercises/variants.js';
 import { sessionEvidence, gameEvidence } from '../../Learning/Progression/evidence.js';
 import { pendingKey, pendingFromProgress, isResumable } from '../../Learning/Games/pending-series.js';
-import { pitchClassName } from '../../Piano/Notes/notes.js';
+import { pitchClassName, TEXT_NOTATION } from '../../Piano/Notes/notes.js';
 import { anonymize } from '../Logging/anonymize.js';
 import os from 'node:os';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const appRoot = path.resolve(here, '..', '..');
-const pkg = JSON.parse(fs.readFileSync(path.join(appRoot, 'package.json'), 'utf8'));
-
-app.setName('PianoMaster');
-if (process.platform === 'win32') app.setAppUserModelId('PiacentiniLabs.PianoMaster');
-
-// Données : %APPDATA%\PianoMaster (ou PIANOMASTER_HOME pour les essais isolés). 2.1 — une version CANDIDATE utilise
-// toujours son propre dossier et refuse de démarrer sur le dossier personnel (data-dir.js, testé).
-// PIANOMASTER_TEST_APPDATA : réservé aux essais automatisés du refus (simule un autre dossier %APPDATA%, pour vérifier
-// le refus sans jamais désigner le vrai dossier personnel)
-// 2.1.0-beta.3 — version PORTABLE : le fichier PianoMaster-portable.txt placé à côté de l'exécutable (paquet portable
-// seulement) range les données dans le dossier « Donnees » voisin ; sans ce fichier, rien ne change.
-const portableDir = app.isPackaged && fs.existsSync(path.join(path.dirname(process.execPath), 'PianoMaster-portable.txt')) ? path.join(path.dirname(process.execPath), 'Donnees') : null;
-const { dataDir, personalDir, candidate, personal: usesPersonalData, refused } = resolveDataDir({ env: process.env, appData: process.env.PIANOMASTER_TEST_APPDATA || app.getPath('appData'), pkg, portableDir });
 if (refused) {
   // arrêt IMMÉDIAT (process.exit, synchrone) : app.exit laisserait s'exécuter les lignes suivantes (création du
   // journal et nettoyage des anciens journaux dans le dossier refusé) — défaut constaté dans la 2.1.0-beta.1
-  if (!process.env.PIANOMASTER_TEST_APPDATA) dialog.showErrorBox('PianoMaster — version candidate', `Cette version d'essai (${pkg.version}) refuse d'utiliser le dossier de vos données personnelles :\n${personalDir}\n\nAucune donnée n'a été ouverte ni modifiée.`);
+  if (!process.env.PIANOMASTER_TEST_APPDATA) dialog.showErrorBox(tx('PianoMaster — version candidate'), tx`Cette version d'essai (${pkg.version}) refuse d'utiliser le dossier de vos données personnelles :\n${personalDir}\n\nAucune donnée n'a été ouverte ni modifiée.`);
   process.exit(3);
 }
 // 2.2 — Windows : dans un dossier trop profond, Chromium ne charge pas l'interface (fenêtre vide, aucun message).
@@ -75,7 +61,7 @@ if (process.platform === 'win32') {
   let tooLong = null;
   try { tooLong = windowsPathTooLong(appRoot, walk('')); } catch { /* lecture impossible : le démarrage continue */ }
   if (tooLong) {
-    dialog.showErrorBox('PianoMaster — dossier trop profond', `PianoMaster ne peut pas s'afficher depuis ce dossier : son chemin est trop long pour Windows (${tooLong.length} caractères pour 259 au plus).\n\nDossier actuel :\n${path.dirname(path.dirname(appRoot))}\n\nDéplacez le dossier de PianoMaster plus près de la racine du disque (par exemple dans Documents), puis relancez-le. Aucune donnée n'a été ouverte ni modifiée.`);
+    dialog.showErrorBox(tx('PianoMaster — dossier trop profond'), tx`PianoMaster ne peut pas s'afficher depuis ce dossier : son chemin est trop long pour Windows (${tooLong.length} caractères pour 259 au plus).\n\nDossier actuel :\n${path.dirname(path.dirname(appRoot))}\n\nDéplacez le dossier de PianoMaster plus près de la racine du disque (par exemple dans Documents), puis relancez-le. Aucune donnée n'a été ouverte ni modifiée.`);
     process.exit(6);
   }
 }
@@ -87,7 +73,7 @@ try {
   fs.writeFileSync(probe, 'ok');
   fs.rmSync(probe, { force: true });
 } catch (err) {
-  dialog.showErrorBox('PianoMaster — dossier de données inaccessible', `PianoMaster ne peut pas écrire dans son dossier de données :\n${dataDir}\n\n${portableDir ? 'Le programme est probablement sur un support en lecture seule ou dans un dossier protégé. Copiez tout le dossier PianoMaster sur le disque (Documents, Bureau) ou sur une clé USB non verrouillée, puis relancez-le.' : 'Vérifiez les droits du dossier.'}\n\nDétail : ${err.code || err.message}\nAucune donnée n'a été ouverte ni modifiée.`);
+  dialog.showErrorBox(tx('PianoMaster — dossier de données inaccessible'), tx`PianoMaster ne peut pas écrire dans son dossier de données :\n${dataDir}\n\n${portableDir ? tx('Le programme est probablement sur un support en lecture seule ou dans un dossier protégé. Copiez tout le dossier PianoMaster sur le disque (Documents, Bureau) ou sur une clé USB non verrouillée, puis relancez-le.') : tx('Vérifiez les droits du dossier.')}\n\nDétail : ${err.code || err.message}\nAucune donnée n'a été ouverte ni modifiée.`);
   process.exit(7);
 }
 app.setPath('userData', path.join(dataDir, 'Electron'));
@@ -130,7 +116,7 @@ function openDatabase() {
     // l'application repartirait sur une base vide sans que l'utilisateur le sache). Arrêt avec message.
     if (!isCorruptionError(error)) {
       logger.critical('Base de données inaccessible, démarrage refusé', error);
-      dialog.showErrorBox('PianoMaster', `La base de données ne peut pas être ouverte : ${error.message}\n\nAucune donnée n'a été modifiée. Fermez les autres copies de PianoMaster, vérifiez les droits du dossier de données, puis relancez.`);
+      dialog.showErrorBox('PianoMaster', tx`La base de données ne peut pas être ouverte : ${error.message}\n\nAucune donnée n'a été modifiée. Fermez les autres copies de PianoMaster, vérifiez les droits du dossier de données, puis relancez.`);
       process.exit(5);
     }
     // Base corrompue : on la met de côté (jamais supprimée) et on repart d'une base neuve.
@@ -191,7 +177,7 @@ function createWindow() {
     ...(process.platform === 'win32' ? { titleBarStyle: 'hidden', titleBarOverlay: { ...themeColors(), height: 44 } }
       : process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 18 } } : {}),
     webPreferences: {
-      preload: path.join(here, 'preload.cjs'),
+      preload: path.join(appRoot, 'Core', 'Application', 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -235,7 +221,7 @@ function createWindow() {
   win.on('enter-full-screen', () => pushState({ fullscreen: true }));
   win.on('leave-full-screen', () => pushState({ fullscreen: false }));
   for (const ev of ['maximize', 'unmaximize', 'minimize', 'restore']) win.on(ev, () => setTimeout(() => pushState(), 80));
-  win.loadFile(path.join(appRoot, 'UI', 'MainWindow', 'index.html'));
+  win.loadFile(path.join(appRoot, 'UI', 'MainWindow', 'index.html'), { query: langQuery() });
 }
 
 /**
@@ -266,6 +252,9 @@ function handle(channel, fn) {
   });
 }
 
+/** Morceaux du profil, tels qu'ils s'affichent (titres et genres fournis traduits). */
+const listPieces = (pid) => db.listPieces(pid).map(shownPiece);
+const langQuery = () => (i18n.language === 'fr' ? {} : { lang: i18n.language });
 const profileId = () => settings.activeProfileId;
 const send = (channel, payload) => win?.webContents.send(channel, payload);
 
@@ -426,7 +415,7 @@ function learnerProfile(pid, hardware = lastHardware) {
   const activities = db.listActivityResults(pid, { limit: 50000 });
   return buildLearnerProfile({
     rank, lessonProgress: db.getLessonProgress(pid), competencyMap: competencyMap(activities, localDay()),
-    sessions: db.listSessions(pid, { limit: 3000 }), pieces: db.listPieces(pid), activities, challenges: db.listChallenges(pid, 14),
+    sessions: db.listSessions(pid, { limit: 3000 }), pieces: listPieces(pid), activities, challenges: db.listChallenges(pid, 14),
     hardware: { midi: Boolean(hardware?.midi), computerKeyboard: hardware?.computerKeyboard ?? settings.get().midi?.computerKeyboard !== false }, today: localDay(),
     examParts: db.listExamParts(pid),
   });
@@ -455,7 +444,7 @@ function todayChallenge(hardware) {
     const fit = challengeSuitable(existing, profile, [], lessonTitle);
     if (existing.attempts > 0 && fit.ok) return existing;
     const next = adaptiveChallenge({ profile, profileId: pid, day, lessonTitle, program: programLessons() });
-    next.replaced = { title: existing.title, description: existing.description || '', reason: fit.ok ? 'défi d\'une version antérieure, pas encore tenté' : fit.reason };
+    next.replaced = { title: existing.title, description: existing.description || '', reason: fit.ok ? tx('défi d\'une version antérieure, pas encore tenté') : fit.reason };
     logger.info(`Défi du jour recalculé (${existing.title} → ${next.title}) : ${next.replaced.reason}`);
     return db.replaceChallenge(pid, day, next);
   }
@@ -634,12 +623,12 @@ function diagnosticOf(pid) {
   const hands = Object.fromEntries(Object.entries(notions.hands).map(([h, v]) => [h, { introduced: v.introduced, by: v.by, label: HAND_LABELS[h], missing: v.missing || null }]));
   const levelParts = status.levels.map((l) => ({ id: l.id, title: l.title, validated: l.validated, placed: l.placed, partsPassed: l.partsPassed, partsTotal: l.partsTotal, parts: l.parts.map((p) => ({ title: p.title, state: p.state, label: p.label, best: p.best, attempts: p.attempts })) }));
   const notes = [];
-  if (xp.before) notes.push(`Vos ${xp.before} XP gagnés avant la version 2.0 sont conservés. Ils mesurent votre engagement (temps, leçons, parties de jeux), pas votre niveau de jeu : l'ancien calcul comptait sans limite les points de jeux (${legacyNow.parts.jeux} XP aujourd'hui selon l'ancien calcul).`);
-  notes.push(`Le niveau annoncé ne dépend que des épreuves d'examen réussies : ${announced.text}.`);
+  if (xp.before) notes.push(tx`Vos ${xp.before} XP gagnés avant la version 2.0 sont conservés. Ils mesurent votre engagement (temps, leçons, parties de jeux), pas votre niveau de jeu : l'ancien calcul comptait sans limite les points de jeux (${legacyNow.parts.jeux} XP aujourd'hui selon l'ancien calcul).`);
+  notes.push(tx`Le niveau annoncé ne dépend que des épreuves d'examen réussies : ${announced.text}.`);
   const placedLevel = status.levels.find((l) => l.placed);
-  if (placedLevel) notes.push(`« ${placedLevel.title} » a été ouvert par l'évaluation de départ, qui ne teste qu'une épreuve par niveau : il reste ${placedLevel.partsTotal - placedLevel.partsPassed} épreuve(s) à réussir pour le valider.`);
-  if (!hands.L.introduced) notes.push('Main gauche : pas encore travaillée dans une leçon dédiée ; les défis ne la demandent pas.');
-  if (!hands.both.introduced) notes.push('Deux mains ensemble : pas encore apprises (leçons « Alterner les mains » et « Mains ensemble ») ; les défis restent à une main.');
+  if (placedLevel) notes.push(tx`« ${placedLevel.title} » a été ouvert par l'évaluation de départ, qui ne teste qu'une épreuve par niveau : il reste ${placedLevel.partsTotal - placedLevel.partsPassed} épreuve(s) à réussir pour le valider.`);
+  if (!hands.L.introduced) notes.push(tx('Main gauche : pas encore travaillée dans une leçon dédiée ; les défis ne la demandent pas.'));
+  if (!hands.both.introduced) notes.push(tx('Deux mains ensemble : pas encore apprises (leçons « Alterner les mains » et « Mains ensemble ») ; les défis restent à une main.'));
   return {
     xp: { total: xp.total, before: xp.before, since: xp.since, parts: xp.parts, tier: xp.rank.title, next: xp.next, legacyParts: xp.snapshot?.legacyParts || null },
     level: announced, levels: levelParts,
@@ -681,7 +670,7 @@ function checkPin(id, pin) {
   const auth = db.getProfileAuth(id);
   if (!auth?.pin_hash) return;
   const ok = pin != null && crypto.timingSafeEqual(Buffer.from(hashPin(pin, auth.pin_salt), 'hex'), Buffer.from(auth.pin_hash, 'hex'));
-  if (!ok) throw new Error('Code incorrect.');
+  if (!ok) throw new Error(tx('Code incorrect.'));
 }
 
 function registerIpc() {
@@ -692,7 +681,7 @@ function registerIpc() {
   // seuls les dossiers de l'application sont ouverts (guards.js) : jamais un fichier ni un programme
   handle('app:openPath', async (p) => {
     const folder = resolveOpenTarget(p, { data: dataDir, logs: path.join(dataDir, 'Journaux'), backups: backups.folder(), recordings: recordingFolder() });
-    if (!folder) throw new Error("Ce dossier ne peut pas être ouvert depuis PianoMaster.");
+    if (!folder) throw new Error(tx("Ce dossier ne peut pas être ouvert depuis PianoMaster."));
     return shell.openPath(folder);
   });
   handle('app:fullscreen', (value) => { win.setFullScreen(value ?? !win.isFullScreen()); return win.isFullScreen(); });
@@ -725,20 +714,20 @@ function registerIpc() {
   });
   handle('settings:reset', (category) => settings.reset(category));
   handle('settings:export', async () => {
-    const r = await dialog.showSaveDialog(win, { defaultPath: 'pianomaster-parametres.json', filters: [{ name: 'Paramètres', extensions: ['json'] }] });
+    const r = await dialog.showSaveDialog(win, { defaultPath: 'pianomaster-parametres.json', filters: [{ name: tx('Paramètres'), extensions: ['json'] }] });
     if (r.canceled) return null;
     await fsp.writeFile(r.filePath, JSON.stringify({ application: 'PianoMaster', version: pkg.version, settings: settings.get() }, null, 2), 'utf8');
     return r.filePath;
   });
   handle('settings:import', async () => {
-    const files = await pick('file', { filters: [{ name: 'Paramètres', extensions: ['json'] }] });
+    const files = await pick('file', { filters: [{ name: tx('Paramètres'), extensions: ['json'] }] });
     if (!files) return null;
     const raw = JSON.parse(await fsp.readFile(files[0], 'utf8'));
     return settings.replace(raw.settings || raw);
   });
 
   // le code d'un profil n'est jamais transmis à l'interface (seulement « protégé : oui / non »)
-  handle('profiles:list', () => ({ profiles: db.listProfiles().map(({ pin_hash: h, pin_salt: s, ...p }) => ({ ...p, has_pin: Boolean(h) })), activeId: profileId() }));
+  handle('profiles:list', () => ({ profiles: db.listProfiles().map(({ pin_hash: h, pin_salt: s, ...p }) => ({ ...p, name: p.name === DEFAULT_PROFILE_NAME ? tx('Moi') : p.name, has_pin: Boolean(h) })), activeId: profileId() }));
   handle('profiles:create', (p) => {
     const id = db.createProfile(p);
     settings.copyProfile(profileId(), id);
@@ -752,7 +741,7 @@ function registerIpc() {
     if (profileId() === id) settings.activeProfileId = db.listProfiles()[0].id;
   });
   handle('profiles:select', (id, pin) => {
-    if (!db.listProfiles().some((p) => p.id === id)) throw new Error('Profil introuvable.');
+    if (!db.listProfiles().some((p) => p.id === id)) throw new Error(tx('Profil introuvable.'));
     if (id !== profileId()) checkPin(id, pin);
     settings.activeProfileId = id;
     return settings.get();
@@ -761,16 +750,16 @@ function registerIpc() {
   handle('profiles:setPin', (id, { pin = null, current = null } = {}) => {
     checkPin(id, current);
     if (pin == null || pin === '') return db.setProfilePin(id, null, null);
-    if (!/^\d{4,8}$/.test(String(pin))) throw new Error('Le code doit comporter de 4 à 8 chiffres.');
+    if (!/^\d{4,8}$/.test(String(pin))) throw new Error(tx('Le code doit comporter de 4 à 8 chiffres.'));
     const salt = crypto.randomBytes(16).toString('hex');
     db.setProfilePin(id, hashPin(pin, salt), salt);
   });
 
-  handle('library:list', () => db.listPieces(profileId()));
-  handle('library:get', (id) => db.getPiece(id));
+  handle('library:list', () => listPieces(profileId()));
+  handle('library:get', (id) => shownPiece(db.getPiece(id)));
   handle('library:import', (paths) => library.importPaths(paths, { onProgress: (p) => send('library:progress', p) }));
   handle('library:pick', async (kind) => {
-    const files = await pick(kind, kind === 'folder' ? {} : { filters: [{ name: 'Fichiers MIDI', extensions: ['mid', 'midi', 'kar', 'rmi'] }] });
+    const files = await pick(kind, kind === 'folder' ? {} : { filters: [{ name: tx('Fichiers MIDI'), extensions: ['mid', 'midi', 'kar', 'rmi'] }] });
     if (!files) return null;
     return library.importPaths(files, { onProgress: (p) => send('library:progress', p) });
   });
@@ -778,11 +767,11 @@ function registerIpc() {
   handle('library:seedDemo', () => library.seedDemo());
   // Catalogue libre de droits : liste (avec présence dans la bibliothèque) et ajout
   handle('catalog:list', () => {
-    const sources = new Set(db.listPieces(profileId()).map((p) => p.source));
-    return fullCatalog().map(({ build, ...p }) => ({ ...p, inLibrary: sources.has(p.demo ? `demo:${p.id}` : `catalogue:${p.id}`) }));
+    const sources = new Set(listPieces(profileId()).map((p) => p.source));
+    return fullCatalog().map(({ build, ...p }) => ({ ...shownCatalogEntry(p), inLibrary: sources.has(p.demo ? `demo:${p.id}` : `catalogue:${p.id}`) }));
   });
   handle('library:seedCatalog', (ids) => library.seedCatalog(ids || null));
-  handle('library:update', (id, fields) => db.updatePiece(id, fields));
+  handle('library:update', (id, fields) => shownPiece(db.updatePiece(id, storedFields(fields, db.getPiece(id)))));
   handle('library:remove', (ids) => db.softDelete(ids));
   handle('library:undoRemove', (ids) => db.undelete(ids));
   handle('library:trash', async (id) => {
@@ -794,7 +783,7 @@ function registerIpc() {
   // Tonalité estimée et notes réellement utilisées de chaque morceau (analyse complétée si elle date d'une version antérieure)
   handle('library:keyData', async () => {
     const out = [];
-    for (const p of db.listPieces(profileId())) {
+    for (const p of listPieces(profileId())) {
       let a = db.getPiece(p.id).analysis || {};
       if (!Array.isArray(a.histogram) && !p.missing) {
         try { a = (await library.reanalyze(p.id)).analysis || {}; } catch { /* fichier illisible : ignoré */ }
@@ -805,14 +794,14 @@ function registerIpc() {
   });
   handle('library:rename', (id) => library.smartRename(id));
   handle('library:relocate', async (id) => {
-    const files = await pick('file', { filters: [{ name: 'Fichiers MIDI', extensions: ['mid', 'midi', 'kar', 'rmi'] }] });
+    const files = await pick('file', { filters: [{ name: tx('Fichiers MIDI'), extensions: ['mid', 'midi', 'kar', 'rmi'] }] });
     return files ? library.relocate(id, files[0]) : null;
   });
   handle('library:reveal', (id) => { const p = db.getPiece(id); if (p) shell.showItemInFolder(p.path); });
   handle('library:duplicates', () => db.duplicateGroups());
   handle('library:checkMissing', () => library.checkMissing());
   handle('library:exportCsv', async (ids) => {
-    const all = db.listPieces(profileId());
+    const all = listPieces(profileId());
     const list = ids?.length ? all.filter((p) => ids.includes(p.id)) : all;
     const r = await dialog.showSaveDialog(win, { defaultPath: 'bibliotheque-pianomaster.csv', filters: [{ name: 'CSV', extensions: ['csv'] }] });
     if (r.canceled) return null;
@@ -822,13 +811,13 @@ function registerIpc() {
   handle('library:importBytes', async ({ bytes, name }) => {
     const dir = path.join(dataDir, 'Exercices');
     await fsp.mkdir(dir, { recursive: true });
-    const safe = String(name || 'Exercice').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 120);
+    const safe = String(name || tx('Exercice')).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 120);
     const file = path.join(dir, `${safe}.mid`);
     await fsp.writeFile(file, Buffer.from(bytes));
-    return library.importPaths([file], { source: 'exercise', metaFor: () => ({ title: safe, genre: 'Exercices' }) });
+    return library.importPaths([file], { source: 'exercise', metaFor: () => ({ title: safe, genre: tx('Exercices') }) });
   });
   handle('midi:saveFile', async ({ bytes, name }) => {
-    const r = await dialog.showSaveDialog(win, { defaultPath: `${String(name || 'exercice').replace(/[\\/:*?"<>|]+/g, ' ')}.mid`, filters: [{ name: 'Fichier MIDI', extensions: ['mid'] }] });
+    const r = await dialog.showSaveDialog(win, { defaultPath: `${String(name || 'exercice').replace(/[\\/:*?"<>|]+/g, ' ')}.mid`, filters: [{ name: tx('Fichier MIDI'), extensions: ['mid'] }] });
     if (r.canceled) return null;
     await fsp.writeFile(r.filePath, Buffer.from(bytes));
     return r.filePath;
@@ -874,10 +863,10 @@ function registerIpc() {
   handle('exams:start', (levelId, opts = {}) => {
     const pid = profileId();
     const level = levelById(levelId);
-    if (!level) throw new Error('Niveau inconnu.');
+    if (!level) throw new Error(tx('Niveau inconnu.'));
     const { runs, parts, status } = levelsOf(pid);
     const st = status.levels.find((l) => l.id === levelId);
-    if (!st.unlocked) throw new Error('Ce niveau n\'est pas encore ouvert : validez d\'abord le niveau précédent (examen ou évaluation de départ).');
+    if (!st.unlocked) throw new Error(tx('Ce niveau n\'est pas encore ouvert : validez d\'abord le niveau précédent (examen ou évaluation de départ).'));
     const plan = examStartPlan(levelId, parts, runs, { retake: Boolean(opts?.retake) });
     const runId = db.startExamRun(pid, levelId, 'exam');
     db.setExamRunResult(runId, { order: plan.order, retake: plan.retake, skipped: plan.skipped });
@@ -892,7 +881,7 @@ function registerIpc() {
   });
   handle('exams:get', (runId) => {
     const run = db.getExamRun(runId);
-    if (!run || run.profile_id !== profileId()) throw new Error('Passage introuvable.');
+    if (!run || run.profile_id !== profileId()) throw new Error(tx('Passage introuvable.'));
     return { ...run, plan: examPlan(run), remediation: run.finished_at && !run.passed ? remediationForRun(run) : [] };
   });
   // Plan de rattrapage : propositions fondées sur les difficultés mesurées (réévaluées après chaque séance)
@@ -902,7 +891,7 @@ function registerIpc() {
     const bundle = statsBundle();
     const passages = [];
     for (const [pieceId, pr] of Object.entries(bundle.progress)) {
-      const piece = db.getPiece(Number(pieceId));
+      const piece = shownPiece(db.getPiece(Number(pieceId)));
       if (!piece || piece.deleted_at || piece.missing || !pr.hard_measures?.length) continue;
       // mesures consécutives regroupées en passages
       for (const m of [...pr.hard_measures].sort((a, b) => a - b)) {
@@ -918,18 +907,18 @@ function registerIpc() {
   handle('compositions:save', (c) => db.saveComposition(profileId(), c));
   handle('compositions:delete', (id) => db.deleteComposition(id, profileId()));
   handle('compositions:pickMidi', async () => {
-    const files = await pick('file', { filters: [{ name: 'Fichiers MIDI', extensions: ['mid', 'midi', 'kar', 'rmi'] }] });
+    const files = await pick('file', { filters: [{ name: tx('Fichiers MIDI'), extensions: ['mid', 'midi', 'kar', 'rmi'] }] });
     if (!files) return null;
     const buf = await fsp.readFile(files[0]);
-    if (buf.length > 5 * 1024 * 1024) throw new Error('Fichier trop volumineux pour l\'éditeur (5 Mo maximum).');
+    if (buf.length > 5 * 1024 * 1024) throw new Error(tx('Fichier trop volumineux pour l\'éditeur (5 Mo maximum).'));
     return { name: path.basename(files[0]).replace(/\.(mid|midi|kar|rmi)$/i, ''), bytes: new Uint8Array(buf) };
   });
   // partition MusicXML à importer dans le Mode libre : lecture seule du fichier d'origine (jamais modifié)
   handle('compositions:pickScore', async () => {
-    const files = await pick('file', { filters: [{ name: 'Partitions MusicXML', extensions: ['musicxml', 'xml', 'mxl'] }] });
+    const files = await pick('file', { filters: [{ name: tx('Partitions MusicXML'), extensions: ['musicxml', 'xml', 'mxl'] }] });
     if (!files) return null;
     const buf = await fsp.readFile(files[0]);
-    if (buf.length > 20 * 1024 * 1024) throw new Error('Partition trop volumineuse (20 Mo maximum).');
+    if (buf.length > 20 * 1024 * 1024) throw new Error(tx('Partition trop volumineuse (20 Mo maximum).'));
     return { name: path.basename(files[0]).replace(/\.(musicxml|xml|mxl)$/i, ''), path: files[0], bytes: new Uint8Array(buf) };
   });
   handle('challenge:today', (hardware) => todayChallenge(hardware && typeof hardware === 'object' ? { midi: Boolean(hardware.midi), computerKeyboard: hardware.computerKeyboard !== false } : null));
@@ -946,7 +935,7 @@ function registerIpc() {
     const pid = profileId();
     const { rank, taught } = learnerContext(pid);
     const progress = db.getProgress(pid);
-    const pieces = db.listPieces(pid);
+    const pieces = listPieces(pid);
     const hardPieces = Object.entries(progress).filter(([, p]) => p.hard_measures?.length).map(([id, p]) => ({ id: Number(id), title: pieces.find((x) => x.id === Number(id))?.title, hardMeasures: p.hard_measures })).filter((p) => p.title);
     return revisionPlan({
       lessons: allCourseLessons(), progress: db.getLessonProgress(pid), activities: db.listActivityResults(pid, { limit: 20000 }),
@@ -985,8 +974,8 @@ function registerIpc() {
     const [course, id] = order.find(([, x]) => !lessonProgress[x]?.completed) || order[0];
     const start = findLesson(id);
     const firstLesson = { course, lesson: id, title: start.lesson.title, level: start.lesson.level };
-    const catalog = fullCatalog().map(({ build, ...p }) => p);
-    const lang = settings.get().general?.noteNames || 'fr';
+    const catalog = fullCatalog().map(({ build, ...p }) => shownCatalogEntry(p));
+    const lang = settings.get().general?.noteNames || TEXT_NOTATION;
     return { map, recommendations: recommend({ map, lessonProgress, catalog, firstLesson, activities, noteName: (pc) => pitchClassName(pc, { lang }) }), lessonProgress };
   });
   handle('skills:overview', () => {
@@ -1070,7 +1059,7 @@ function registerIpc() {
 
   handle('backup:list', async () => (await backups.list()).map((b) => ({ ...b, check: validateBackup(b.path) })));
   handle('backup:restoreFrom', async () => {
-    const f = await pick('folder', { title: 'Choisir un dossier de sauvegarde PianoMaster (sauvegarde-…)' });
+    const f = await pick('folder', { title: tx('Choisir un dossier de sauvegarde PianoMaster (sauvegarde-…)') });
     if (!f) return null;
     await backups.scheduleRestore(f[0]);
     setTimeout(() => { app.relaunch(); app.exit(0); }, 400);
@@ -1114,14 +1103,14 @@ function registerIpc() {
     const logs = fs.existsSync(logger.dir) ? fs.readdirSync(logger.dir).filter((f) => f.endsWith('.log')).sort().slice(-2) : [];
     const lines = logs.flatMap((f) => fs.readFileSync(path.join(logger.dir, f), 'utf8').split('\n')).filter(Boolean).slice(-400);
     const report = [
-      `Diagnostic PianoMaster ${pkg.version} — ${new Date().toISOString()}`,
-      `Système : ${process.platform} ${process.arch} (${os.release()}) · Electron ${process.versions.electron} · Chrome ${process.versions.chrome} · Node ${process.versions.node}`,
-      `Mémoire : ${Math.round(os.totalmem() / 1048576)} Mo · écrans : ${screen.getAllDisplays().map((d) => `${d.size.width}×${d.size.height} (×${d.scaleFactor})`).join(', ')}`,
-      `Langue : ${app.getLocale()} · empaqueté : ${app.isPackaged ? 'oui' : 'non'}`,
-      '', '— Interface (MIDI, audio, base) —', String(client).slice(0, 8000),
-      '', `— Journal (${lines.length} dernières lignes) —`, ...lines,
+      tx`Diagnostic PianoMaster ${pkg.version} — ${new Date().toISOString()}`,
+      tx`Système : ${process.platform} ${process.arch} (${os.release()}) · Electron ${process.versions.electron} · Chrome ${process.versions.chrome} · Node ${process.versions.node}`,
+      tx`Mémoire : ${Math.round(os.totalmem() / 1048576)} Mo · écrans : ${screen.getAllDisplays().map((d) => `${d.size.width}×${d.size.height} (×${d.scaleFactor})`).join(', ')}`,
+      tx`Langue : ${app.getLocale()} · empaqueté : ${app.isPackaged ? 'oui' : 'non'}`,
+      '', tx('— Interface (MIDI, audio, base) —'), String(client).slice(0, 8000),
+      '', tx`— Journal (${lines.length} dernières lignes) —`, ...lines,
     ].join('\n');
-    const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('desktop'), `diagnostic-pianomaster-${localDay()}.txt`), filters: [{ name: 'Texte', extensions: ['txt'] }] });
+    const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('desktop'), `diagnostic-pianomaster-${localDay()}.txt`), filters: [{ name: tx('Texte'), extensions: ['txt'] }] });
     if (r.canceled) return null;
     await fsp.writeFile(r.filePath, anonymize(report, { home, user }), 'utf8');
     return r.filePath;
@@ -1164,12 +1153,12 @@ function registerIpc() {
   });
   handle('rec:write', (id, bytes) => {
     const r = recordings.get(id);
-    if (!r) throw new Error('Enregistrement introuvable.');
+    if (!r) throw new Error(tx('Enregistrement introuvable.'));
     return r.append(bytes);
   });
   handle('rec:close', async (id, meta) => {
     const r = recordings.get(id);
-    if (!r) throw new Error('Enregistrement introuvable.');
+    if (!r) throw new Error(tx('Enregistrement introuvable.'));
     recordings.delete(id);
     const result = r.close();
     if (!result.empty && settings.get().recording.writeMeta && meta) {
@@ -1215,7 +1204,7 @@ function registerIpc() {
   });
   handle('resources:add', async (pieceId, kind = null) => {
     const exts = kind ? RESOURCE_KINDS[kind]?.ext : null;
-    const files = await pick('files', exts?.length ? { filters: [{ name: RESOURCE_KINDS[kind].label, extensions: exts }, { name: 'Tous les fichiers', extensions: ['*'] }] } : {});
+    const files = await pick('files', exts?.length ? { filters: [{ name: RESOURCE_KINDS[kind].label, extensions: exts }, { name: tx('Tous les fichiers'), extensions: ['*'] }] } : {});
     if (!files) return null;
     const ids = [];
     for (const f of files) ids.push(await library.addResource(pieceId, f, kind || resourceKind(f)));
@@ -1236,19 +1225,19 @@ function registerIpc() {
   });
   handle('resources:open', async (id, how = 'auto') => {
     const r = db.getResource(id);
-    if (!r || !fs.existsSync(r.path)) throw new Error('Fichier introuvable : il a peut-être été déplacé. Utilisez « Rechercher les fichiers déplacés » ou « Relier ».');
+    if (!r || !fs.existsSync(r.path)) throw new Error(tx('Fichier introuvable : il a peut-être été déplacé. Utilisez « Rechercher les fichiers déplacés » ou « Relier ».'));
     if (how === 'auto' && r.kind === 'pdf') return openPdfWindow(r.path, r.label);
     // un programme ou un script n'est jamais lancé depuis PianoMaster (guards.js) ; il reste visible dans l'Explorateur
-    if (isExecutableFile(r.path)) throw new Error('Ce fichier est un programme : PianoMaster ne le lance pas. Utilisez « Explorateur » pour le voir dans son dossier.');
+    if (isExecutableFile(r.path)) throw new Error(tx('Ce fichier est un programme : PianoMaster ne le lance pas. Utilisez « Explorateur » pour le voir dans son dossier.'));
     const err = await shell.openPath(r.path);
-    if (err) throw new Error(`Windows n'a pas pu ouvrir ce fichier : ${err}`);
+    if (err) throw new Error(tx`Windows n'a pas pu ouvrir ce fichier : ${err}`);
     return true;
   });
   handle('resources:read', async (id) => {
     const r = db.getResource(id);
-    if (!r) throw new Error('Ressource introuvable.');
+    if (!r) throw new Error(tx('Ressource introuvable.'));
     const buf = await fsp.readFile(r.path);
-    if (buf.length > 50 * 1024 * 1024) throw new Error('Fichier trop volumineux pour être affiché.');
+    if (buf.length > 50 * 1024 * 1024) throw new Error(tx('Fichier trop volumineux pour être affiché.'));
     return { resource: r, bytes: new Uint8Array(buf) };
   });
   handle('resources:reveal', (id) => { const r = db.getResource(id); if (r) shell.showItemInFolder(r.path); });
@@ -1269,15 +1258,15 @@ function registerIpc() {
     return library.locateMissing(extra, { onProgress: (p) => send('library:progress', p) });
   });
   handle('library:exportJson', async () => {
-    const r = await dialog.showSaveDialog(win, { defaultPath: `bibliotheque-pianomaster-${new Date().toISOString().slice(0, 10)}.json`, filters: [{ name: 'Bibliothèque PianoMaster', extensions: ['json'] }] });
+    const r = await dialog.showSaveDialog(win, { defaultPath: `bibliotheque-pianomaster-${new Date().toISOString().slice(0, 10)}.json`, filters: [{ name: tx('Bibliothèque PianoMaster'), extensions: ['json'] }] });
     if (r.canceled) return null;
     await fsp.writeFile(r.filePath, JSON.stringify({ application: 'PianoMaster', version: pkg.version, ...db.exportLibrary() }, null, 1), 'utf8');
     return r.filePath;
   });
   handle('library:importJson', async () => {
-    const files = await pick('file', { filters: [{ name: 'Bibliothèque PianoMaster', extensions: ['json'] }] });
+    const files = await pick('file', { filters: [{ name: tx('Bibliothèque PianoMaster'), extensions: ['json'] }] });
     if (!files) return null;
-    await backups.create('avant import de bibliothèque');
+    await backups.create(tx('avant import de bibliothèque'));
     return library.importLibrary(JSON.parse(await fsp.readFile(files[0], 'utf8')));
   });
 }
@@ -1294,13 +1283,13 @@ function openStudentWindow({ fullscreen = false } = {}) {
   const area = picked.display.workArea;
   studentWin = new BrowserWindow({
     x: area.x + (other ? 0 : 60), y: area.y + (other ? 0 : 60), width: other ? area.width : Math.round(area.width * 0.6), height: other ? area.height : Math.round(area.height * 0.6),
-    title: 'PianoMaster — affichage élève', backgroundColor: '#0b0d17', icon: path.join(appRoot, 'UI', 'Icons', 'pianomaster.png'), autoHideMenuBar: true,
-    webPreferences: { preload: path.join(here, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
+    title: tx('PianoMaster — affichage élève'), backgroundColor: '#0b0d17', icon: path.join(appRoot, 'UI', 'Icons', 'pianomaster.png'), autoHideMenuBar: true,
+    webPreferences: { preload: path.join(appRoot, 'Core', 'Application', 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
   });
   studentWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   studentWin.webContents.on('will-navigate', (e) => e.preventDefault());
   studentWin.webContents.on('before-input-event', (e, input) => { if (fullscreenKeys(studentWin, input)) e.preventDefault(); });
-  studentWin.loadFile(path.join(appRoot, 'UI', 'MainWindow', 'index.html'), { query: { view: 'student' } });
+  studentWin.loadFile(path.join(appRoot, 'UI', 'MainWindow', 'index.html'), { query: { view: 'student', ...langQuery() } });
   if (fullscreen || other) studentWin.once('ready-to-show', () => studentWin.setFullScreen(Boolean(other || fullscreen)));
   studentWin.on('closed', () => { studentWin = null; send('mirror:closed', true); });
   logger.info('Affichage élève ouvert', { ecran: other ? 'secondaire' : 'principal' });
@@ -1316,7 +1305,7 @@ function openPdfWindow(file, title) {
   const w = new BrowserWindow({
     x: Math.round(area.x + (area.width - width) / 2), y: Math.round(area.y + (area.height - height) / 2), width, height,
     parent: win && !win.isDestroyed() ? win : undefined,
-    title: `${title || path.basename(file)} — PianoMaster`, icon: path.join(appRoot, 'UI', 'Icons', 'pianomaster.png'), autoHideMenuBar: true,
+    title: tx`${title || path.basename(file)} — PianoMaster`, icon: path.join(appRoot, 'UI', 'Icons', 'pianomaster.png'), autoHideMenuBar: true,
     webPreferences: { plugins: true, sandbox: true, contextIsolation: true, nodeIntegration: false },
   });
   w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -1356,7 +1345,6 @@ app.whenReady().then(async () => {
   // macOS : un menu natif minimal est indispensable — sans lui, Cmd+Q, Cmd+C / Cmd+V / Cmd+X / Cmd+A et Cmd+W ne
   // fonctionnent pas (1.5).
   initServices();
-  i18n.setLanguage(resolveLanguage(settings.get().general.language, app.getLocale()));
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(macMenuTemplate()) : null);
   nativeTheme.themeSource = themeSourceOf(settings.get().interface.theme);
   const allowed = new Set(['midi', 'midiSysex', 'fullscreen', 'clipboard-sanitized-write']);
@@ -1387,7 +1375,7 @@ app.whenReady().then(async () => {
     try { await library.checkMissing(); } catch (e) { logger.warn('Contrôle des fichiers impossible', e); }
     try {
       const b = await backups.autoBackup();
-      if (b) send('app:notice', { kind: 'backup', text: 'Sauvegarde automatique effectuée.' });
+      if (b) send('app:notice', { kind: 'backup', text: tx('Sauvegarde automatique effectuée.') });
     } catch (e) { logger.error('Sauvegarde automatique impossible', e); }
   }, 4000);
 });

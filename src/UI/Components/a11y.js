@@ -5,14 +5,16 @@
 // plus les raccourcis de la page (lecture, rythme tapé, notes du clavier d'ordinateur). Un clic de souris ne change
 // rien aux raccourcis (le focus laissé par la souris n'est pas « visible »).
 
+import { tx } from '../../Core/I18n/i18n.js';
+
 /** Éléments cliquables rendus accessibles au clavier (jamais les boutons, liens et champs, déjà accessibles). */
 export const CLICKABLE = [
   '.lesson[data-lesson]', '.lesson[data-go]', '[data-piece]:not(button)', '.trow[data-id]', '.pcard[data-id]',
   '.piece-mini', 'span[data-open]', '.track-row[data-piece]', '.coach-card[data-card]', '.coach-card[data-prog]',
 ].join(', ');
-const NATIVE = 'button, a[href], input, select, textarea, summary';
+const NATIVE = tx('button, a[href], input, select, textarea, summary');
 const ACTIVABLE = `${NATIVE}, [role="button"], [role="tab"], [role="switch"], [role="option"]`;
-const FIELDS = 'input:not([type="hidden"]), select, textarea';
+const FIELDS = tx('input:not([type="hidden"]), select, textarea');
 
 /**
  * Nom lisible d'un champ que rien n'étiquette (2.2 : 30 champs sans nom relevés dans l'arbre d'accessibilité de
@@ -27,7 +29,7 @@ export function fieldName(el) {
   const group = el.parentElement?.getAttribute('title');
   if (group) return group.split(/ \(|\. /)[0].trim();
   const first = el.tagName === 'SELECT' ? el.options[0] : null;
-  if (first && first.value === '' && /^(Tous|Toutes|Toute|Tout)\b/.test(first.textContent.trim())) return first.textContent.trim();
+  if (first && first.value === '' && new RegExp(`^(${tx('Tous|Toutes|Toute|Tout')})\\b`).test(first.textContent.trim())) return first.textContent.trim();
   return '';
 }
 

@@ -4,14 +4,16 @@
 // résultat récent pondéré, niveau de confiance et statut. Une seule bonne réponse ne suffit JAMAIS à déclarer une
 // compétence acquise : il faut des réussites autonomes sur au moins deux jours différents.
 
+import { tx } from '../../Core/I18n/i18n.js';
+
 export const SKILL_RULES = Object.freeze({ window: 8, decay: 0.7, masteredRate: 0.85, minAutonomous: 3, minDays: 2, fragileRate: 0.6 });
 const WEIGHT = { immediate: 1, hint: 0.6, corrected: 0.3, remediated: 0.5, failed: 0 };
 
 export const SKILL_STATUS = {
-  mastered: { label: 'Acquise', order: 3 },
-  progress: { label: 'En progrès', order: 2 },
-  fragile: { label: 'Fragile', order: 0 },
-  new: { label: 'En découverte', order: 1 },
+  mastered: { label: tx('Acquise'), order: 3 },
+  progress: { label: tx('En progrès'), order: 2 },
+  fragile: { label: tx('Fragile'), order: 0 },
+  new: { label: tx('En découverte'), order: 1 },
 };
 
 /** Maîtrise d'une compétence à partir de ses résultats (plus récents en premier ou non : triés ici). */

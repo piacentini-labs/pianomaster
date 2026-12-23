@@ -8,12 +8,14 @@
 // (démonstration) ; jamais sur une fausse note ; arrêt immédiat au relâchement ; aucun effet si les animations sont
 // réduites. Dessin léger (quelques dégradés par touche tenue), boucle d'animation seulement tant qu'une touche est tenue.
 
+import { tx } from '../../Core/I18n/i18n.js';
+
 export const KEY_EFFECTS = {
-  flame: { label: 'Flamme', text: 'Une flamme grandit au-dessus de la touche tant qu\'elle est tenue.' },
-  glow: { label: 'Halo lumineux', text: 'Une lueur douce s\'intensifie, sans mouvement (le plus sobre).' },
-  pulse: { label: 'Impulsion', text: 'Un anneau bat doucement au rythme de l\'appui.' },
-  particles: { label: 'Particules', text: 'De petites étincelles montent de la touche.' },
-  wave: { label: 'Onde', text: 'Des ondes concentriques partent de la touche.' },
+  flame: { label: tx('Flamme'), text: tx('Une flamme grandit au-dessus de la touche tant qu\'elle est tenue.') },
+  glow: { label: tx('Halo lumineux'), text: tx('Une lueur douce s\'intensifie, sans mouvement (le plus sobre).') },
+  pulse: { label: tx('Impulsion'), text: tx('Un anneau bat doucement au rythme de l\'appui.') },
+  particles: { label: tx('Particules'), text: tx('De petites étincelles montent de la touche.') },
+  wave: { label: tx('Onde'), text: tx('Des ondes concentriques partent de la touche.') },
 };
 export const EFFECT_IDS = Object.keys(KEY_EFFECTS);
 

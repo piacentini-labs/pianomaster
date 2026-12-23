@@ -3,6 +3,7 @@
 // ne sont jamais retirées ; une mission terminée en rapporte au moins une. Les résultats nourrissent la carte des
 // compétences (comme les leçons) et se gardent par profil. Accessible aussi en mode classique (menu « Jouer »).
 
+import { tx } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc } from '../../Components/ui.js';
 import { createGuidedPractice } from '../../Components/guided-practice.js';
@@ -20,10 +21,10 @@ export const MASCOT = `<svg class="mascot" viewBox="0 0 120 140" aria-hidden="tr
   <circle cx="34" cy="104" r="4" fill="#ff8fab" opacity=".7"/><circle cx="78" cy="104" r="4" fill="#ff8fab" opacity=".7"/>
 </svg>`;
 
-const starRow = (n) => `<span class="m-stars" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1, 2, 3].map((i) => `<span class="${i <= n ? 'on' : ''}">★</span>`).join('')}</span>`;
+const starRow = (n) => `<span class="m-stars" aria-label="${tx`${n} étoile${n > 1 ? 's' : ''} sur 3`}">${[1, 2, 3].map((i) => `<span class="${i <= n ? 'on' : ''}">★</span>`).join('')}</span>`;
 
 export default {
-  title: 'Missions',
+  title: tx('Missions'),
   handlesMidi: true,
   async mount(view, ctx, params) {
     const s = () => ctx.settings;
@@ -38,12 +39,12 @@ export default {
       current = null;
       const next = nextMission(stars);
       view.innerHTML = `<div class="page missions">
-        <section class="m-hero">${MASCOT}<div class="m-bubble"><strong>Salut, je suis Noti !</strong><span>Choisis une mission. La touche jaune te montre où jouer.</span></div>
-          <div class="m-total" title="Étoiles gagnées">${icon('starFill', 22)}<b data-total>${totalStars(stars)}</b><span>/ ${MISSIONS.length * 3}</span></div></section>
+        <section class="m-hero">${MASCOT}<div class="m-bubble">${tx`<strong>Salut, je suis Noti !</strong>`}<span>${tx`Choisis une mission. La touche jaune te montre où jouer.`}</span></div>
+          <div class="m-total" title="${tx`Étoiles gagnées`}">${icon('starFill', 22)}<b data-total>${totalStars(stars)}</b><span>/ ${MISSIONS.length * 3}</span></div></section>
         <div class="m-grid">${MISSIONS.map((m, i) => `<button class="m-card ${m.id === next.id ? 'next' : ''} ${stars[m.id] ? 'done' : ''}" data-mission="${m.id}">
           <span class="m-num">${i + 1}</span><span class="m-emoji" aria-hidden="true">${m.emoji}</span><strong>${esc(m.title)}</strong>${starRow(stars[m.id] || 0)}
-          ${m.id === next.id ? '<span class="chip on">À toi !</span>' : ''}</button>`).join('')}</div>
-        <label class="m-cues"><input type="checkbox" data-cues ${s().interface.childCues !== false ? 'checked' : ''}> Petite musique quand une mission est réussie</label>
+          ${m.id === next.id ? `<span class="chip on">${tx`À toi !`}</span>` : ''}</button>`).join('')}</div>
+        <label class="m-cues"><input type="checkbox" data-cues ${s().interface.childCues !== false ? 'checked' : ''}> ${tx`Petite musique quand une mission est réussie`}</label>
       </div>`;
     }
 
@@ -51,9 +52,9 @@ export default {
       stop();
       current = m;
       view.innerHTML = `<div class="page missions">
-        <div class="row" style="margin-bottom:12px"><button class="btn" data-back>${icon('chevronLeft', 16)}Toutes les missions</button><span class="spacer"></span>${starRow(stars[m.id] || 0)}</div>
+        <div class="row" style="margin-bottom:12px"><button class="btn" data-back>${icon('chevronLeft', 16)}${tx`Toutes les missions`}</button><span class="spacer"></span>${starRow(stars[m.id] || 0)}</div>
         <section class="m-hero small">${MASCOT}<div class="m-bubble"><strong>${m.emoji} ${esc(m.say)}</strong><span>${esc(m.help)}</span></div></section>
-        ${m.byEar ? `<div class="row" style="justify-content:center;margin:6px 0 14px"><button class="btn primary lg" data-g-listen>${icon('volume', 20)}Écouter</button></div>` : ''}
+        ${m.byEar ? `<div class="row" style="justify-content:center;margin:6px 0 14px"><button class="btn primary lg" data-g-listen>${icon('volume', 20)}${tx`Écouter`}</button></div>` : ''}
         <section class="card" data-host></section>
         <div class="m-party hidden" data-party aria-hidden="true"></div>
       </div>`;
@@ -61,7 +62,7 @@ export default {
       guided = createGuidedPractice(view.querySelector('[data-host]'), ctx, {
         steps, low: m.range[0], high: m.range[1], anyOctave: Boolean(m.anyOctave), child: true, hideTargets: Boolean(m.byEar),
         labels: m.names ? 'all' : 'c', bpm: 76,
-        instruction: (st, i) => (m.byEar ? `Note ${i + 1} sur ${steps.length} : rejoue ce que tu as entendu.` : steps.length > 1 ? `${i + 1} / ${steps.length} — joue la touche jaune` : 'Appuie sur les touches jaunes ensemble'),
+        instruction: (st, i) => (m.byEar ? tx`Note ${i + 1} sur ${steps.length} : rejoue ce que tu as entendu.` : steps.length > 1 ? tx`${i + 1} / ${steps.length} — joue la touche jaune` : tx('Appuie sur les touches jaunes ensemble')),
         messages: {
           hit: (n) => encouragement('hit', n),
           wrong: (n) => encouragement('wrong', n),
@@ -74,7 +75,7 @@ export default {
           celebrate(st);
           const nx = MISSIONS[MISSIONS.indexOf(m) + 1];
           const done = view.querySelector('[data-done]');
-          if (done && nx) done.insertAdjacentHTML('beforeend', `<button class="btn primary" data-mission="${nx.id}">Mission suivante${icon('chevronRight', 15)}</button>`);
+          if (done && nx) done.insertAdjacentHTML('beforeend', `<button class="btn primary" data-mission="${nx.id}">${tx`Mission suivante`}${icon('chevronRight', 15)}</button>`);
         },
       });
     }

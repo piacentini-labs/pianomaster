@@ -11,6 +11,7 @@
 // Mode entraînement : longueur de série, « réviser mes acquis » / « découvrir le niveau suivant », notes ciblées,
 // même série rejouable, questions manquées rejouables.
 
+import { tx } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
@@ -25,14 +26,14 @@ import { createPlayback, listenEvents } from '../../Components/playback.js';
 
 const VALUE_GLYPH = { 4: '𝅝', 3: '𝅗𝅥.', 2: '𝅗𝅥', 1.5: '♩.', 1: '♩', 0.75: '♪.', 0.5: '♪', 0.25: '𝅘𝅥𝅯' };
 const SEQ_RULES = {
-  resume: 'Après une note fausse, rejouez la note attendue : la suite reprend là où vous vous êtes arrêté.',
-  restart: 'Jeu de mémoire : après une note fausse, la suite se recommence depuis le début (réécoutez-la si besoin).',
-  gameover: 'Simon : une note fausse termine la partie ; la séquence correcte vous est montrée.',
+  resume: tx('Après une note fausse, rejouez la note attendue : la suite reprend là où vous vous êtes arrêté.'),
+  restart: tx('Jeu de mémoire : après une note fausse, la suite se recommence depuis le début (réécoutez-la si besoin).'),
+  gameover: tx('Simon : une note fausse termine la partie ; la séquence correcte vous est montrée.'),
 };
 const COUNTS = [5, 10, 20, 50];
 
 export default {
-  title: 'Jeux musicaux',
+  title: tx('Jeux musicaux'),
   handlesMidi: true,
   async mount(view, ctx, params) {
     const page = this;
@@ -62,8 +63,8 @@ export default {
       const best = bestResults(results);
       view.innerHTML = `<div class="page">
         <section class="hero"><div style="flex:1;position:relative;z-index:1">
-          <h2>${icon('sparkles', 24)} Jeux musicaux</h2>
-          <p>Vingt jeux pour s'entraîner autrement : notes, oreille, rythme, accords, mémoire, doigtés, création. Chaque jeu a cinq niveaux ; le suivant s'ouvre à 80 % de réussite du premier coup. Après une erreur, vous pouvez réécouter, voir la réponse et réessayer. « Entraînement » génère de nouvelles séries à la demande.</p>
+          <h2>${icon('sparkles', 24)} ${tx`Jeux musicaux`}</h2>
+          <p>${tx`Vingt jeux pour s'entraîner autrement : notes, oreille, rythme, accords, mémoire, doigtés, création. Chaque jeu a cinq niveaux ; le suivant s'ouvre à 80 % de réussite du premier coup. Après une erreur, vous pouvez réécouter, voir la réponse et réessayer. « Entraînement » génère de nouvelles séries à la demande.`}</p>
         </div></section>
         <div class="grid g-3">${GAMES.map((g) => {
           const top = unlockedLevel(results, g.id);
@@ -71,9 +72,9 @@ export default {
           const last = b[b.length - 1];
           return `<div class="card game-card"><div class="card-head"><h3 style="margin:0;display:flex;gap:8px;align-items:center">${icon(g.icon, 18)}${esc(g.title)}</h3></div>
             <p class="muted" style="margin:6px 0">${esc(g.text)}</p>
-            <div class="row wrap" style="gap:6px;margin-bottom:8px"><span class="chip">${esc(g.skill)}</span><span class="chip ${top > 1 ? 'on' : ''}">Niveau ${top} / 5 ouvert</span>${last ? `<span class="chip">meilleur : ${last.score} / ${last.total} (niv. ${last.level})</span>` : ''}</div>
-            <div class="row wrap" style="gap:6px"><label class="sr-only" for="lv-${g.id}">Niveau de ${esc(g.title)}</label><select class="select sm" id="lv-${g.id}" data-level="${g.id}" style="width:120px">${[1, 2, 3, 4, 5].map((l) => `<option value="${l}" ${l === top ? 'selected' : ''} ${l > top ? 'disabled' : ''}>Niveau ${l}${l > top ? ' 🔒' : ''}</option>`).join('')}</select>
-            <span class="spacer"></span><button class="btn sm ghost" data-train="${g.id}" title="Entraînement : nouvelles séries, longueur et notions au choix">${icon('refresh', 14)}Entraînement</button><button class="btn primary sm" data-play="${g.id}">${icon('play', 14)}Jouer</button></div>
+            <div class="row wrap" style="gap:6px;margin-bottom:8px"><span class="chip">${esc(g.skill)}</span><span class="chip ${top > 1 ? 'on' : ''}">${tx`Niveau ${top} / 5 ouvert`}</span>${last ? `<span class="chip">${tx`meilleur : ${last.score} / ${last.total} (niv. ${last.level})`}</span>` : ''}</div>
+            <div class="row wrap" style="gap:6px"><label class="sr-only" for="lv-${g.id}">${tx`Niveau de ${esc(g.title)}`}</label><select class="select sm" id="lv-${g.id}" data-level="${g.id}" style="width:120px">${[1, 2, 3, 4, 5].map((l) => `<option value="${l}" ${l === top ? 'selected' : ''} ${l > top ? 'disabled' : ''}>${tx`Niveau ${l}${l > top ? ' 🔒' : ''}`}</option>`).join('')}</select>
+            <span class="spacer"></span><button class="btn sm ghost" data-train="${g.id}" title="${tx`Entraînement : nouvelles séries, longueur et notions au choix`}">${icon('refresh', 14)}${tx`Entraînement`}</button><button class="btn primary sm" data-play="${g.id}">${icon('play', 14)}${tx`Jouer`}</button></div>
             <div data-trainbox="${g.id}"></div></div>`;
         }).join('')}</div></div>`;
       // 2.1 : parties interrompues (fermeture, changement de page) : reprise à la manche suivante, mêmes questions
@@ -83,7 +84,7 @@ export default {
         box.className = 'card';
         box.dataset.pending = '';
         box.style.marginBottom = '14px';
-        box.innerHTML = `<h3 style="margin:0 0 8px">${icon('restart', 18)} Parties interrompues</h3>${list.map((p) => `<div class="row wrap" style="gap:8px;margin:4px 0"><span class="grow">${esc(gameById(p.game)?.title || p.game)} — niveau ${p.level} : ${p.k} manche${p.k > 1 ? 's' : ''} sur ${p.n} déjà enregistrée${p.k > 1 ? 's' : ''}</span><button class="btn primary sm" data-resume="${esc(p.game)}">${icon('play', 14)}Reprendre</button><button class="btn ghost sm" data-drop="${esc(p.game)}">Abandonner</button></div>`).join('')}`;
+        box.innerHTML = `<h3 style="margin:0 0 8px">${icon('restart', 18)} ${tx`Parties interrompues`}</h3>${list.map((p) => `<div class="row wrap" style="gap:8px;margin:4px 0"><span class="grow">${tx`${esc(gameById(p.game)?.title || p.game)} — niveau ${p.level} : ${p.k} manche${p.k > 1 ? 's' : ''} sur ${p.n} déjà enregistrée${p.k > 1 ? 's' : ''}`}</span><button class="btn primary sm" data-resume="${esc(p.game)}">${icon('play', 14)}${tx`Reprendre`}</button><button class="btn ghost sm" data-drop="${esc(p.game)}">${tx`Abandonner`}</button></div>`).join('')}`;
         view.querySelector('.hero').after(box);
         pendingList = list;
       }).catch(() => {});
@@ -119,12 +120,12 @@ export default {
       const focus = new Set(preset.focus || []);
       box.innerHTML = `<div class="train-box" style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px">
         <div class="col" style="gap:8px">
-          <label class="row" style="gap:8px"><span class="muted" style="min-width:90px">Objectif</span><select class="select sm" data-tmode="${id}">
+          <label class="row" style="gap:8px"><span class="muted" style="min-width:90px">${tx`Objectif`}</span><select class="select sm" data-tmode="${id}">
             <option value="review">${esc(review.label)}</option><option value="discover">${esc(discover.label)}</option>
-            ${[1, 2, 3, 4, 5].filter((l) => l <= top).map((l) => `<option value="level:${l}">Niveau ${l} au choix</option>`).join('')}</select></label>
-          ${g.mode ? '' : `<label class="row" style="gap:8px"><span class="muted" style="min-width:90px">Questions</span><select class="select sm" data-tcount="${id}">${COUNTS.map((n) => `<option value="${n}" ${n === (preset.count || 10) ? 'selected' : ''}>${n}${n === 50 ? ' (série longue)' : ''}</option>`).join('')}</select></label>`}
-          ${g.focusable ? `<div><span class="muted">Notes à travailler (facultatif) :</span><div class="row wrap" style="gap:4px;margin-top:4px">${[0, 2, 4, 5, 7, 9, 11, 1, 3, 6, 8, 10].map((pc) => `<button class="chip ${focus.has(pc) ? 'on' : ''}" data-focus="${pc}" aria-pressed="${focus.has(pc)}">${esc(pitchLabel(pc))}</button>`).join('')}</div></div>` : ''}
-          <div class="row"><span class="faint" style="font-size:.85em">« Réviser » reste dans ce que vous avez déjà réussi ; « découvrir » propose le niveau suivant, présenté comme une nouveauté.</span><span class="spacer"></span><button class="btn primary sm" data-traingo="${id}">${icon('play', 14)}Commencer</button></div>
+            ${[1, 2, 3, 4, 5].filter((l) => l <= top).map((l) => `<option value="level:${l}">${tx`Niveau ${l} au choix`}</option>`).join('')}</select></label>
+          ${g.mode ? '' : `<label class="row" style="gap:8px"><span class="muted" style="min-width:90px">${tx`Questions`}</span><select class="select sm" data-tcount="${id}">${COUNTS.map((n) => `<option value="${n}" ${n === (preset.count || 10) ? 'selected' : ''}>${n}${n === 50 ? tx(' (série longue)') : ''}</option>`).join('')}</select></label>`}
+          ${g.focusable ? `<div><span class="muted">${tx`Notes à travailler (facultatif) :`}</span><div class="row wrap" style="gap:4px;margin-top:4px">${[0, 2, 4, 5, 7, 9, 11, 1, 3, 6, 8, 10].map((pc) => `<button class="chip ${focus.has(pc) ? 'on' : ''}" data-focus="${pc}" aria-pressed="${focus.has(pc)}">${esc(pitchLabel(pc))}</button>`).join('')}</div></div>` : ''}
+          <div class="row"><span class="faint" style="font-size:.85em">${tx`« Réviser » reste dans ce que vous avez déjà réussi ; « découvrir » propose le niveau suivant, présenté comme une nouveauté.`}</span><span class="spacer"></span><button class="btn primary sm" data-traingo="${id}">${icon('play', 14)}${tx`Commencer`}</button></div>
         </div></div>`;
     }
 
@@ -163,11 +164,11 @@ export default {
         const r = opts.resume;
         Object.assign(play, { k: Math.min(r.k, rounds.length - 1), correct: r.correct, corrected: r.corrected, failed: r.failed, points: r.points, maze: r.maze || 0 });
       }
-      const label = play.challengeTag ? 'Partie de défi' : play.training === 'revision' ? 'Révision' : play.training === 'decouverte' ? 'Découverte' : play.replay ? 'Questions à revoir' : play.training ? 'Entraînement' : '';
+      const label = play.challengeTag ? tx('Partie de défi') : play.training === 'revision' ? tx('Révision') : play.training === 'decouverte' ? tx('Découverte') : play.replay ? tx('Questions à revoir') : play.training ? tx('Entraînement') : '';
       view.innerHTML = `<div class="page"><div class="card game-play">
-        <div class="card-head"><button class="icon-btn" data-a="back" title="Retour aux jeux" aria-label="Retour aux jeux">${icon('chevronLeft', 18)}</button><h2 style="margin:0">${icon(game.icon, 20)}${esc(game.title)}</h2><span class="chip">Niveau ${level}</span>${label ? `<span class="chip on">${esc(label)}</span>` : ''}${play.focus ? `<span class="chip">Notes : ${esc(play.focus.map((pc) => pitchLabel(pc)).join(', '))}</span>` : ''}<span class="spacer"></span>
-          <label class="row" style="gap:6px;cursor:pointer" title="Chronomètre : bonus de points pour les réponses rapides"><span class="muted">Chronomètre</span><span class="switch"><input type="checkbox" data-timed ${play.timed ? 'checked' : ''} aria-label="Chronomètre"><span></span></span></label>
-          <span class="chip" data-progress aria-live="polite"></span><span class="chip on" data-points>0 pt</span><span class="chip" data-clock></span></div>
+        <div class="card-head"><button class="icon-btn" data-a="back" title="${tx`Retour aux jeux`}" aria-label="${tx`Retour aux jeux`}">${icon('chevronLeft', 18)}</button><h2 style="margin:0">${icon(game.icon, 20)}${esc(game.title)}</h2><span class="chip">${tx`Niveau ${level}`}</span>${label ? `<span class="chip on">${esc(label)}</span>` : ''}${play.focus ? `<span class="chip">${tx`Notes : ${esc(play.focus.map((pc) => pitchLabel(pc)).join(', '))}`}</span>` : ''}<span class="spacer"></span>
+          <label class="row" style="gap:6px;cursor:pointer" title="${tx`Chronomètre : bonus de points pour les réponses rapides`}"><span class="muted">${tx`Chronomètre`}</span><span class="switch"><input type="checkbox" data-timed ${play.timed ? 'checked' : ''} aria-label="${tx`Chronomètre`}"><span></span></span></label>
+          <span class="chip" data-progress aria-live="polite"></span><span class="chip on" data-points>${tx`0 pt`}</span><span class="chip" data-clock></span></div>
         <p class="faint" style="margin:0 0 6px">${esc(game.rules)}</p>
         ${game.seqRule ? `<p class="faint" style="margin:0 0 10px" data-seqrule>${icon('info', 13)} ${esc(SEQ_RULES[game.seqRule])}</p>` : ''}
         ${game.mode === 'maze' ? `<div class="maze" data-maze>${Array.from({ length: game.mazeLength + 1 }, (_, i) => `<i class="${i === 0 ? 'here' : ''}">${i === game.mazeLength ? '🏁' : ''}</i>`).join('')}</div>` : ''}
@@ -215,7 +216,7 @@ export default {
     function header() {
       const p = view.querySelector('[data-progress]');
       if (!p) return;
-      p.textContent = game.mode === 'simon' ? `Séquence : ${play.k + 3} notes` : game.mode === 'maze' ? `Case ${play.maze} / ${game.mazeLength}` : `Manche ${Math.min(play.k + 1, play.rounds.length)} / ${play.rounds.length}`;
+      p.textContent = game.mode === 'simon' ? tx`Séquence : ${play.k + 3} notes` : game.mode === 'maze' ? tx`Case ${play.maze} / ${game.mazeLength}` : tx`Manche ${Math.min(play.k + 1, play.rounds.length)} / ${play.rounds.length}`;
       view.querySelector('[data-points]').textContent = `${play.points} pt`;
       const mz = view.querySelector('[data-maze]');
       if (mz) mz.querySelectorAll('i').forEach((c, i) => { c.classList.toggle('here', i === play.maze); c.classList.toggle('past', i < play.maze); });
@@ -228,12 +229,12 @@ export default {
       if (st.type === 'free') return `${S.count || 0} / ${n}`;
       const idx = S.index || 0;
       const showNames = !st.listen || S.revealed;
-      return `<span class="seq-chips" role="list" aria-label="Progression dans la suite">${st.notes.map((p, i) => {
+      return `<span class="seq-chips" role="list" aria-label="${tx`Progression dans la suite`}">${st.notes.map((p, i) => {
         const done = i < idx;
         const bad = S.errorAt === i && S.errorOpen;
         const cur = i === idx && !bad;
         const name = done || S.revealed || (showNames && !st.listen) ? esc(nn(p, !st.anyOctave)) : String(i + 1);
-        return `<span role="listitem" class="chip ${done ? 'on' : bad ? 'bad' : ''}" style="${cur ? 'outline:2px solid var(--accent);' : ''}" title="${done ? 'Note réussie' : bad ? 'Note fausse' : cur ? 'Note attendue' : 'À venir'}">${done ? '✓ ' : bad ? '✗ ' : ''}${name}</span>`;
+        return `<span role="listitem" class="chip ${done ? 'on' : bad ? 'bad' : ''}" style="${cur ? 'outline:2px solid var(--accent);' : ''}" title="${done ? tx('Note réussie') : bad ? tx('Note fausse') : cur ? tx('Note attendue') : tx('À venir')}">${done ? '✓ ' : bad ? '✗ ' : ''}${name}</span>`;
       }).join(' ')}</span> <span class="muted">${idx} / ${n}</span>`;
     }
     function updateSeq() {
@@ -254,13 +255,13 @@ export default {
       play.roundAt = performance.now();
       const box = view.querySelector('[data-step]');
       let extra = '';
-      const listenBtn = st.listen ? `<button class="btn" data-a="listen">${icon('volume', 15)}Réécouter</button>` : '';
+      const listenBtn = st.listen ? `<button class="btn" data-a="listen">${icon('volume', 15)}${tx`Réécouter`}</button>` : '';
       if (st.type === 'choice') extra = `${listenBtn}<div class="choice-row">${st.choices.map((c) => `<button class="btn" data-choice="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
       else if (st.type === 'seq' || st.type === 'free') extra = `${listenBtn}<div class="muted" data-seqp></div>`;
-      else if (st.type === 'chord') extra = `${listenBtn}<div class="muted">Tenez toutes les notes ensemble (à la souris : cliquez-les une par une, elles restent sélectionnées 1,5 s).</div>`;
-      else if (st.type === 'rhythm') extra = `<div class="row wrap" style="gap:6px;font-size:1.6em">${st.pattern.map((d) => `<span class="chip" style="font-size:.7em">${d < 0 ? `silence ${Math.abs(d)}` : VALUE_GLYPH[d] || d}</span>`).join('')}</div>
-        <div class="muted">${rhythmOnsets(st.pattern).onsets.length} frappes · ${st.bpm} bpm${st.silent ? ' · le métronome se tait après le décompte' : ''}.</div>
-        <div class="row"><button class="btn primary" data-a="rhythm">${icon('metronome', 15)}Commencer</button>${st.silent ? '' : `<button class="btn ghost" data-a="rhythmdemo">${icon('volume', 15)}Écouter le modèle</button>`}</div>`;
+      else if (st.type === 'chord') extra = `${listenBtn}<div class="muted">${tx`Tenez toutes les notes ensemble (à la souris : cliquez-les une par une, elles restent sélectionnées 1,5 s).`}</div>`;
+      else if (st.type === 'rhythm') extra = `<div class="row wrap" style="gap:6px;font-size:1.6em">${st.pattern.map((d) => `<span class="chip" style="font-size:.7em">${d < 0 ? tx`silence ${Math.abs(d)}` : VALUE_GLYPH[d] || d}</span>`).join('')}</div>
+        <div class="muted">${tx`${rhythmOnsets(st.pattern).onsets.length} frappes · ${st.bpm} bpm${st.silent ? tx(' · le métronome se tait après le décompte') : ''}.`}</div>
+        <div class="row"><button class="btn primary" data-a="rhythm">${icon('metronome', 15)}${tx`Commencer`}</button>${st.silent ? '' : `<button class="btn ghost" data-a="rhythmdemo">${icon('volume', 15)}${tx`Écouter le modèle`}</button>`}</div>`;
       box.innerHTML = `${st.from ? `<div class="faint" style="font-size:.85em">${esc(st.from)}</div>` : ''}${st.staff ? `<div class="staff-host" data-staff>${staffSvg(st.staff)}</div>` : ''}<div class="step-q">${esc(st.prompt)}</div>${extra}<div class="step-feedback" data-feedback role="status" aria-live="polite"></div><div data-actions></div>`;
       updateSeq();
       const marks = {};
@@ -283,7 +284,7 @@ export default {
     function playNotes(notes, show, button = null) {
       clearTimeout(autoListen);
       const r = playback.play(notes.map(([pitch, at, d]) => ({ pitch, at, dur: d * 0.95 })), { button, onNote: show ? (p, d) => kb.flash(p, 'demo', Math.max(150, d * 900)) : null });
-      if (!r.ok) feedback(`${r.error} Vous pouvez continuer avec les notes affichées.`, 'bad');
+      if (!r.ok) feedback(tx`${r.error} Vous pouvez continuer avec les notes affichées.`, 'bad');
       return r;
     }
     /** Rejoue EXACTEMENT le son de la question (`voluntary` : réécoute demandée par l'élève, comptée comme aide). */
@@ -304,17 +305,17 @@ export default {
       const a = view.querySelector('[data-actions]');
       if (!a) return;
       if (st.seqRule === 'gameover' || game.mode === 'simon') {
-        a.innerHTML = `<div class="row wrap" style="gap:6px;margin-top:8px">${st.listen ? `<button class="btn" data-a="listen">${icon('volume', 15)}Réécouter la séquence</button>` : ''}<span class="spacer"></span><button class="btn primary" data-a="finish">Voir le bilan${icon('chevronRight', 15)}</button></div>`;
+        a.innerHTML = `<div class="row wrap" style="gap:6px;margin-top:8px">${st.listen ? `<button class="btn" data-a="listen">${icon('volume', 15)}${tx`Réécouter la séquence`}</button>` : ''}<span class="spacer"></span><button class="btn primary" data-a="finish">${tx`Voir le bilan`}${icon('chevronRight', 15)}</button></div>`;
         return;
       }
       const canRetry = st.type !== 'free';
-      const retryText = st.type === 'rhythm' ? 'Réessayer ce rythme' : st.type === 'seq' ? (st.seqRule === 'restart' ? 'Recommencer la suite' : 'Reprendre à la note fausse') : 'Réessayer la même question';
+      const retryText = st.type === 'rhythm' ? tx('Réessayer ce rythme') : st.type === 'seq' ? (st.seqRule === 'restart' ? tx('Recommencer la suite') : tx('Reprendre à la note fausse')) : tx('Réessayer la même question');
       a.innerHTML = `<div class="row wrap" style="gap:6px;margin-top:8px" data-erroractions>
-        ${st.listen ? `<button class="btn" data-a="listen">${icon('volume', 15)}Réécouter</button>` : ''}
-        ${st.type === 'rhythm' && !st.silent ? `<button class="btn" data-a="rhythmdemo">${icon('volume', 15)}Écouter le modèle</button>` : ''}
+        ${st.listen ? `<button class="btn" data-a="listen">${icon('volume', 15)}${tx`Réécouter`}</button>` : ''}
+        ${st.type === 'rhythm' && !st.silent ? `<button class="btn" data-a="rhythmdemo">${icon('volume', 15)}${tx`Écouter le modèle`}</button>` : ''}
         ${canRetry ? `<button class="btn" data-a="retry">${icon('refresh', 15)}${retryText}</button>` : ''}
-        ${play.state.revealed || st.type === 'free' ? '' : `<button class="btn ghost" data-a="reveal">${icon('eye', 15)}Voir la réponse</button>`}
-        <span class="spacer"></span><button class="btn primary" data-a="next">${play.k + 1 >= play.rounds.length && !game.mode ? 'Voir le bilan' : 'Question suivante'}${icon('chevronRight', 15)}</button></div>`;
+        ${play.state.revealed || st.type === 'free' ? '' : `<button class="btn ghost" data-a="reveal">${icon('eye', 15)}${tx`Voir la réponse`}</button>`}
+        <span class="spacer"></span><button class="btn primary" data-a="next">${play.k + 1 >= play.rounds.length && !game.mode ? tx('Voir le bilan') : tx('Question suivante')}${icon('chevronRight', 15)}</button></div>`;
     }
 
     /** Termine une phrase par un seul point (les messages de correction en ont parfois déjà un). */
@@ -334,7 +335,7 @@ export default {
       if (st.seqRule === 'gameover' || game.mode === 'simon') {
         S.locked = true;
         S.revealed = true;
-        feedback(`${message} Séquence réussie la plus longue : ${play.k ? st.notes.length - 1 : 0} notes. La séquence était : ${st.notes.map((p) => nn(p, false)).join(' – ')}.`, 'bad');
+        feedback(tx`${message} Séquence réussie la plus longue : ${play.k ? st.notes.length - 1 : 0} notes. La séquence était : ${st.notes.map((p) => nn(p, false)).join(' – ')}.`, 'bad');
         kb.setMarks(Object.fromEntries(st.notes.map((p) => [p, 'mark-target'])));
         updateSeq();
         logRound(false);
@@ -343,8 +344,8 @@ export default {
       }
       // peu de choix : la correction est montrée tout de suite (sinon l'élimination suffirait à « réussir »)
       const canHear = Boolean(st.listen) || (st.type === 'rhythm' && !st.silent);
-      if (st.type === 'choice' && st.choices.length <= 3) { reveal(true); feedback(`${sentence(message)} La bonne réponse est marquée : ${canHear ? 'réécoutez pour comparer, ' : ''}réessayez quand vous voulez, ou passez à la suite.`, 'bad'); }
-      else feedback(`${sentence(message)} ${S.attempts >= 2 ? 'Vous pouvez voir la réponse.' : `Réessayez${canHear ? ', réécoutez' : ''} ou passez à la suite.`}`, 'bad');
+      if (st.type === 'choice' && st.choices.length <= 3) { reveal(true); feedback(tx`${sentence(message)} La bonne réponse est marquée : ${canHear ? tx('réécoutez pour comparer, ') : ''}réessayez quand vous voulez, ou passez à la suite.`, 'bad'); }
+      else feedback(`${sentence(message)} ${S.attempts >= 2 ? tx('Vous pouvez voir la réponse.') : tx`Réessayez${canHear ? tx(', réécoutez') : ''} ou passez à la suite.`}`, 'bad');
       S.errorOpen = true;
       updateSeq();
       errorActions(st);
@@ -362,11 +363,11 @@ export default {
       if (first) {
         play.correct++;
         play.points += roundPoints(play.level, { timed: play.timed, seconds, par: st.type === 'seq' ? 2 + st.notes.length : 6 });
-        if (st.type === 'free' && st.endOn != null && S.last != null && S.last % 12 === st.endOn) { play.points += 5; message = `${message} Bonus : fin sur la tonique (+5).`; }
+        if (st.type === 'free' && st.endOn != null && S.last != null && S.last % 12 === st.endOn) { play.points += 5; message = tx`${message} Bonus : fin sur la tonique (+5).`; }
         if (game.mode === 'maze') play.maze++;
       } else {
         play.corrected++;
-        message = `${message} Réussi après ${S.attempts} essai${S.attempts > 1 ? 's' : ''} : cette manche compte comme « à revoir », sans point.`;
+        message = tx`${message} Réussi après ${S.attempts} essai${S.attempts > 1 ? 's' : ''} : cette manche compte comme « à revoir », sans point.`;
       }
       ctx.synth.cue?.('success');
       feedback(message, 'ok');
@@ -414,7 +415,7 @@ export default {
       const st = current();
       if (!st || S.locked) return;
       S.errorOpen = false;
-      feedback(st.type === 'seq' ? (st.seqRule === 'restart' ? 'Recommencez la suite depuis la première note.' : `Rejouez la note ${(S.index || 0) + 1}.`) : 'À vous : nouvel essai.');
+      feedback(st.type === 'seq' ? (st.seqRule === 'restart' ? tx('Recommencez la suite depuis la première note.') : tx`Rejouez la note ${(S.index || 0) + 1}.`) : tx('À vous : nouvel essai.'));
       if (st.type === 'seq' && st.seqRule === 'restart') S.index = 0;
       // les réponses déjà essayées restent écartées
       if (st.type === 'choice') view.querySelectorAll('[data-choice]').forEach((x) => { x.disabled = S.tried.includes(x.dataset.choice); });
@@ -423,7 +424,7 @@ export default {
       if (S.revealed && st.type === 'seq') marks[st.notes[S.index || 0]] = 'mark-target';
       kb.setMarks(marks);
       updateSeq();
-      view.querySelector('[data-actions]').innerHTML = `<div class="row wrap" style="gap:6px;margin-top:8px">${st.listen ? `<button class="btn" data-a="listen">${icon('volume', 15)}Réécouter</button>` : ''}<span class="spacer"></span><button class="btn ghost" data-a="next">Passer${icon('chevronRight', 15)}</button></div>`;
+      view.querySelector('[data-actions]').innerHTML = `<div class="row wrap" style="gap:6px;margin-top:8px">${st.listen ? `<button class="btn" data-a="listen">${icon('volume', 15)}${tx`Réécouter`}</button>` : ''}<span class="spacer"></span><button class="btn ghost" data-a="next">${tx`Passer`}${icon('chevronRight', 15)}</button></div>`;
       if (st.type === 'rhythm') startRhythm(false);
     }
 
@@ -438,7 +439,7 @@ export default {
       else if (st.type === 'chord' || st.type === 'seq') kb.setMarks(Object.fromEntries(st.notes.map((p) => [p, 'mark-target'])));
       else if (st.type === 'rhythm' && !st.silent) startRhythm(true);
       view.querySelector('[data-staff]')?.classList.remove('faded');
-      if (!silent) feedback(`Réponse : ${expectedOf(st) || 'écoutez le modèle'}.${st.explain ? ` ${st.explain}` : ''}`, '');
+      if (!silent) feedback(tx`Réponse : ${expectedOf(st) || tx('écoutez le modèle')}.${st.explain ? ` ${st.explain}` : ''}`, '');
       updateSeq();
       const btn = view.querySelector('[data-a="reveal"]');
       if (btn) btn.remove();
@@ -459,7 +460,7 @@ export default {
       if (!st || st.type !== 'choice' || S.locked) return;
       if (b.dataset.choice === st.answer) {
         view.querySelectorAll('[data-choice]').forEach((x) => { x.disabled = true; if (x.dataset.choice === st.answer) x.classList.add('ok'); });
-        return right(`Exact ! ${st.explain || ''}`);
+        return right(tx`Exact ! ${st.explain || ''}`);
       }
       b.classList.add('bad');
       b.disabled = true;
@@ -467,7 +468,7 @@ export default {
       // jeux de noms de notes (puzzle, notes fugitives) : notes confondues, pour les révisions ciblées
       const notePc = st.show?.length === 1 ? pcOf(st.show[0]) : st.staff?.notes?.length === 1 ? pcOf(st.staff.notes[0].pitch) : null;
       const givenPc = notePc != null ? [...Array(12).keys()].find((pc) => pitchLabel(pc) === b.dataset.choice) ?? null : null;
-      wrong(`Votre réponse : ${b.dataset.choice}. Ce n'est pas la bonne réponse.`, { given: b.dataset.choice, givenPc, expectedPc: notePc });
+      wrong(tx`Votre réponse : ${b.dataset.choice}. Ce n'est pas la bonne réponse.`, { given: b.dataset.choice, givenPc, expectedPc: notePc });
       view.querySelectorAll('[data-choice]').forEach((x) => { if (x !== b && !S.revealed) x.disabled = true; });
     }
 
@@ -483,7 +484,7 @@ export default {
       if (S.errorOpen && st.type !== 'rhythm') retry();
       if (st.type === 'note') {
         const r = checkNote(st, pitch);
-        if (r.ok) { kb.press(pitch, 'hit'); return right(`Bravo ! (${nn(pitch)})`); }
+        if (r.ok) { kb.press(pitch, 'hit'); return right(tx`Bravo ! (${nn(pitch)})`); }
         kb.press(pitch, 'wrong');
         return wrong(r.message, { given: nn(pitch, st.pitch != null), givenPc: pcOf(pitch), expectedPc: st.pc ?? (st.pitch != null ? pcOf(st.pitch) : null) });
       }
@@ -493,14 +494,14 @@ export default {
           kb.press(pitch, 'wrong');
           S.errorAt = S.index || 0;
           const n = S.index || 0;
-          const kept = n === 0 ? 'Rejouez la première note.' : n === 1 ? 'La première note reste validée : rejouez la note 2.' : `Les ${n} premières notes restent validées : rejouez la note ${n + 1}.`;
-          const rule = st.seqRule === 'restart' ? ' La suite est à recommencer depuis le début.' : st.seqRule === 'resume' ? ` ${kept}` : '';
+          const kept = n === 0 ? tx('Rejouez la première note.') : n === 1 ? tx('La première note reste validée : rejouez la note 2.') : tx`Les ${n} premières notes restent validées : rejouez la note ${n + 1}.`;
+          const rule = st.seqRule === 'restart' ? tx(' La suite est à recommencer depuis le début.') : st.seqRule === 'resume' ? ` ${kept}` : '';
           return wrong(`${sentence(r.message)}${rule}`, { given: nn(pitch, !st.anyOctave), givenPc: pcOf(pitch), expectedPc: pcOf(st.notes[n]) });
         }
         kb.press(pitch, 'hit');
         S.index = r.index;
         updateSeq();
-        if (r.done) right('Suite complète !');
+        if (r.done) right(tx('Suite complète !'));
         return null;
       }
       if (st.type === 'free') {
@@ -513,8 +514,8 @@ export default {
         updateSeq();
         if (r.done) {
           const ok = (S.misses || 0) <= Math.floor(st.count / 4);
-          if (ok) right('Belle phrase ! Écoutez-la.');
-          else { S.locked = true; logRound(false); feedback('Trop de notes hors de la gamme cette fois : les touches marquées sont celles de la gamme.', 'bad'); errorActions(st); }
+          if (ok) right(tx('Belle phrase ! Écoutez-la.'));
+          else { S.locked = true; logRound(false); feedback(tx('Trop de notes hors de la gamme cette fois : les touches marquées sont celles de la gamme.'), 'bad'); errorActions(st); }
         }
         return null;
       }
@@ -552,14 +553,14 @@ export default {
         return;
       }
       let actx;
-      try { actx = ctx.synth.ensure(); } catch (e) { feedback(`Le son ne démarre pas : ${e.message}`, 'bad'); return; }
+      try { actx = ctx.synth.ensure(); } catch (e) { feedback(tx`Le son ne démarre pas : ${e.message}`, 'bad'); return; }
       // bouton activé au clavier : on lui retire le focus, sinon Espace le réactiverait au lieu de taper le rythme
       document.activeElement?.blur?.();
       const lat = (actx.baseLatency || 0) + (actx.outputLatency || 0);
       for (const c of [...countIn, ...metronome]) ctx.synth.click(c.accent, c.at);
       S.rhythm = { t0: performance.now() + 4 * beat * 1000 + 150, beat, lat, taps: [] };
       S.errorOpen = false;
-      feedback('Écoutez le décompte… puis tapez !');
+      feedback(tx('Écoutez le décompte… puis tapez !'));
       later(() => {
         if (!play || current() !== st) return;
         const r = checkRhythm(onsets, S.rhythm.taps, Math.min(0.3, 0.16 / beat));
@@ -569,7 +570,7 @@ export default {
     }
     function tap() {
       const r = play.state.rhythm;
-      if (!r) return feedback('Cliquez d\'abord sur « Commencer » (ou « Réessayer ce rythme »).');
+      if (!r) return feedback(tx('Cliquez d\'abord sur « Commencer » (ou « Réessayer ce rythme »).'));
       r.taps.push((performance.now() - r.lat * 1000 - r.t0) / 1000 / r.beat);
       return null;
     }
@@ -606,7 +607,7 @@ export default {
           mode: play.challengeTag ? 'defi' : play.replay ? 'questions-a-revoir' : play.training || 'partie', seed: play.seed, challengeTag: play.challengeTag,
           rounds: play.log.map(({ roundObj, ...x }) => x), savedRounds: [...play.savedK],
         });
-      } catch (e) { ctx.error?.(e, 'Résultat non enregistré : '); }
+      } catch (e) { ctx.error?.(e, tx('Résultat non enregistré : ')); }
       results = await ctx.api('games:list', {}).catch(() => results);
       const after = unlockedLevel(results, game.id);
       const box = view.querySelector('[data-step]');
@@ -615,20 +616,20 @@ export default {
       const missed = play.log.filter((x) => !x.firstOk).length;
       for (const id of saved?.badges || []) {
         const badge = BADGES.find((x) => x.id === id);
-        if (badge) toast(`${badge.icon} Nouvelle récompense : ${badge.title} — ${badge.description}`, { kind: 'success', timeout: 7000 });
+        if (badge) toast(tx`${badge.icon} Nouvelle récompense : ${badge.title} — ${badge.description}`, { kind: 'success', timeout: 7000 });
       }
       box.innerHTML = `<div class="row" style="gap:14px"><span class="stat-ic">${icon(won ? 'trophy' : 'refresh', 22)}</span><div class="grow">
-        <div class="step-q" data-summary>${simon ? `Séquence atteinte : ${Math.max(0, score)} notes` : maze ? (won ? 'Sortie atteinte !' : `Case atteinte : ${play.maze} / ${game.mazeLength}`) : `${play.correct} / ${play.rounds.length} manches réussies du premier coup`}</div>
-        <div class="muted">${simon ? '' : `${play.corrected} réussie${play.corrected > 1 ? 's' : ''} après un nouvel essai · ${play.failed} non réussie${play.failed > 1 ? 's' : ''} · `}${play.points} points${play.timed ? ` · ${seconds} s` : ''}${accuracy != null ? ` · ${accuracy} % du premier coup` : ''}${after > before ? ` · niveau ${after} débloqué 🎉` : ''}</div>
-        ${ch ? `<div class="${ch.completed ? 'ok-text' : 'muted'}" data-challenge-result style="margin-top:6px">${ch.completed ? `🎯 Défi réussi : ${esc(ch.title)} !` : ch.failed ? `Défi : objectif ${ch.goalCount} / ${ch.rounds} du premier coup non atteint cette fois. Vous pouvez réessayer (nouvelles questions) ou vous entraîner d'abord.` : ''}${ch.weekly?.stepDone ? ' Étape du défi de la semaine réussie.' : ''}</div>` : ''}
-        ${play.replay ? '<div class="faint" style="margin-top:4px">Questions à revoir : partie d\'entraînement (elle ne débloque pas de niveau).</div>' : ''}</div></div>
+        <div class="step-q" data-summary>${simon ? tx`Séquence atteinte : ${Math.max(0, score)} notes` : maze ? (won ? tx('Sortie atteinte !') : tx`Case atteinte : ${play.maze} / ${game.mazeLength}`) : tx`${play.correct} / ${play.rounds.length} manches réussies du premier coup`}</div>
+        <div class="muted">${tx`${simon ? '' : `${tx`${play.corrected} réussie${play.corrected > 1 ? 's' : ''} après un nouvel essai · ${play.failed} non réussie${play.failed > 1 ? 's' : ''} ·`} `}${play.points} points${play.timed ? ` · ${seconds} s` : ''}${accuracy != null ? ` ${tx`· ${accuracy} % du premier coup`}` : ''}${after > before ? ` ${tx`· niveau ${after} débloqué 🎉`}` : ''}`}</div>
+        ${ch ? `<div class="${ch.completed ? 'ok-text' : 'muted'}" data-challenge-result style="margin-top:6px">${ch.completed ? tx`🎯 Défi réussi : ${esc(ch.title)} !` : ch.failed ? tx`Défi : objectif ${ch.goalCount} / ${ch.rounds} du premier coup non atteint cette fois. Vous pouvez réessayer (nouvelles questions) ou vous entraîner d'abord.` : ''}${ch.weekly?.stepDone ? tx(' Étape du défi de la semaine réussie.') : ''}</div>` : ''}
+        ${play.replay ? `<div class="faint" style="margin-top:4px">${tx`Questions à revoir : partie d'entraînement (elle ne débloque pas de niveau).`}</div>` : ''}</div></div>
         <div class="row wrap" style="margin-top:12px;gap:6px">
-          <button class="btn primary" data-a="again">${icon('restart', 15)}Nouvelle série</button>
-          ${game.mode === 'simon' ? '' : `<button class="btn" data-a="same" title="Exactement les mêmes questions">${icon('repeat', 15)}Rejouer la même série</button>`}
-          ${missed && !simon ? `<button class="btn" data-a="missed">${icon('refresh', 15)}Revoir les ${missed} question${missed > 1 ? 's' : ''} manquée${missed > 1 ? 's' : ''}</button>` : ''}
-          ${play.level < 5 && after > play.level ? `<button class="btn" data-a="nextlevel">Niveau ${play.level + 1}${icon('chevronRight', 15)}</button>` : ''}
-          ${play.challengeTag ? `<button class="btn ghost" data-a="challenges">${icon('target', 15)}Retour aux défis</button>` : ''}
-          <button class="btn ghost" data-a="list">Autres jeux</button></div>`;
+          <button class="btn primary" data-a="again">${icon('restart', 15)}${tx`Nouvelle série`}</button>
+          ${game.mode === 'simon' ? '' : `<button class="btn" data-a="same" title="${tx`Exactement les mêmes questions`}">${icon('repeat', 15)}${tx`Rejouer la même série`}</button>`}
+          ${missed && !simon ? `<button class="btn" data-a="missed">${icon('refresh', 15)}${tx`Revoir les ${missed} question${missed > 1 ? 's' : ''} manquée${missed > 1 ? 's' : ''}`}</button>` : ''}
+          ${play.level < 5 && after > play.level ? `<button class="btn" data-a="nextlevel">${tx`Niveau ${play.level + 1}`}${icon('chevronRight', 15)}</button>` : ''}
+          ${play.challengeTag ? `<button class="btn ghost" data-a="challenges">${icon('target', 15)}${tx`Retour aux défis`}</button>` : ''}
+          <button class="btn ghost" data-a="list">${tx`Autres jeux`}</button></div>`;
     }
 
     // ——— Entrées ———

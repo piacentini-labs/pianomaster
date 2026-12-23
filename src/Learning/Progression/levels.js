@@ -6,6 +6,7 @@
 // Nomenclature affinée selon le contenu réellement disponible : six niveaux. « Intermédiaire avancé », « Expert » et
 // « Professionnel » sont réservés pour la suite : aucun niveau vide n'est créé.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { PATH } from './path.js';
 
 /** Épreuve : exercice généré (graine fixe), mode imposé, précision minimale, vitesse minimale, mains imposées. */
@@ -13,63 +14,63 @@ const part = (id, title, spec, { mode = 'wait', accuracy = 90, speed = 1, skill 
 
 export const LEVELS = [
   {
-    id: 'decouverte', rank: 1, title: 'Découverte', stages: ['decouverte', 'notes'],
-    goal: 'Se repérer sur le clavier, lire les notes de la position de Do aux deux mains.',
+    id: 'decouverte', rank: 1, title: tx('Découverte'), stages: ['decouverte', 'notes'],
+    goal: tx('Se repérer sur le clavier, lire les notes de la position de Do aux deux mains.'),
     exam: [
-      part('dec-e1', 'Examen Découverte — lecture main droite', { type: 'reading', key: 0, hands: 'R', level: 1, length: 12, bpm: 60, seed: 101 }, { accuracy: 85, skill: 'Reconnaissance des notes' }),
-      part('dec-e2', 'Examen Découverte — lecture main gauche', { type: 'reading', key: 0, hands: 'L', level: 1, length: 10, bpm: 60, seed: 102 }, { accuracy: 85, skill: 'Lecture à la main gauche' }),
-      part('dec-e3', 'Examen Découverte — cinq doigts en mesure', { type: 'fiveFinger', key: 0, hands: 'R', bpm: 60, level: 0 }, { mode: 'play', accuracy: 80, speed: 0.8, skill: 'Régularité des cinq doigts' }),
+      part('dec-e1', tx('Examen Découverte — lecture main droite'), { type: 'reading', key: 0, hands: 'R', level: 1, length: 12, bpm: 60, seed: 101 }, { accuracy: 85, skill: tx('Reconnaissance des notes') }),
+      part('dec-e2', tx('Examen Découverte — lecture main gauche'), { type: 'reading', key: 0, hands: 'L', level: 1, length: 10, bpm: 60, seed: 102 }, { accuracy: 85, skill: tx('Lecture à la main gauche') }),
+      part('dec-e3', tx('Examen Découverte — cinq doigts en mesure'), { type: 'fiveFinger', key: 0, hands: 'R', bpm: 60, level: 0 }, { mode: 'play', accuracy: 80, speed: 0.8, skill: tx('Régularité des cinq doigts') }),
     ],
   },
   {
-    id: 'debutant', rank: 2, title: 'Débutant', stages: ['rythme', 'accords'],
-    goal: 'Jouer en mesure (noires, blanches, croches) et plaquer les accords principaux.',
+    id: 'debutant', rank: 2, title: tx('Débutant'), stages: ['rythme', 'accords'],
+    goal: tx('Jouer en mesure (noires, blanches, croches) et plaquer les accords principaux.'),
     exam: [
-      part('deb-e1', 'Examen Débutant — rythme en mesure', { type: 'rhythm', key: 0, hands: 'R', level: 2, bpm: 72, seed: 201 }, { mode: 'play', accuracy: 80, skill: 'Rythme et pulsation' }),
-      part('deb-e2', 'Examen Débutant — cadence en Do majeur', { type: 'chords', key: 0, hands: 'R', bpm: 60 }, { accuracy: 90, skill: 'Accords plaqués' }),
-      part('deb-e3', 'Examen Débutant — lecture sur l\'octave', { type: 'reading', key: 0, hands: 'R', level: 2, length: 16, bpm: 66, seed: 202 }, { accuracy: 90, skill: 'Lecture de notes' }),
+      part('deb-e1', tx('Examen Débutant — rythme en mesure'), { type: 'rhythm', key: 0, hands: 'R', level: 2, bpm: 72, seed: 201 }, { mode: 'play', accuracy: 80, skill: tx('Rythme et pulsation') }),
+      part('deb-e2', tx('Examen Débutant — cadence en Do majeur'), { type: 'chords', key: 0, hands: 'R', bpm: 60 }, { accuracy: 90, skill: tx('Accords plaqués') }),
+      part('deb-e3', tx('Examen Débutant — lecture sur l\'octave'), { type: 'reading', key: 0, hands: 'R', level: 2, length: 16, bpm: 66, seed: 202 }, { accuracy: 90, skill: tx('Lecture de notes') }),
     ],
   },
   {
-    id: 'elementaire', rank: 3, title: 'Élémentaire', stages: ['deux-mains', 'premiers-morceaux'],
-    goal: 'Coordonner les deux mains et jouer de courtes mélodies accompagnées.',
+    id: 'elementaire', rank: 3, title: tx('Élémentaire'), stages: ['deux-mains', 'premiers-morceaux'],
+    goal: tx('Coordonner les deux mains et jouer de courtes mélodies accompagnées.'),
     exam: [
-      part('ele-e1', 'Examen Élémentaire — cinq doigts à deux mains', { type: 'fiveFinger', key: 0, hands: 'both', bpm: 60, level: 0 }, { mode: 'play', accuracy: 80, speed: 0.8, skill: 'Coordination des deux mains' }),
-      part('ele-e2', 'Examen Élémentaire — gamme de Do à deux mains', { type: 'scale', key: 0, scale: 'major', hands: 'both', bpm: 60 }, { accuracy: 90, skill: 'Gamme et passage du pouce' }),
-      part('ele-e3', 'Examen Élémentaire — mouvements contraires', { type: 'contrary', key: 0, hands: 'both', bpm: 60 }, { accuracy: 90, skill: 'Indépendance des mains' }),
+      part('ele-e1', tx('Examen Élémentaire — cinq doigts à deux mains'), { type: 'fiveFinger', key: 0, hands: 'both', bpm: 60, level: 0 }, { mode: 'play', accuracy: 80, speed: 0.8, skill: tx('Coordination des deux mains') }),
+      part('ele-e2', tx('Examen Élémentaire — gamme de Do à deux mains'), { type: 'scale', key: 0, scale: 'major', hands: 'both', bpm: 60 }, { accuracy: 90, skill: tx('Gamme et passage du pouce') }),
+      part('ele-e3', tx('Examen Élémentaire — mouvements contraires'), { type: 'contrary', key: 0, hands: 'both', bpm: 60 }, { accuracy: 90, skill: tx('Indépendance des mains') }),
     ],
   },
   {
-    id: 'intermediaire', rank: 4, title: 'Intermédiaire', stages: ['intermediaire'],
-    goal: 'Nouvelles tonalités, arpèges et lecture à vue.',
+    id: 'intermediaire', rank: 4, title: tx('Intermédiaire'), stages: ['intermediaire'],
+    goal: tx('Nouvelles tonalités, arpèges et lecture à vue.'),
     exam: [
-      part('int-e1', 'Examen Intermédiaire — gamme de Sol majeur en mesure', { type: 'scale', key: 7, scale: 'major', hands: 'both', bpm: 72 }, { mode: 'play', accuracy: 85, skill: 'Gammes en mesure' }),
-      part('int-e2', 'Examen Intermédiaire — arpège de Do majeur', { type: 'arpeggio', key: 0, hands: 'both', bpm: 72 }, { accuracy: 90, skill: 'Arpèges' }),
-      part('int-e3', 'Examen Intermédiaire — lecture à vue', { type: 'sight', key: 0, hands: 'R', level: 2, bpm: 60, seed: 401 }, { mode: 'play', accuracy: 80, skill: 'Lecture à vue' }),
+      part('int-e1', tx('Examen Intermédiaire — gamme de Sol majeur en mesure'), { type: 'scale', key: 7, scale: 'major', hands: 'both', bpm: 72 }, { mode: 'play', accuracy: 85, skill: tx('Gammes en mesure') }),
+      part('int-e2', tx('Examen Intermédiaire — arpège de Do majeur'), { type: 'arpeggio', key: 0, hands: 'both', bpm: 72 }, { accuracy: 90, skill: tx('Arpèges') }),
+      part('int-e3', tx('Examen Intermédiaire — lecture à vue'), { type: 'sight', key: 0, hands: 'R', level: 2, bpm: 60, seed: 401 }, { mode: 'play', accuracy: 80, skill: tx('Lecture à vue') }),
     ],
   },
   {
-    id: 'avance', rank: 5, title: 'Avancé', stages: ['avance'],
-    goal: 'Deux octaves, agilité à deux mains, harmonie de la gamme.',
+    id: 'avance', rank: 5, title: tx('Avancé'), stages: ['avance'],
+    goal: tx('Deux octaves, agilité à deux mains, harmonie de la gamme.'),
     exam: [
-      part('ava-e1', 'Examen Avancé — gamme de Ré majeur, 2 octaves', { type: 'scale', key: 2, scale: 'major', hands: 'both', octaves: 2, bpm: 84, level: 3 }, { mode: 'play', accuracy: 85, skill: 'Gammes rapides' }),
-      part('ava-e2', 'Examen Avancé — agilité à deux mains', { type: 'hanon', key: 0, hands: 'both', bpm: 80 }, { mode: 'play', accuracy: 85, skill: 'Agilité et égalité des doigts' }),
-      part('ava-e3', 'Examen Avancé — accords de la gamme de Sol', { type: 'diatonic', key: 7, hands: 'R', bpm: 72 }, { accuracy: 90, skill: 'Harmonie' }),
+      part('ava-e1', tx('Examen Avancé — gamme de Ré majeur, 2 octaves'), { type: 'scale', key: 2, scale: 'major', hands: 'both', octaves: 2, bpm: 84, level: 3 }, { mode: 'play', accuracy: 85, skill: tx('Gammes rapides') }),
+      part('ava-e2', tx('Examen Avancé — agilité à deux mains'), { type: 'hanon', key: 0, hands: 'both', bpm: 80 }, { mode: 'play', accuracy: 85, skill: tx('Agilité et égalité des doigts') }),
+      part('ava-e3', tx('Examen Avancé — accords de la gamme de Sol'), { type: 'diatonic', key: 7, hands: 'R', bpm: 72 }, { accuracy: 90, skill: tx('Harmonie') }),
     ],
   },
   {
-    id: 'virtuose', rank: 6, title: 'Virtuose', stages: ['virtuose'],
-    goal: 'Vélocité, régularité et maîtrise des tonalités difficiles.',
+    id: 'virtuose', rank: 6, title: tx('Virtuose'), stages: ['virtuose'],
+    goal: tx('Vélocité, régularité et maîtrise des tonalités difficiles.'),
     exam: [
-      part('vir-e1', 'Examen Virtuose — gamme chromatique, 2 octaves', { type: 'scale', key: 0, scale: 'chromatic', hands: 'R', octaves: 2, bpm: 96, level: 3 }, { mode: 'play', accuracy: 90, skill: 'Vélocité chromatique' }),
-      part('vir-e2', 'Examen Virtuose — agilité rapide à deux mains', { type: 'hanon', key: 0, hands: 'both', bpm: 108 }, { mode: 'play', accuracy: 90, skill: 'Vélocité à deux mains' }),
-      part('vir-e3', 'Examen Virtuose — gamme de Si majeur, 2 octaves', { type: 'scale', key: 11, scale: 'major', hands: 'both', octaves: 2, bpm: 96, level: 3 }, { mode: 'play', accuracy: 90, skill: 'Tonalités difficiles' }),
+      part('vir-e1', tx('Examen Virtuose — gamme chromatique, 2 octaves'), { type: 'scale', key: 0, scale: 'chromatic', hands: 'R', octaves: 2, bpm: 96, level: 3 }, { mode: 'play', accuracy: 90, skill: tx('Vélocité chromatique') }),
+      part('vir-e2', tx('Examen Virtuose — agilité rapide à deux mains'), { type: 'hanon', key: 0, hands: 'both', bpm: 108 }, { mode: 'play', accuracy: 90, skill: tx('Vélocité à deux mains') }),
+      part('vir-e3', tx('Examen Virtuose — gamme de Si majeur, 2 octaves'), { type: 'scale', key: 11, scale: 'major', hands: 'both', octaves: 2, bpm: 96, level: 3 }, { mode: 'play', accuracy: 90, skill: tx('Tonalités difficiles') }),
     ],
   },
 ];
 
 /** Niveaux prévus mais pas encore rédigés (aucun contenu fictif). */
-export const FUTURE_LEVELS = ['Intermédiaire avancé', 'Expert', 'Professionnel'];
+export const FUTURE_LEVELS = [tx('Intermédiaire avancé'), tx('Expert'), tx('Professionnel')];
 
 /** Tolérance rythmique officielle des examens (indépendante des réglages personnels). */
 export const EXAM_TOLERANCE = 'normal';
@@ -95,11 +96,11 @@ export function levelLessons(level) {
 export function judgePart(p, session) {
   const hands = p.spec.hands === 'both' ? 'both' : p.spec.hands;
   const reasons = [];
-  if (session.mode !== p.mode) reasons.push(`mode ${p.mode === 'play' ? 'Jeu (en mesure)' : 'Attente'} exigé`);
-  if (session.hands !== hands) reasons.push('mains imposées non respectées');
-  if ((session.min_speed ?? session.speed ?? 1) < p.speed - 1e-6) reasons.push(`vitesse minimale ${Math.round(p.speed * 100)} %`);
-  if ((session.coverage ?? 0) < 0.95) reasons.push('épreuve non terminée');
-  if ((session.accuracy ?? 0) < p.accuracy) reasons.push(`précision ${Math.round(session.accuracy ?? 0)} %, minimum exigé ${p.accuracy} %`);
+  if (session.mode !== p.mode) reasons.push(tx`mode ${p.mode === 'play' ? tx('Jeu (en mesure)') : tx('Attente')} exigé`);
+  if (session.hands !== hands) reasons.push(tx('mains imposées non respectées'));
+  if ((session.min_speed ?? session.speed ?? 1) < p.speed - 1e-6) reasons.push(tx`vitesse minimale ${Math.round(p.speed * 100)} %`);
+  if ((session.coverage ?? 0) < 0.95) reasons.push(tx('épreuve non terminée'));
+  if ((session.accuracy ?? 0) < p.accuracy) reasons.push(tx`précision ${Math.round(session.accuracy ?? 0)} %, minimum exigé ${p.accuracy} %`);
   return { passed: reasons.length === 0, reasons };
 }
 
@@ -111,11 +112,11 @@ export function judgePart(p, session) {
 // la première épreuve qui reste à réussir.
 
 export const PART_STATES = {
-  'not-started': { label: 'Non commencée', order: 0 },
-  'in-progress': { label: 'En cours', order: 1 },
-  failed: { label: 'Non réussie', order: 2 },
-  passed: { label: 'Réussie', order: 3 },
-  revalidate: { label: 'À revalider', order: 1 },
+  'not-started': { label: tx('Non commencée'), order: 0 },
+  'in-progress': { label: tx('En cours'), order: 1 },
+  failed: { label: tx('Non réussie'), order: 2 },
+  passed: { label: tx('Réussie'), order: 3 },
+  revalidate: { label: tx('À revalider'), order: 1 },
 };
 
 /**
@@ -142,7 +143,7 @@ export function examPartStates(level, parts = [], runs = []) {
     return {
       index, partId: p.id, title: p.title, skill: p.skill, state, label: PART_STATES[state].label, attempts: mine.length, best,
       passedAt: valid[0]?.taken_at || null, passedAccuracy: valid.length ? Math.max(...valid.map((x) => Number(x.accuracy) || 0)) : null,
-      lastAt: last?.taken_at || null, lastPassed: last ? Boolean(last.passed) : null, reason: outdated ? p.revalidateReason || 'le contenu de l\'épreuve a changé' : null,
+      lastAt: last?.taken_at || null, lastPassed: last ? Boolean(last.passed) : null, reason: outdated ? p.revalidateReason || tx('le contenu de l\'épreuve a changé') : null,
     };
   });
 }
@@ -189,8 +190,8 @@ export function announcedLevel(status) {
     current: current ? { id: current.id, title: current.title, rank: current.rank, placed: current.placed, partsPassed: current.partsPassed, partsTotal: current.partsTotal } : null,
     rank: current ? current.rank : LEVELS.length, // rang du niveau en cours (1 = Découverte)
     text: current
-      ? `${current.title}${current.placed ? ' (positionné par l\'évaluation de départ, à confirmer)' : ' (en cours)'} : ${current.partsPassed} épreuve${current.partsPassed > 1 ? 's' : ''} réussie${current.partsPassed > 1 ? 's' : ''} sur ${current.partsTotal}`
-      : 'Tous les niveaux disponibles sont validés',
+      ? tx`${current.title}${current.placed ? tx(' (positionné par l\'évaluation de départ, à confirmer)') : tx(' (en cours)')} : ${current.partsPassed} épreuve${current.partsPassed > 1 ? 's' : ''} réussie${current.partsPassed > 1 ? 's' : ''} sur ${current.partsTotal}`
+      : tx('Tous les niveaux disponibles sont validés'),
   };
 }
 
@@ -201,7 +202,7 @@ export function announcedLevel(status) {
  */
 export function examStartPlan(levelId, parts = [], runs = [], { retake = false } = {}) {
   const level = levelById(levelId);
-  if (!level) throw new Error('Niveau inconnu.');
+  if (!level) throw new Error(tx('Niveau inconnu.'));
   const states = examPartStates(level, parts, runs);
   const remaining = states.filter((s) => s.state !== 'passed').map((s) => s.index);
   const order = retake || !remaining.length ? states.map((s) => s.index) : remaining;
@@ -227,8 +228,8 @@ export function partSpecForAttempt(spec, attempt = 0) {
  */
 export function placementPlan(targetId) {
   const target = levelById(targetId);
-  if (!target) throw new Error('Niveau inconnu.');
-  return LEVELS.filter((l) => l.rank < target.rank).map((l) => ({ levelId: l.id, ...l.exam[0], title: `Positionnement — ${l.title} : ${l.exam[0].skill.toLowerCase()}` }));
+  if (!target) throw new Error(tx('Niveau inconnu.'));
+  return LEVELS.filter((l) => l.rank < target.rank).map((l) => ({ levelId: l.id, ...l.exam[0], title: tx`Positionnement — ${l.title} : ${l.exam[0].skill.toLowerCase()}` }));
 }
 
 /** Niveau de départ recommandé après un test de positionnement (résultats dans l'ordre du plan). */
@@ -246,9 +247,9 @@ export function remediationFor(levelId, failedParts) {
   if (!level) return [];
   const out = [];
   for (const p of failedParts) {
-    out.push({ title: `${p.skill} : entraînement lent (mode Attente)`, spec: { ...p.spec, title: `Rattrapage — ${p.skill}` }, mode: 'wait', speed: 0.7 });
-    if (p.mode === 'play') out.push({ title: `${p.skill} : en mesure, à 80 % de la vitesse`, spec: { ...p.spec, title: `Rattrapage en mesure — ${p.skill}` }, mode: 'play', speed: 0.8 });
+    out.push({ title: tx`${p.skill} : entraînement lent (mode Attente)`, spec: { ...p.spec, title: tx`Rattrapage — ${p.skill}` }, mode: 'wait', speed: 0.7 });
+    if (p.mode === 'play') out.push({ title: tx`${p.skill} : en mesure, à 80 % de la vitesse`, spec: { ...p.spec, title: tx`Rattrapage en mesure — ${p.skill}` }, mode: 'play', speed: 0.8 });
   }
-  for (const l of levelLessons(level).filter((x) => x.kind === 'exercise').slice(0, 3)) out.push({ title: `Leçon du niveau : ${l.title}`, lesson: l });
+  for (const l of levelLessons(level).filter((x) => x.kind === 'exercise').slice(0, 3)) out.push({ title: tx`Leçon du niveau : ${l.title}`, lesson: l });
   return out;
 }

@@ -60,5 +60,5 @@ test('electron n\'est importé que par le processus principal et le preload', ()
     .filter(([, src]) => /from\s+['"]electron['"]|require\(\s*['"]electron['"]\s*\)/.test(src))
     .map(([f]) => rel(f))
     .sort();
-  assert.deepEqual(importers, ['Core/Application/main.js', 'Core/Application/preload.cjs']);
+  assert.deepEqual(importers, ['Core/Application/demarrage.js', 'Core/Application/main.js', 'Core/Application/preload.cjs']);
 });

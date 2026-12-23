@@ -6,38 +6,39 @@
 // Entrée ≠ sortie : un clavier MIDI envoie des notes (entrée) mais ne produit pas forcément de son ; le son est produit
 // par le synthétiseur intégré et/ou par une sortie MIDI (instrument externe), voir SoundRouter.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { Emitter } from '../../Core/Events/emitter.js';
-import { noteName } from '../../Piano/Notes/notes.js';
+import { noteName, TEXT_NOTATION } from '../../Piano/Notes/notes.js';
 
 /** Fenêtre (ms) dans laquelle une note identique reçue d'un AUTRE périphérique est considérée comme un doublon. */
 export const DUPLICATE_WINDOW_MS = 8;
 const LOG_SIZE = 60;
 
 /** Description lisible d'un message MIDI brut (pour la page de diagnostic), dans la notation choisie. */
-export function describeMidiMessage(data, { lang = 'fr', octaveStyle = 'intl' } = {}) {
+export function describeMidiMessage(data, { lang = TEXT_NOTATION, octaveStyle = 'intl' } = {}) {
   const nn = (p) => noteName(p, { lang, octaveStyle });
   const [status = 0, d1 = 0, d2 = 0] = data;
   const type = status & 0xf0;
   const channel = (status & 0x0f) + 1;
-  if (status >= 0xf0) return { kind: 'system', text: `Message système 0x${status.toString(16).toUpperCase()}` };
-  if (type === 0x90 && d2 > 0) return { kind: 'noteon', channel, pitch: d1, velocity: d2, text: `Note jouée ${nn(d1)} (n° ${d1}), vélocité ${d2}, canal ${channel}` };
-  if (type === 0x80 || type === 0x90) return { kind: 'noteoff', channel, pitch: d1, text: `Note relâchée ${nn(d1)} (n° ${d1}), canal ${channel}` };
-  if (type === 0xb0 && d1 === 64) return { kind: 'pedal', channel, value: d2, text: `Pédale de sustain ${d2 >= 64 ? 'enfoncée' : 'relâchée'} (${d2})` };
-  if (type === 0xb0 && (d1 === 66 || d1 === 67)) return { kind: 'cc', channel, controller: d1, value: d2, text: `Pédale ${d1 === 66 ? 'sostenuto' : 'douce'} ${d2 >= 64 ? 'enfoncée' : 'relâchée'}` };
-  if (type === 0xb0) return { kind: 'cc', channel, controller: d1, value: d2, text: `Contrôleur ${d1} = ${d2}` };
-  if (type === 0xe0) return { kind: 'bend', channel, value: (d2 << 7) | d1, text: `Pitch bend ${((d2 << 7) | d1) - 8192}` };
-  if (type === 0xc0) return { kind: 'program', channel, value: d1, text: `Changement de programme ${d1 + 1}` };
-  if (type === 0xa0 || type === 0xd0) return { kind: 'pressure', channel, text: 'Pression (aftertouch)' };
-  return { kind: 'other', text: `Message 0x${status.toString(16)}` };
+  if (status >= 0xf0) return { kind: 'system', text: tx`Message système 0x${status.toString(16).toUpperCase()}` };
+  if (type === 0x90 && d2 > 0) return { kind: 'noteon', channel, pitch: d1, velocity: d2, text: tx`Note jouée ${nn(d1)} (n° ${d1}), vélocité ${d2}, canal ${channel}` };
+  if (type === 0x80 || type === 0x90) return { kind: 'noteoff', channel, pitch: d1, text: tx`Note relâchée ${nn(d1)} (n° ${d1}), canal ${channel}` };
+  if (type === 0xb0 && d1 === 64) return { kind: 'pedal', channel, value: d2, text: tx`Pédale de sustain ${d2 >= 64 ? tx('enfoncée') : tx('relâchée')} (${d2})` };
+  if (type === 0xb0 && (d1 === 66 || d1 === 67)) return { kind: 'cc', channel, controller: d1, value: d2, text: tx`Pédale ${d1 === 66 ? tx('sostenuto') : tx('douce')} ${d2 >= 64 ? tx('enfoncée') : tx('relâchée')}` };
+  if (type === 0xb0) return { kind: 'cc', channel, controller: d1, value: d2, text: tx`Contrôleur ${d1} = ${d2}` };
+  if (type === 0xe0) return { kind: 'bend', channel, value: (d2 << 7) | d1, text: tx`Pitch bend ${((d2 << 7) | d1) - 8192}` };
+  if (type === 0xc0) return { kind: 'program', channel, value: d1, text: tx`Changement de programme ${d1 + 1}` };
+  if (type === 0xa0 || type === 0xd0) return { kind: 'pressure', channel, text: tx('Pression (aftertouch)') };
+  return { kind: 'other', text: tx`Message 0x${status.toString(16)}` };
 }
 
 /** Messages d'erreur compréhensibles par un débutant. */
 export const MIDI_HELP = {
-  unavailable: 'Ce système ne propose pas l\'accès MIDI. Vous pouvez jouer avec le clavier de l\'ordinateur ou la souris.',
-  denied: 'L\'accès aux périphériques MIDI a été refusé. Redémarrez PianoMaster ; si le problème persiste, vérifiez qu\'aucun autre logiciel n\'utilise le clavier en exclusivité.',
-  none: 'Aucun clavier MIDI détecté. Branchez votre clavier en USB (ou via une interface MIDI), allumez-le : il apparaîtra ici automatiquement, sans redémarrer.',
-  busy: 'Le clavier est peut-être utilisé par un autre logiciel (DAW, autre application de piano) : fermez-le puis cliquez sur « Rechercher à nouveau ».',
-  linuxSeq: 'Le système MIDI de Linux (séquenceur ALSA) n\'est pas disponible. Dans un terminal : « sudo modprobe snd-seq », vérifiez que votre compte fait partie du groupe « audio », puis redémarrez PianoMaster. En attendant, jouez avec le clavier de l\'ordinateur ou la souris.',
+  unavailable: tx('Ce système ne propose pas l\'accès MIDI. Vous pouvez jouer avec le clavier de l\'ordinateur ou la souris.'),
+  denied: tx('L\'accès aux périphériques MIDI a été refusé. Redémarrez PianoMaster ; si le problème persiste, vérifiez qu\'aucun autre logiciel n\'utilise le clavier en exclusivité.'),
+  none: tx('Aucun clavier MIDI détecté. Branchez votre clavier en USB (ou via une interface MIDI), allumez-le : il apparaîtra ici automatiquement, sans redémarrer.'),
+  busy: tx('Le clavier est peut-être utilisé par un autre logiciel (DAW, autre application de piano) : fermez-le puis cliquez sur « Rechercher à nouveau ».'),
+  linuxSeq: tx('Le système MIDI de Linux (séquenceur ALSA) n\'est pas disponible. Dans un terminal : « sudo modprobe snd-seq », vérifiez que votre compte fait partie du groupe « audio », puis redémarrez PianoMaster. En attendant, jouez avec le clavier de l\'ordinateur ou la souris.'),
 };
 
 export class MidiDevices extends Emitter {
@@ -59,7 +60,7 @@ export class MidiDevices extends Emitter {
     this.lastOn = new Map(); // hauteur → { deviceId, velocity, at } (détection des doublons)
     this.activity = new Map(); // id périphérique → { at, count }
     this.log = [];
-    this.notation = { lang: 'fr', octaveStyle: 'intl' }; // noms des notes du journal (réglé par l'application)
+    this.notation = { lang: TEXT_NOTATION, octaveStyle: 'intl' }; // noms des notes du journal (réglé par l'application)
   }
 
   async init() {
@@ -108,7 +109,7 @@ export class MidiDevices extends Emitter {
 
   list() {
     const map = (p) => ({
-      id: p.id, name: p.name || 'Périphérique MIDI', manufacturer: p.manufacturer || '', version: p.version || '', state: p.state, connection: p.connection, type: p.type,
+      id: p.id, name: p.name || tx('Périphérique MIDI'), manufacturer: p.manufacturer || '', version: p.version || '', state: p.state, connection: p.connection, type: p.type,
       enabled: !this.disabled.has(p.id),
       listening: p.type === 'input' ? this.isListening(p) : this.outputId === p.id && p.state === 'connected',
       held: p.type === 'input' ? [...(this.held.get(p.id) || [])] : [],
@@ -129,17 +130,17 @@ export class MidiDevices extends Emitter {
     if (p.type === 'input') {
       if (p.state === 'connected' && !this.known.has(p.id)) {
         this.known.add(p.id);
-        this.emit('notice', { kind: 'connect', text: `Clavier connecté : ${p.name}`, deviceId: p.id });
+        this.emit('notice', { kind: 'connect', text: tx`Clavier connecté : ${p.name}`, deviceId: p.id });
       } else if (p.state === 'disconnected') {
         // débranchement : toutes ses notes sont relâchées (aucune touche ne reste enfoncée à l'écran ni au son)
         this.releaseDevice(p.id);
         if (this.known.has(p.id)) {
           this.known.delete(p.id);
-          this.emit('notice', { kind: 'disconnect', text: `Clavier déconnecté : ${p.name}. Rebranchez-le : il sera reconnu automatiquement.`, deviceId: p.id });
+          this.emit('notice', { kind: 'disconnect', text: tx`Clavier déconnecté : ${p.name}. Rebranchez-le : il sera reconnu automatiquement.`, deviceId: p.id });
         }
       }
     } else if (p.type === 'output' && p.state === 'disconnected' && p.id === this.outputId) {
-      this.emit('notice', { kind: 'disconnect', text: `Sortie MIDI déconnectée : ${p.name}. Le synthétiseur intégré reste disponible.` });
+      this.emit('notice', { kind: 'disconnect', text: tx`Sortie MIDI déconnectée : ${p.name}. Le synthétiseur intégré reste disponible.` });
     }
     this.bind();
     this.emit('devices', this.list());
@@ -168,7 +169,7 @@ export class MidiDevices extends Emitter {
   async connectInput(id) {
     this.disabled.delete(id);
     const input = this.inputs().find((i) => i.id === id);
-    if (!input) throw new Error('Ce périphérique n\'est plus branché.');
+    if (!input) throw new Error(tx('Ce périphérique n\'est plus branché.'));
     try {
       await input.open?.();
     } catch {
@@ -224,7 +225,7 @@ export class MidiDevices extends Emitter {
   noteOn(deviceId, pitch, velocity, base) {
     const prev = this.lastOn.get(pitch);
     if (prev && prev.deviceId !== deviceId && prev.velocity === velocity && Math.abs(base.at - prev.at) <= DUPLICATE_WINDOW_MS) {
-      return 'doublon (même note reçue d\'un autre port)';
+      return tx('doublon (même note reçue d\'un autre port)');
     }
     this.lastOn.set(pitch, { deviceId, velocity, at: base.at });
     if (!this.held.has(deviceId)) this.held.set(deviceId, new Set());
@@ -236,16 +237,16 @@ export class MidiDevices extends Emitter {
     }
     const already = this.holders(pitch) > 0;
     set.add(pitch);
-    if (already) return 'note déjà tenue sur un autre clavier';
+    if (already) return tx('note déjà tenue sur un autre clavier');
     this.emit('noteon', { ...base, pitch, velocity });
     return null;
   }
 
   noteOff(deviceId, pitch, base) {
     const set = this.held.get(deviceId);
-    if (!set?.has(pitch)) return 'relâchement sans note enfoncée';
+    if (!set?.has(pitch)) return tx('relâchement sans note enfoncée');
     set.delete(pitch);
-    if (this.holders(pitch)) return 'note encore tenue sur un autre clavier';
+    if (this.holders(pitch)) return tx('note encore tenue sur un autre clavier');
     this.emit('noteoff', { ...base, pitch });
     return null;
   }
@@ -289,7 +290,7 @@ export class MidiDevices extends Emitter {
    * Message MIDI simulé (bouton « Simuler un clavier » du diagnostic, tests automatiques) : il suit exactement le même
    * chemin qu'un message reçu d'un vrai clavier USB, mais il est clairement étiqueté « simulé ».
    */
-  simulate(data, { id = 'simulation', name = 'Clavier simulé (test)' } = {}) {
+  simulate(data, { id = 'simulation', name = tx('Clavier simulé (test)') } = {}) {
     this.onMessage({ data: Uint8Array.from(data), timeStamp: this.now() }, { id, name, simulated: true });
   }
 
@@ -302,7 +303,7 @@ export class MidiDevices extends Emitter {
   /** Test de la sortie MIDI choisie : petit arpège de Do majeur envoyé à l'instrument externe. */
   testOutput() {
     const out = this.output();
-    if (!out) throw new Error('Aucune sortie MIDI sélectionnée ou elle est débranchée.');
+    if (!out) throw new Error(tx('Aucune sortie MIDI sélectionnée ou elle est débranchée.'));
     [60, 64, 67, 72].forEach((p, i) => {
       out.send([0x90, p, 90], this.now() + i * 180);
       out.send([0x80, p, 0], this.now() + i * 180 + 400);
@@ -377,7 +378,7 @@ export class SoundRouter {
 }
 
 // Clavier d'ordinateur → notes (positions physiques : fonctionne en AZERTY comme en QWERTY)
-const WHITE_CODES = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote'];
+const WHITE_CODES = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', tx('Semicolon'), tx('Quote')];
 const WHITE_OFFSETS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17];
 const BLACK_CODES = { KeyW: 1, KeyE: 3, KeyT: 6, KeyY: 8, KeyU: 10, KeyO: 13, KeyP: 15 };
 /** Touches réservées au jeu (positions physiques) : un raccourci ne doit jamais les utiliser. */

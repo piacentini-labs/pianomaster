@@ -9,6 +9,8 @@
 // Les séances antérieures à la version 1.2 ne contiennent pas les réussites par note : elles comptent dans
 // l'historique des erreurs, mais pas dans le calcul de maîtrise (aucune valeur n'est inventée).
 
+import { tx } from '../../Core/I18n/i18n.js';
+
 export const MASTERY_RULES = Object.freeze({
   window: 4, // tentatives (séances) récentes prises en compte
   decay: 0.6, // poids d'une tentative par rapport à la suivante, plus récente
@@ -23,11 +25,11 @@ export const MASTERY_RULES = Object.freeze({
 });
 
 export const MASTERY_STATUS = {
-  none: { label: 'Pas encore évalué', order: 4 },
-  new: { label: 'En découverte', order: 3 },
-  struggling: { label: 'À travailler', order: 0 },
-  progress: { label: 'En progrès', order: 1 },
-  mastered: { label: 'Acquis', order: 2 },
+  none: { label: tx('Pas encore évalué'), order: 4 },
+  new: { label: tx('En découverte'), order: 3 },
+  struggling: { label: tx('À travailler'), order: 0 },
+  progress: { label: tx('En progrès'), order: 1 },
+  mastered: { label: tx('Acquis'), order: 2 },
 };
 
 const acc = (a) => (a.hits + a.errors ? a.hits / (a.hits + a.errors) : 0);
@@ -130,10 +132,10 @@ export function measureMastery(sessions, rules = MASTERY_RULES) {
 //   unclear    données mitigées ou insuffisantes : rien n'est affirmé.
 export const DIFFICULTY_RULES = Object.freeze({ window: 4, success: 0.85, failure: 0.7, minErrors: 2, minNotes: 3 });
 export const DIFFICULTY_STATUS = {
-  confirmed: { label: 'À retravailler', text: 'difficulté confirmée par les passages récents' },
-  improving: { label: 'À confirmer', text: 'réussie au dernier passage après des difficultés' },
-  resolved: { label: 'Réussie', text: 'réussie aux derniers passages' },
-  unclear: { label: 'À observer', text: 'données encore insuffisantes ou mitigées' },
+  confirmed: { label: tx('À retravailler'), text: tx('difficulté confirmée par les passages récents') },
+  improving: { label: tx('À confirmer'), text: tx('réussie au dernier passage après des difficultés') },
+  resolved: { label: tx('Réussie'), text: tx('réussie aux derniers passages') },
+  unclear: { label: tx('À observer'), text: tx('données encore insuffisantes ou mitigées') },
 };
 
 /** Contexte comparable d'une séance : mains et famille de mode (attente / en mesure). */
@@ -178,9 +180,9 @@ export function measureDifficulties(sessions, { context = null, rules = DIFFICUL
     else if (prev && !ok(last) && !ok(prev) && (bad(last) || bad(prev))) status = 'confirmed';
     else if (ok(last)) status = list.slice(0, -1).some(bad) && !(prev && ok(prev)) ? 'improving' : 'resolved';
     const reason = status === 'confirmed'
-      ? `${last.errors} erreur${last.errors > 1 ? 's' : ''} sur ${last.hits + last.errors} notes au dernier passage (${pct(accOf(last))})`
-      : status === 'improving' ? `réussie au dernier passage (${pct(accOf(last))}) après des difficultés : à confirmer`
-        : status === 'resolved' ? `réussie aux derniers passages (${pct(accOf(last))})` : `dernier passage à ${pct(accOf(last))}`;
+      ? tx`${last.errors} erreur${last.errors > 1 ? 's' : ''} sur ${last.hits + last.errors} notes au dernier passage (${pct(accOf(last))})`
+      : status === 'improving' ? tx`réussie au dernier passage (${pct(accOf(last))}) après des difficultés : à confirmer`
+        : status === 'resolved' ? tx`réussie aux derniers passages (${pct(accOf(last))})` : tx`dernier passage à ${pct(accOf(last))}`;
     items.push({ measure, status, label: DIFFICULTY_STATUS[status].label, reason, last: { hits: last.hits, errors: last.errors, at: last.at }, attempts: list.length });
   }
   return { context: ctxKey, items: items.sort((a, b) => a.measure - b.measure) };

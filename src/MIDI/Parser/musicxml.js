@@ -6,6 +6,7 @@
 // Limites assumées : notes d'ornement ignorées, reprises (barres de reprise, da capo) non développées, partition
 // « timewise » non prise en charge.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { parseXml, kids, kid, txt } from './xml.js';
 
 const STEP_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -21,7 +22,7 @@ export async function unzipMusicXml(bytes) {
   // fin du répertoire central
   let eocd = -1;
   for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new MusicXmlError('Archive .mxl illisible (zip endommagé).');
+  if (eocd < 0) throw new MusicXmlError(tx('Archive .mxl illisible (zip endommagé).'));
   const count = dv.getUint16(eocd + 10, true);
   let p = dv.getUint32(eocd + 16, true);
   const entries = [];
@@ -42,7 +43,7 @@ export async function unzipMusicXml(bytes) {
     const lxlen = dv.getUint16(e.off + 28, true);
     const data = u8.subarray(e.off + 30 + lnlen + lxlen, e.off + 30 + lnlen + lxlen + e.csize);
     if (e.method === 0) return dec.decode(data);
-    if (e.method !== 8) throw new MusicXmlError('Méthode de compression non prise en charge.');
+    if (e.method !== 8) throw new MusicXmlError(tx('Méthode de compression non prise en charge.'));
     const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
     return new Response(stream).text();
   };
@@ -53,7 +54,7 @@ export async function unzipMusicXml(bytes) {
     main = entries.find((e) => e.name === root);
   }
   main = main || entries.find((e) => /\.(musicxml|xml)$/i.test(e.name) && !e.name.startsWith('META-INF'));
-  if (!main) throw new MusicXmlError('Aucune partition trouvée dans l\'archive .mxl.');
+  if (!main) throw new MusicXmlError(tx('Aucune partition trouvée dans l\'archive .mxl.'));
   return read(main);
 }
 
@@ -68,7 +69,7 @@ export async function readMusicXml(bytesOrText) {
 export function parseMusicXml(text) {
   const doc = parseXml(text);
   const score = kid(doc, 'score-partwise');
-  if (!score) throw new MusicXmlError(kid(doc, 'score-timewise') ? 'Partition « timewise » non prise en charge : réexportez-la en MusicXML standard (partwise).' : 'Ce fichier n\'est pas une partition MusicXML.');
+  if (!score) throw new MusicXmlError(kid(doc, 'score-timewise') ? tx('Partition « timewise » non prise en charge : réexportez-la en MusicXML standard (partwise).') : tx('Ce fichier n\'est pas une partition MusicXML.'));
   const title = txt(kid(score, 'work'), 'work-title') || txt(score, 'movement-title') || '';
   const composer = kids(kid(score, 'identification'), 'creator').find((c) => c.attrs.type === 'composer')?.text?.trim() || '';
   const partNames = {};
@@ -82,7 +83,7 @@ export function parseMusicXml(text) {
   const keySigs = [];
   let measureStarts = null; // positions (en noires) des mesures, prises dans la première partie
   const parts = kids(score, 'part');
-  if (!parts.length) throw new MusicXmlError('La partition ne contient aucune partie.');
+  if (!parts.length) throw new MusicXmlError(tx('La partition ne contient aucune partie.'));
 
   parts.forEach((part, pi) => {
     let divisions = 1;
@@ -199,9 +200,9 @@ export function parseMusicXml(text) {
   const allNotes = [];
   let index = 0;
   for (const [, tr] of [...notesByTrack.entries()].sort((a, b) => a[1].part - b[1].part || a[1].staff - b[1].staff)) {
-    const partName = partNames[parts[tr.part].attrs.id] || `Partie ${tr.part + 1}`;
+    const partName = partNames[parts[tr.part].attrs.id] || tx`Partie ${tr.part + 1}`;
     const twoStaves = [...notesByTrack.values()].some((x) => x.part === tr.part && x.staff === 2);
-    const name = twoStaves ? `${partName} — portée ${tr.staff} (main ${tr.staff === 1 ? 'droite' : 'gauche'})` : partName;
+    const name = twoStaves ? tx`${partName} — portée ${tr.staff} (main ${tr.staff === 1 ? 'droite' : 'gauche'})` : partName;
     const notes = tr.notes.map((n) => {
       const time = sec(n.q);
       const end = sec(n.q + n.qDur);
@@ -248,9 +249,9 @@ export function parseMusicXml(text) {
 export function importWarnings(report) {
   if (!report) return [];
   const out = [];
-  if (report.graceNotesSkipped) out.push(`${report.graceNotesSkipped} petite(s) note(s) d'ornement (appoggiatures) non reprise(s) : elles n'ont pas de durée propre dans la partition.`);
-  if (report.unpitchedSkipped) out.push(`${report.unpitchedSkipped} note(s) de percussion sans hauteur ignorée(s).`);
-  if (report.repeatBarlines || report.endings) out.push('La partition contient des reprises (ou des cases 1re / 2e fois) : elles ne sont pas déroulées, chaque passage est importé une seule fois. Copiez-les dans la grille si nécessaire.');
-  if (report.parts > 1) out.push(`${report.parts} parties (instruments) : toutes sont importées ; vérifiez la répartition des mains.`);
+  if (report.graceNotesSkipped) out.push(tx`${report.graceNotesSkipped} petite(s) note(s) d'ornement (appoggiatures) non reprise(s) : elles n'ont pas de durée propre dans la partition.`);
+  if (report.unpitchedSkipped) out.push(tx`${report.unpitchedSkipped} note(s) de percussion sans hauteur ignorée(s).`);
+  if (report.repeatBarlines || report.endings) out.push(tx('La partition contient des reprises (ou des cases 1re / 2e fois) : elles ne sont pas déroulées, chaque passage est importé une seule fois. Copiez-les dans la grille si nécessaire.'));
+  if (report.parts > 1) out.push(tx`${report.parts} parties (instruments) : toutes sont importées ; vérifiez la répartition des mains.`);
   return out;
 }

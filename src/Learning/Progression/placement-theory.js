@@ -4,6 +4,7 @@
 // connaître une notion et savoir la jouer sont deux compétences différentes. Elles ne changent pas le point de départ
 // conseillé (fondé sur le jeu) mais indiquent les leçons à revoir.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { allCourseLessons, findLesson } from '../Course/registry.js';
 import { lessonSteps, rng, shuffle } from '../Course/course.js';
 import { isKnowledgeStep } from '../Course/correction.js';
@@ -21,7 +22,7 @@ const usable = (st) => isKnowledgeStep(st) && st.type === 'choice' && !st.listen
  */
 export function theoryQuestions(targetId, seed = 1, perLevel = 2) {
   const target = levelById(targetId);
-  if (!target) throw new Error('Niveau inconnu.');
+  if (!target) throw new Error(tx('Niveau inconnu.'));
   const r = rng(seed);
   const lessons = allCourseLessons().map((x) => x.lesson);
   const out = [];
@@ -74,24 +75,24 @@ export function placementAdvice(targetId, outcome, theory, played = 1) {
   const rank = (id) => levelById(id)?.rank ?? 1;
   const title = (id) => levelById(id)?.title || id;
   const recommended = outcome?.recommended || 'decouverte';
-  const strengths = (outcome?.validated || []).map((id) => `Épreuve jouée du niveau ${title(id)} réussie`);
+  const strengths = (outcome?.validated || []).map((id) => tx`Épreuve jouée du niveau ${title(id)} réussie`);
   const review = [];
   const notes = [];
   for (const x of theory?.byLevel || []) {
     const answered = x.total - x.skipped;
-    if (answered && x.correct === x.total) strengths.push(`Théorie du niveau ${x.levelTitle} : sans faute`);
-    else if (answered && x.correct < x.total / 2) review.push(`Notions du niveau ${x.levelTitle}`);
+    if (answered && x.correct === x.total) strengths.push(tx`Théorie du niveau ${x.levelTitle} : sans faute`);
+    else if (answered && x.correct < x.total / 2) review.push(tx`Notions du niveau ${x.levelTitle}`);
   }
   const insufficient = !played && (!theory || !theory.answered);
   const reason = insufficient
-    ? 'Peu d\'éléments ont été observés : départ prudent au niveau Découverte, à réviser dès que vous voulez (l\'évaluation peut être reprise).'
+    ? tx('Peu d\'éléments ont été observés : départ prudent au niveau Découverte, à réviser dès que vous voulez (l\'évaluation peut être reprise).')
     : outcome?.failedSkill
-      ? `Point de départ conseillé : ${title(recommended)}, premier niveau dont l'épreuve jouée « ${outcome.failedSkill} » n'est pas encore réussie. Une seule épreuve manquée ne dit pas que vous « n'y arrivez pas » : elle indique où reprendre.`
-      : `Toutes les épreuves jouées jusqu'au niveau visé sont réussies : vous pouvez commencer au niveau ${title(recommended)}.`;
+      ? tx`Point de départ conseillé : ${title(recommended)}, premier niveau dont l'épreuve jouée « ${outcome.failedSkill} » n'est pas encore réussie. Une seule épreuve manquée ne dit pas que vous « n'y arrivez pas » : elle indique où reprendre.`
+      : tx`Toutes les épreuves jouées jusqu'au niveau visé sont réussies : vous pouvez commencer au niveau ${title(recommended)}.`;
   const strongAbove = (theory?.byLevel || []).some((x) => rank(x.levelId) >= rank(recommended) && x.total && x.correct === x.total);
   const weakBelow = (theory?.byLevel || []).some((x) => rank(x.levelId) < rank(recommended) && x.total - x.skipped > 0 && x.correct < x.total / 2);
-  if (strongAbove && outcome?.failedSkill) notes.push('Vos connaissances théoriques sont en avance sur votre jeu : privilégiez la pratique au clavier (régularité, technique) ; les leçons de théorie vous iront vite.');
-  if (weakBelow) notes.push('Vous jouez plus loin que ce que la théorie montre : jouer d\'oreille est un atout ; revoyez les notions indiquées pour lire plus facilement.');
+  if (strongAbove && outcome?.failedSkill) notes.push(tx('Vos connaissances théoriques sont en avance sur votre jeu : privilégiez la pratique au clavier (régularité, technique) ; les leçons de théorie vous iront vite.'));
+  if (weakBelow) notes.push(tx('Vous jouez plus loin que ce que la théorie montre : jouer d\'oreille est un atout ; revoyez les notions indiquées pour lire plus facilement.'));
   return { recommended: insufficient ? 'decouverte' : recommended, reason, strengths, review, notes, theoryLessons: (theory?.review || []).slice(0, 4) };
 }
 

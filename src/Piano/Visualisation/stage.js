@@ -1,6 +1,7 @@
 // PianoMaster — Piano › Visualisation
 // Notes descendantes et clavier virtuel dessinés dans un seul canevas : synchronisation parfaite, fluide à 60 images/s.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { isBlack, noteName, namesShown, pitchClassName } from '../Notes/notes.js';
 import { computeViewRange, followRange, outOfRange } from './view-range.js';
 import { nameVisible } from '../../AI/adaptive.js';
@@ -50,8 +51,8 @@ const rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
  * Touches noires : couleur intermédiaire entre leurs deux voisines blanches. Palettes vives (enfants) ou douces.
  */
 export const NOTE_PALETTES = {
-  vive: { label: 'Vive (arc-en-ciel)', white: { 0: [239, 68, 68], 2: [249, 146, 34], 4: [234, 200, 32], 5: [52, 199, 89], 7: [56, 152, 236], 9: [99, 102, 241], 11: [168, 85, 247] } },
-  douce: { label: 'Douce (pastel)', white: { 0: [248, 150, 150], 2: [250, 190, 130], 4: [240, 220, 120], 5: [150, 220, 160], 7: [140, 190, 240], 9: [170, 170, 240], 11: [205, 160, 240] } },
+  vive: { label: tx('Vive (arc-en-ciel)'), white: { 0: [239, 68, 68], 2: [249, 146, 34], 4: [234, 200, 32], 5: [52, 199, 89], 7: [56, 152, 236], 9: [99, 102, 241], 11: [168, 85, 247] } },
+  douce: { label: tx('Douce (pastel)'), white: { 0: [248, 150, 150], 2: [250, 190, 130], 4: [240, 220, 120], 5: [150, 220, 160], 7: [140, 190, 240], 9: [170, 170, 240], 11: [205, 160, 240] } },
 };
 export function pitchColor(pitch, palette = 'vive') {
   const pal = (NOTE_PALETTES[palette] || NOTE_PALETTES.vive).white;
@@ -60,7 +61,7 @@ export function pitchColor(pitch, palette = 'vive') {
   return pal[(pc + 11) % 12].map((v, i) => Math.round((v + pal[(pc + 1) % 12][i]) / 2));
 }
 const mix = (a, b, t) => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t));
-const FONT = '"Segoe UI Variable Text", "Segoe UI", sans-serif';
+const FONT = tx('"Segoe UI Variable Text", "Segoe UI", sans-serif');
 
 /** Écrit un texte centré en réduisant la police pour qu'il tienne dans la largeur (noms combinés « C/Do » sur touches étroites). */
 function fitText(ctx, text, cx, y, maxW, size, weight = 600, minSize = 6.5) {
@@ -316,13 +317,13 @@ export class Stage {
         ctx.fillStyle = rgba(this.colors.accent, 0.8);
         for (const [y, label] of [[y0, 'A'], [y1, 'B']]) if (y >= 0 && y <= hitY) {
           ctx.fillRect(0, y - 1, W, 2);
-          ctx.font = '600 11px "Segoe UI Variable Text", "Segoe UI", sans-serif';
+          ctx.font = tx('600 11px "Segoe UI Variable Text", "Segoe UI", sans-serif');
           ctx.fillText(label, W - 18, y - 5);
         }
       }
       // mesures
       if (this.options.showMeasures) {
-        ctx.font = '600 10px "Segoe UI Variable Text", "Segoe UI", sans-serif';
+        ctx.font = tx('600 10px "Segoe UI Variable Text", "Segoe UI", sans-serif');
         for (const m of song.measures) {
           if (m.time < time - 0.01) continue;
           if (m.time > tEnd) break;
@@ -453,12 +454,12 @@ export class Stage {
       roundRect(ctx, 10, hitY - 30, 64, 20, 10);
       ctx.fill();
       ctx.fillStyle = '#fff';
-      ctx.font = '600 11px "Segoe UI Variable Text", "Segoe UI", sans-serif';
-      ctx.fillText('Pédale', 21, hitY - 16);
+      ctx.font = tx('600 11px "Segoe UI Variable Text", "Segoe UI", sans-serif');
+      ctx.fillText(tx('Pédale'), 21, hitY - 16);
     }
     // légende incrustée (enregistrement vidéo : titre, mesure, vitesse — le HUD HTML n'est pas capturé)
     if (this.caption) {
-      ctx.font = '600 13px "Segoe UI Variable Text", "Segoe UI", sans-serif';
+      ctx.font = tx('600 13px "Segoe UI Variable Text", "Segoe UI", sans-serif');
       const w = ctx.measureText(this.caption).width + 20;
       ctx.fillStyle = 'rgba(10,12,22,0.6)';
       roundRect(ctx, 10, 10, w, 26, 13);
@@ -479,7 +480,7 @@ export class Stage {
     const expAbove = [...this.expected.keys()].some((p) => p > this.range[1]);
     this.outside = { below, above, expBelow, expAbove };
     const { ctx } = this;
-    ctx.font = '700 12px "Segoe UI Variable Text", "Segoe UI", sans-serif';
+    ctx.font = tx('700 12px "Segoe UI Variable Text", "Segoe UI", sans-serif');
     const pill = (x, text, urgent, alignRight) => {
       const w = ctx.measureText(text).width + 18;
       const px = alignRight ? x - w : x;
@@ -490,8 +491,8 @@ export class Stage {
       ctx.fillStyle = '#fff';
       ctx.fillText(text, px + 9, y + 15);
     };
-    if (below || expBelow) pill(8, `◀ ${expBelow ? 'note attendue plus grave' : `${below} note${below > 1 ? 's' : ''} plus grave${below > 1 ? 's' : ''}`}`, expBelow, false);
-    if (above || expAbove) pill(this.width - 8, `${expAbove ? 'note attendue plus aiguë' : `${above} note${above > 1 ? 's' : ''} plus aiguë${above > 1 ? 's' : ''}`} ▶`, expAbove, true);
+    if (below || expBelow) pill(8, `◀ ${expBelow ? tx('note attendue plus grave') : tx`${below} note${below > 1 ? 's' : ''} plus grave${below > 1 ? 's' : ''}`}`, expBelow, false);
+    if (above || expAbove) pill(this.width - 8, `${expAbove ? tx('note attendue plus aiguë') : tx`${above} note${above > 1 ? 's' : ''} plus aiguë${above > 1 ? 's' : ''}`} ▶`, expAbove, true);
   }
 
   keyFill(pitch, black, soundingAuto, now) {
@@ -640,7 +641,7 @@ export class Stage {
     roundRect(ctx, x, y, w, 14, 4);
     ctx.fill();
     ctx.fillStyle = black ? 'rgba(255,255,255,0.85)' : pressed ? '#fff' : 'rgba(40,44,60,0.75)';
-    ctx.font = '700 9.5px "Segoe UI Variable Text", "Segoe UI", sans-serif';
+    ctx.font = tx('700 9.5px "Segoe UI Variable Text", "Segoe UI", sans-serif');
     ctx.textAlign = 'center';
     ctx.fillText(label, k.x + k.w / 2, y + 10.5);
     ctx.textAlign = 'left';

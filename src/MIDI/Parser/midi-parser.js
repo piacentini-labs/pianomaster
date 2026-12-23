@@ -2,6 +2,8 @@
 // Lecture des fichiers Standard MIDI File (SMF type 0, 1 et 2, RIFF RMID) sans dépendance.
 // Module partagé : utilisé par le processus principal (import, analyse) et par l'interface (lecture).
 
+import { tx } from '../../Core/I18n/i18n.js';
+
 export class MidiParseError extends Error {
   constructor(message) {
     super(message);
@@ -18,9 +20,9 @@ export function parseMidi(input, options = {}) {
   const start = findHeader(bytes);
   const reader = new Reader(bytes, start);
 
-  if (reader.ascii(4) !== 'MThd') throw new MidiParseError('En-tête MIDI absent : ce fichier n\'est pas un fichier MIDI.');
+  if (reader.ascii(4) !== 'MThd') throw new MidiParseError(tx('En-tête MIDI absent : ce fichier n\'est pas un fichier MIDI.'));
   const headerLength = reader.u32();
-  if (headerLength < 6) throw new MidiParseError('En-tête MIDI invalide.');
+  if (headerLength < 6) throw new MidiParseError(tx('En-tête MIDI invalide.'));
   const format = reader.u16();
   const declaredTracks = reader.u16();
   const division = reader.u16();
@@ -31,10 +33,10 @@ export function parseMidi(input, options = {}) {
   if (division & 0x8000) {
     const fps = 256 - (division >> 8);
     ticksPerSecond = fps * (division & 0xff);
-    if (!ticksPerSecond) throw new MidiParseError('Division temporelle SMPTE invalide.');
+    if (!ticksPerSecond) throw new MidiParseError(tx('Division temporelle SMPTE invalide.'));
   } else {
     ppq = division;
-    if (!ppq) throw new MidiParseError('Résolution (PPQ) nulle.');
+    if (!ppq) throw new MidiParseError(tx('Résolution (PPQ) nulle.'));
   }
 
   const rawTracks = [];
@@ -46,7 +48,7 @@ export function parseMidi(input, options = {}) {
     if (id === 'MTrk') rawTracks.push(readTrack(bytes, reader.pos, end, rawTracks.length));
     reader.pos = end;
   }
-  if (!rawTracks.length) throw new MidiParseError('Aucune piste MIDI trouvée.');
+  if (!rawTracks.length) throw new MidiParseError(tx('Aucune piste MIDI trouvée.'));
 
   return buildSong(rawTracks, { format, declaredTracks, ppq, ticksPerSecond, ...options });
 }
@@ -60,7 +62,7 @@ export function inspectMidi(input) {
   const bytes = toBytes(input);
   const start = findHeader(bytes);
   const reader = new Reader(bytes, start);
-  if (reader.ascii(4) !== 'MThd') throw new MidiParseError('En-tête MIDI absent : ce fichier n\'est pas un fichier MIDI.');
+  if (reader.ascii(4) !== 'MThd') throw new MidiParseError(tx('En-tête MIDI absent : ce fichier n\'est pas un fichier MIDI.'));
   const headerLength = reader.u32();
   const format = reader.u16();
   const declaredTracks = reader.u16();
@@ -102,14 +104,14 @@ function toBytes(input) {
   if (input instanceof Uint8Array) return input;
   if (input instanceof ArrayBuffer) return new Uint8Array(input);
   if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
-  throw new MidiParseError('Données MIDI illisibles.');
+  throw new MidiParseError(tx('Données MIDI illisibles.'));
 }
 
 function findHeader(bytes) {
   for (let i = 0; i + 4 <= Math.min(bytes.length, 4096); i++) {
     if (bytes[i] === 0x4d && bytes[i + 1] === 0x54 && bytes[i + 2] === 0x68 && bytes[i + 3] === 0x64) return i;
   }
-  throw new MidiParseError('En-tête MIDI absent : ce fichier n\'est pas un fichier MIDI.');
+  throw new MidiParseError(tx('En-tête MIDI absent : ce fichier n\'est pas un fichier MIDI.'));
 }
 
 class Reader {
@@ -120,7 +122,7 @@ class Reader {
   }
   remaining() { return this.end - this.pos; }
   u8() {
-    if (this.pos >= this.end) throw new MidiParseError('Fin de piste inattendue.');
+    if (this.pos >= this.end) throw new MidiParseError(tx('Fin de piste inattendue.'));
     return this.bytes[this.pos++];
   }
   u16() { return (this.u8() << 8) | this.u8(); }
@@ -204,7 +206,7 @@ function readTrack(bytes, start, end, index) {
         status = b;
         b = r.u8();
       } else if (!status) {
-        throw new MidiParseError('Statut MIDI implicite sans statut précédent.');
+        throw new MidiParseError(tx('Statut MIDI implicite sans statut précédent.'));
       }
       const type = status & 0xf0;
       const channel = status & 0x0f;

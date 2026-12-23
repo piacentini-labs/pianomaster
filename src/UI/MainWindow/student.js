@@ -6,6 +6,7 @@
 // à la lecture, à la position, à la boucle A–B, à la vitesse, au volume et à l'enregistrement. Chaque geste est
 // transmis à la fenêtre principale, qui l'exécute exactement comme s'il venait de son propre écran.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { applyTheme, motionAllowed } from '../Themes/themes.js';
 import { Stage } from '../../Piano/Visualisation/stage.js';
 import { ScoreView } from '../../Piano/Visualisation/score.js';
@@ -22,41 +23,41 @@ const store = {
 };
 
 export async function startStudent() {
-  document.title = 'PianoMaster — affichage élève';
+  document.title = tx('PianoMaster — affichage élève');
   let settings = (await window.pm.call('settings:get')).settings;
   applyTheme(settings);
   const tb = (a, ic, title, extra = '') => `<button class="icon-btn" data-a="${a}" title="${esc(title)}" aria-label="${esc(title)}" ${extra}>${icon(ic, 18)}</button>`;
   document.body.innerHTML = `<div class="student" data-student>
-    <header class="st-head"><strong data-title>En attente du morceau choisi sur l'écran principal…</strong><span class="spacer"></span><span data-info class="muted"></span>
-      <button class="icon-btn" data-local="bar" title="Afficher / masquer automatiquement les commandes (F4)" aria-label="Afficher / masquer automatiquement les commandes (F4)">${icon('sliders', 18)}</button>
-      <button class="icon-btn" data-local="fullscreen" title="Plein écran de cet écran (F11 ; Échap pour sortir)" aria-label="Plein écran de cet écran (F11 ; Échap pour sortir)">${icon('maximize', 18)}</button>
-      <button class="icon-btn" data-local="close" title="Fermer l'affichage élève" aria-label="Fermer l'affichage élève">${icon('x', 18)}</button></header>
+    <header class="st-head"><strong data-title>${tx`En attente du morceau choisi sur l'écran principal…</strong>`}<span class="spacer"></span><span data-info class="muted"></span>
+      <button class="icon-btn" data-local="bar" title="${tx`Afficher / masquer automatiquement les commandes (F4)`}" aria-label="${tx`Afficher / masquer automatiquement les commandes (F4)`}">${icon('sliders', 18)}</button>
+      <button class="icon-btn" data-local="fullscreen" title="${tx`Plein écran de cet écran (F11 ; Échap pour sortir)`}" aria-label="${tx`Plein écran de cet écran (F11 ; Échap pour sortir)`}">${icon('maximize', 18)}</button>
+      <button class="icon-btn" data-local="close" title="${tx`Fermer l'affichage élève`}" aria-label="${tx`Fermer l'affichage élève`}">${icon('x', 18)}</button></header>
     <div class="p-stage st-stage" data-stage><canvas class="score-canvas hidden" data-score></canvas><canvas class="sheet-canvas hidden" data-sheet></canvas><canvas class="stage-canvas"></canvas><div class="hud" data-hud></div></div>
     <div class="st-bar" data-bar>
-      <div class="seek-bar st-seek" data-seek title="Position dans le morceau (cliquer ou glisser)"><div class="seek-track"><div class="seek-fill" data-fill></div></div><div data-loopbar></div><div class="seek-knob" data-knob></div></div>
+      <div class="seek-bar st-seek" data-seek title="${tx`Position dans le morceau (cliquer ou glisser)`}"><div class="seek-track"><div class="seek-fill" data-fill></div></div><div data-loopbar></div><div class="seek-knob" data-knob></div></div>
       <div class="st-row">
-        ${tb('restart', 'restart', 'Retour au début et lecture')}
-        ${tb('prev', 'back', 'Mesure précédente')}
-        <button class="play-btn" data-a="play" title="Lecture / pause (Espace)">${icon('play', 22)}</button>
-        ${tb('stop', 'stop', 'Arrêt : retour au début')}
-        ${tb('next', 'forward', 'Mesure suivante')}
+        ${tb('restart', 'restart', tx('Retour au début et lecture'))}
+        ${tb('prev', 'back', tx('Mesure précédente'))}
+        <button class="play-btn" data-a="play" title="${tx`Lecture / pause (Espace)`}">${icon('play', 22)}</button>
+        ${tb('stop', 'stop', tx('Arrêt : retour au début'))}
+        ${tb('next', 'forward', tx('Mesure suivante'))}
         <span class="st-time" data-time>0:00 / 0:00</span>
         <span class="st-measure muted" data-measure></span>
         <span class="spacer"></span>
-        <button class="btn sm ab" data-a="setA" title="Point A de la boucle (position actuelle)">A</button>
-        <button class="btn sm ab" data-a="setB" title="Point B : la boucle A–B commence">B</button>
-        ${tb('clearab', 'x', 'Effacer la boucle')}
-        ${tb('repeat', 'repeat', 'Répéter le morceau')}
+        <button class="btn sm ab" data-a="setA" title="${tx`Point A de la boucle (position actuelle)`}">A</button>
+        <button class="btn sm ab" data-a="setB" title="${tx`Point B : la boucle A–B commence`}">B</button>
+        ${tb('clearab', 'x', tx('Effacer la boucle'))}
+        ${tb('repeat', 'repeat', tx('Répéter le morceau'))}
         <span class="tb-sep"></span>
-        ${tb('slower', 'minus', 'Plus lent')}
-        <input type="range" min="0" max="200" step="5" data-speed title="Vitesse"><b class="st-speed" data-speedv>100 %</b>
-        ${tb('faster', 'plus', 'Plus rapide')}
-        ${tb('metronome', 'metronome', 'Métronome')}
+        ${tb('slower', 'minus', tx('Plus lent'))}
+        <input type="range" min="0" max="200" step="5" data-speed title="${tx`Vitesse`}"><b class="st-speed" data-speedv>100 %</b>
+        ${tb('faster', 'plus', tx('Plus rapide'))}
+        ${tb('metronome', 'metronome', tx('Métronome'))}
         <span class="tb-sep"></span>
-        ${tb('mute', 'volume', 'Couper / rétablir le son')}
-        <input type="range" min="0" max="1" step="0.05" data-volume title="Volume général">
-        ${tb('rec', 'record', 'Enregistrer la séance en audio (WAV) / terminer l\'enregistrement')}
-        ${tb('view', 'note', 'Partition / notes descendantes')}
+        ${tb('mute', 'volume', tx('Couper / rétablir le son'))}
+        <input type="range" min="0" max="1" step="0.05" data-volume title="${tx`Volume général`}">
+        ${tb('rec', 'record', tx('Enregistrer la séance en audio (WAV) / terminer l\'enregistrement'))}
+        ${tb('view', 'note', tx('Partition / notes descendantes'))}
       </div>
     </div>
   </div>`;
@@ -235,8 +236,8 @@ export async function startStudent() {
     $('[data-fill]').style.width = `${ratio * 100}%`;
     $('[data-knob]').style.left = `${ratio * 100}%`;
     setIf('time', `${formatDuration(Math.max(0, state.t))} / ${formatDuration(d)}`, (v) => { $('[data-time]').textContent = v; });
-    setIf('measure', state.measure ? `Mesure ${state.measure.measure} / ${state.measure.total}` : '', (v) => { $('[data-measure]').textContent = v; });
-    const info = `${Math.round(state.speed * 100)} %${state.counting ? ' · décompte' : state.playing ? '' : ' · en pause'}${state.exam ? ' · épreuve d\'examen' : ''}`;
+    setIf('measure', state.measure ? tx`Mesure ${state.measure.measure} / ${state.measure.total}` : '', (v) => { $('[data-measure]').textContent = v; });
+    const info = `${Math.round(state.speed * 100)} %${state.counting ? tx(' · décompte') : state.playing ? '' : tx(' · en pause')}${state.exam ? tx(' · épreuve d\'examen') : ''}`;
     setIf('info', info, (v) => { $('[data-info]').textContent = v; });
     setIf('playing', state.playing || state.counting, (v) => { $('[data-a="play"]').innerHTML = icon(v ? 'pause' : 'play', 22); });
     setIf('speed', Math.round(state.speed * 100), (v) => { $('[data-speedv]').textContent = `${v} %`; if (document.activeElement !== $('[data-speed]')) $('[data-speed]').value = String(v); });
@@ -248,7 +249,7 @@ export async function startStudent() {
     setIf('rec', state.rec ? `${state.rec.state}-${state.rec.elapsed}` : '', () => {
       const r = $('[data-a="rec"]');
       r.classList.toggle('on', Boolean(state.rec));
-      r.title = state.rec ? `Enregistrement ${state.rec.kind === 'audio' ? 'audio' : 'vidéo'} en cours (${formatDuration(state.rec.elapsed)}) : cliquer pour terminer` : 'Enregistrer la séance en audio (WAV)';
+      r.title = state.rec ? tx`Enregistrement ${state.rec.kind === 'audio' ? 'audio' : tx('vidéo')} en cours (${formatDuration(state.rec.elapsed)}) : cliquer pour terminer` : tx('Enregistrer la séance en audio (WAV)');
     });
     setIf('ab', `${state.abA ?? ''}|${state.loop ? `${state.loop.start}-${state.loop.end}` : ''}|${d}`, () => {
       $('[data-a="setA"]').classList.toggle('on', state.abA != null || Boolean(state.loop));

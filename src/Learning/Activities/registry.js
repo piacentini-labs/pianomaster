@@ -6,6 +6,7 @@
 // les implémentations (games.js, generator.js) pour que la bibliothèque d'activités, les défis et les audits lisent la
 // même information, et pour mesurer les trous du catalogue par domaine et par niveau (document 21 v2, § 2).
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { GAMES } from '../Games/games.js';
 import { EXERCISE_TYPES } from '../Exercises/generator.js';
 import { gameRoundCompetency, exerciseCompetency } from '../Progression/evidence.js';
@@ -13,14 +14,14 @@ import { competencyOf, competencyLevel } from '../Progression/competencies.js';
 
 /** Les huit domaines du catalogue (et deux catégories transversales). */
 export const DOMAINS = Object.freeze({
-  lecture: 'Lecture des notes', rythme: 'Rythme', oreille: 'Oreille musicale', technique: 'Technique pianistique',
-  harmonie: 'Gammes, arpèges et accords', coordination: 'Coordination des mains', memoire: 'Mémoire musicale', 'lecture-vue': 'Lecture à vue',
-  creation: 'Création', mixte: 'Révision combinée',
+  lecture: tx('Lecture des notes'), rythme: tx('Rythme'), oreille: tx('Oreille musicale'), technique: tx('Technique pianistique'),
+  harmonie: tx('Gammes, arpèges et accords'), coordination: tx('Coordination des mains'), memoire: tx('Mémoire musicale'), 'lecture-vue': tx('Lecture à vue'),
+  creation: tx('Création'), mixte: tx('Révision combinée'),
 });
 export const CORE_DOMAINS = ['lecture', 'rythme', 'oreille', 'technique', 'harmonie', 'coordination', 'memoire', 'lecture-vue'];
-export const BANDS = Object.freeze({ debutant: 'Débutant', intermediaire: 'Intermédiaire', avance: 'Avancé' });
+export const BANDS = Object.freeze({ debutant: tx('Débutant'), intermediaire: tx('Intermédiaire'), avance: tx('Avancé') });
 /** Mode de génération (document 21 v2, § 3.1) : seul `regles` désigne un contenu vérifié par des règles avant affichage. */
-export const GENERATION = Object.freeze({ modele: 'modèle fixe transposé', tirage: 'tirage dans un ensemble fixe', algorithme: 'algorithme sans validation', regles: 'généré par règles et validé', ecrit: 'contenu écrit à la main' });
+export const GENERATION = Object.freeze({ modele: tx('modèle fixe transposé'), tirage: tx('tirage dans un ensemble fixe'), algorithme: tx('algorithme sans validation'), regles: tx('généré par règles et validé'), ecrit: tx('contenu écrit à la main') });
 
 const GAME_DECL = {
   detective: ['lecture', 'tirage'], course: ['lecture', 'tirage'], puzzle: ['lecture', 'tirage'], motif: ['lecture', 'modele'], fugitives: ['lecture', 'tirage'],

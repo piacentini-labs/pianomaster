@@ -2,6 +2,8 @@
 // Règles simples, configurables et explicables : chaque décision est accompagnée de sa raison.
 // Seuls les passages réellement joués comptent : un passage sans aucune note jouée n'est ni une réussite ni un échec.
 
+import { tx } from '../Core/I18n/i18n.js';
+
 export class AdaptiveTempo {
   /** cfg : { adaptRaiseAfter, adaptLowerAfter, adaptStep (%), adaptMin (%), adaptMax (%), adaptThreshold (%), adaptFailBelow (%) } */
   constructor(cfg = {}) {
@@ -16,17 +18,17 @@ export class AdaptiveTempo {
    */
   record({ accuracy, played }, speed) {
     const c = this.cfg;
-    if (!played) return { action: null, speed, reason: 'Aucune note jouée : passage non compté.' };
+    if (!played) return { action: null, speed, reason: tx('Aucune note jouée : passage non compté.') };
     if (accuracy >= c.adaptThreshold) {
       this.successes++;
       this.failures = 0;
       if (this.successes >= c.adaptRaiseAfter) {
         this.successes = 0;
         const next = Math.min(c.adaptMax / 100, Math.round((speed + c.adaptStep / 100) * 100) / 100);
-        if (next > speed + 1e-6) return { action: 'raise', speed: next, reason: `${c.adaptRaiseAfter} passages réussis à ${c.adaptThreshold} % ou plus : vitesse portée à ${Math.round(next * 100)} %.` };
-        return { action: null, speed, reason: `Vitesse maximale réglée atteinte (${c.adaptMax} %).` };
+        if (next > speed + 1e-6) return { action: 'raise', speed: next, reason: tx`${c.adaptRaiseAfter} passages réussis à ${c.adaptThreshold} % ou plus : vitesse portée à ${Math.round(next * 100)} %.` };
+        return { action: null, speed, reason: tx`Vitesse maximale réglée atteinte (${c.adaptMax} %).` };
       }
-      return { action: null, speed, reason: `Réussi (${Math.round(accuracy)} %) : ${this.successes} / ${c.adaptRaiseAfter} avant d'accélérer.` };
+      return { action: null, speed, reason: tx`Réussi (${Math.round(accuracy)} %) : ${this.successes} / ${c.adaptRaiseAfter} avant d'accélérer.` };
     }
     if (accuracy < c.adaptFailBelow) {
       this.failures++;
@@ -34,15 +36,15 @@ export class AdaptiveTempo {
       if (this.failures >= c.adaptLowerAfter) {
         this.failures = 0;
         const next = Math.max(c.adaptMin / 100, Math.round((speed - c.adaptStep / 100) * 100) / 100);
-        if (next < speed - 1e-6) return { action: 'lower', speed: next, reason: `${c.adaptLowerAfter} passages sous ${c.adaptFailBelow} % : vitesse réduite à ${Math.round(next * 100)} % pour consolider.` };
-        return { action: null, speed, reason: `Vitesse minimale réglée atteinte (${c.adaptMin} %).` };
+        if (next < speed - 1e-6) return { action: 'lower', speed: next, reason: tx`${c.adaptLowerAfter} passages sous ${c.adaptFailBelow} % : vitesse réduite à ${Math.round(next * 100)} % pour consolider.` };
+        return { action: null, speed, reason: tx`Vitesse minimale réglée atteinte (${c.adaptMin} %).` };
       }
-      return { action: null, speed, reason: `Difficile (${Math.round(accuracy)} %) : ${this.failures} / ${c.adaptLowerAfter} avant de ralentir.` };
+      return { action: null, speed, reason: tx`Difficile (${Math.round(accuracy)} %) : ${this.failures} / ${c.adaptLowerAfter} avant de ralentir.` };
     }
     // entre les deux seuils : on consolide sans changer la vitesse
     this.successes = 0;
     this.failures = 0;
-    return { action: null, speed, reason: `${Math.round(accuracy)} % : on consolide à cette vitesse.` };
+    return { action: null, speed, reason: tx`${Math.round(accuracy)} % : on consolide à cette vitesse.` };
   }
 }
 

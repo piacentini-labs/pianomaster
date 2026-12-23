@@ -1,6 +1,7 @@
 // PianoMaster — Moteur audio (Web Audio, aucun échantillon externe)
 // Synthétiseur polyphonique avec plusieurs instruments, pédale de sustain, réverbération et métronome.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { frequency } from '../../Piano/Notes/notes.js';
 
 // 2.2 : instruments décrits dans un registre extensible (instruments.js) ; liste reprise ici pour les écrans existants
@@ -44,7 +45,7 @@ export class Synth {
       ctx = new AudioContext({ latencyHint: 'interactive' });
     } catch (e) {
       this.lastError = e?.message || String(e);
-      throw new Error('Le moteur audio n\'a pas pu démarrer : aucune sortie audio utilisable. Vérifiez qu\'un haut-parleur ou un casque est branché et activé dans Windows.');
+      throw new Error(tx('Le moteur audio n\'a pas pu démarrer : aucune sortie audio utilisable. Vérifiez qu\'un haut-parleur ou un casque est branché et activé dans Windows.'));
     }
     this.ctx = ctx;
     this.out = ctx.createGain();
@@ -124,7 +125,7 @@ export class Synth {
       return true;
     } catch (e) {
       this.lastError = e?.message || String(e);
-      throw new Error('Cette sortie audio n\'est pas disponible (débranchée ou utilisée en exclusivité par un autre logiciel).');
+      throw new Error(tx('Cette sortie audio n\'est pas disponible (débranchée ou utilisée en exclusivité par un autre logiciel).'));
     }
   }
 
@@ -132,7 +133,7 @@ export class Synth {
   info() {
     const c = this.ctx;
     return {
-      started: Boolean(c), state: c?.state ?? 'non démarré', sampleRate: c?.sampleRate ?? null,
+      started: Boolean(c), state: c?.state ?? tx('non démarré'), sampleRate: c?.sampleRate ?? null,
       baseLatency: c?.baseLatency ?? null, outputLatency: c?.outputLatency ?? null, voices: this.voices.length,
       sinkId: this.sinkId, canChooseOutput: typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype,
       muted: this.muted, volume: this.volume, musicVolume: this.musicVolume, userVolume: this.userVolume, metronomeVolume: this.metronomeVolume,

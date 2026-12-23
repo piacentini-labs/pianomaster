@@ -1,13 +1,14 @@
 // PianoMaster — Piano › Accords
 // Reconnaissance d'accords à partir d'un ensemble de hauteurs (gabarits d'intervalles).
 
-import { pitchClassName } from '../Notes/notes.js';
+import { tx } from '../../Core/I18n/i18n.js';
+import { pitchClassName, TEXT_NOTATION } from '../Notes/notes.js';
 
 export const CHORD_TYPES = [
-  { id: 'maj', intervals: [0, 4, 7], fr: 'majeur', en: '' },
-  { id: 'min', intervals: [0, 3, 7], fr: 'mineur', en: 'm' },
-  { id: 'dim', intervals: [0, 3, 6], fr: 'diminué', en: 'dim' },
-  { id: 'aug', intervals: [0, 4, 8], fr: 'augmenté', en: 'aug' },
+  { id: 'maj', intervals: [0, 4, 7], fr: tx('majeur'), en: '' },
+  { id: 'min', intervals: [0, 3, 7], fr: tx('mineur'), en: 'm' },
+  { id: 'dim', intervals: [0, 3, 6], fr: tx('diminué'), en: 'dim' },
+  { id: 'aug', intervals: [0, 4, 8], fr: tx('augmenté'), en: 'aug' },
   { id: 'sus2', intervals: [0, 2, 7], fr: 'sus2', en: 'sus2' },
   { id: 'sus4', intervals: [0, 5, 7], fr: 'sus4', en: 'sus4' },
   { id: '7', intervals: [0, 4, 7, 10], fr: '7', en: '7' },
@@ -18,14 +19,14 @@ export const CHORD_TYPES = [
   { id: '6', intervals: [0, 4, 7, 9], fr: '6', en: '6' },
   { id: 'm6', intervals: [0, 3, 7, 9], fr: 'm6', en: 'm6' },
   { id: 'add9', intervals: [0, 2, 4, 7], fr: 'add9', en: 'add9' },
-  { id: '5', intervals: [0, 7], fr: '(quinte)', en: '5' },
+  { id: '5', intervals: [0, 7], fr: tx('(quinte)'), en: '5' },
 ];
 
 /**
  * Détecte l'accord joué. Retourne null si moins de deux classes de hauteurs distinctes.
  * @param {number[]} pitches hauteurs MIDI
  */
-export function detectChord(pitches, { lang = 'fr' } = {}) {
+export function detectChord(pitches, { lang = TEXT_NOTATION } = {}) {
   const unique = [...new Set(pitches)].sort((a, b) => a - b);
   const pcs = new Set(unique.map((p) => p % 12));
   if (pcs.size < 2) return null;
@@ -56,7 +57,7 @@ export function detectChord(pitches, { lang = 'fr' } = {}) {
   };
 }
 
-export function chordName(root, type, bass = root, lang = 'fr') {
+export function chordName(root, type, bass = root, lang = TEXT_NOTATION) {
   const t = typeof type === 'string' ? CHORD_TYPES.find((c) => c.id === type) : type;
   const rootName = pitchClassName(root, { lang });
   const suffix = lang === 'en' ? t.en : t.fr;

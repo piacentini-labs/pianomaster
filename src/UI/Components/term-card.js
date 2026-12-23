@@ -2,6 +2,7 @@
 // Définition courte, explication simple, exemple, illustration (clavier ou portée), écoute, question de vérification,
 // lien vers la leçon qui enseigne la notion. Affichée à la demande, sans quitter l'étape en cours.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { icon } from '../Icons/icons.js';
 import { esc, toast } from './ui.js';
 import { KeyboardView } from './keyboard.js';
@@ -41,18 +42,18 @@ export function showTermCard(host, ctx, id, { onClose = null, onLesson = null, o
   const lesson = t.lesson ? findLesson(t.lesson) : null;
   // chaque fiche se termine par une vérification (question écrite à la main, ou choix de la bonne définition)
   const check = termCheck(id, Date.now() % 1000 + 1);
-  host.innerHTML = `<div class="term-card" role="dialog" aria-label="Définition : ${esc(t.term)}">
+  host.innerHTML = `<div class="term-card" role="dialog" aria-label="${tx`Définition : ${esc(t.term)}`}">
     <div class="row" style="align-items:flex-start;gap:10px"><h3 style="margin:0;flex:1">${icon('book', 18)} ${esc(t.term)}</h3>
-      ${onClose ? `<button class="btn sm" data-tc="close">${icon('chevronLeft', 14)}Revenir à la leçon</button>` : ''}</div>
+      ${onClose ? `<button class="btn sm" data-tc="close">${icon('chevronLeft', 14)}${tx`Revenir à la leçon`}</button>` : ''}</div>
     <p class="tc-short"><strong>${esc(t.short)}</strong></p>
     <p>${esc(t.long)}</p>
-    <p class="tc-example"><span class="faint">Exemple :</span> ${esc(t.example)}</p>
+    <p class="tc-example"><span class="faint">${tx`Exemple :`}</span> ${esc(t.example)}</p>
     ${t.illustration ? `<figure class="tc-figure"><div data-tc-ill></div>${t.illustration.caption ? `<figcaption>${esc(t.illustration.caption)}</figcaption>` : ''}</figure>` : ''}
     <div class="row wrap" style="gap:8px">
-      ${t.demo ? `<button class="btn" data-tc="listen">${icon('volume', 15)}Écouter : ${esc(t.demo.label)}</button>` : ''}
-      ${lesson && onLesson ? `<button class="btn ghost" data-tc="lesson">${icon('book', 15)}Leçon complète : ${esc(lesson.lesson.title)}</button>` : ''}
+      ${t.demo ? `<button class="btn" data-tc="listen">${icon('volume', 15)}${tx`Écouter : ${esc(t.demo.label)}`}</button>` : ''}
+      ${lesson && onLesson ? `<button class="btn ghost" data-tc="lesson">${icon('book', 15)}${tx`Leçon complète : ${esc(lesson.lesson.title)}`}</button>` : ''}
     </div>
-    ${check ? `<div class="tc-check"><div><strong>Vérifiez :</strong> ${esc(check.q)}</div><div class="col" style="gap:6px;margin-top:6px;align-items:flex-start">${check.choices.map((c) => `<button class="btn sm" data-tc-answer="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="step-feedback" data-tc-fb aria-live="polite"></div></div>` : ''}
+    ${check ? `<div class="tc-check"><div>${tx`<strong>Vérifiez :</strong> ${esc(check.q)}`}</div><div class="col" style="gap:6px;margin-top:6px;align-items:flex-start">${check.choices.map((c) => `<button class="btn sm" data-tc-answer="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="step-feedback" data-tc-fb aria-live="polite"></div></div>` : ''}
   </div>`;
   let kb = null;
   const ill = host.querySelector('[data-tc-ill]');
@@ -71,7 +72,7 @@ export function showTermCard(host, ctx, id, { onClose = null, onLesson = null, o
     if (b.dataset.tcAnswer != null) {
       const ok = b.dataset.tcAnswer === check.answer;
       const fb = host.querySelector('[data-tc-fb]');
-      fb.textContent = ok ? 'Exact !' : `Pas tout à fait : la bonne réponse est « ${check.answer} ». Relisez la définition ci-dessus.`;
+      fb.textContent = ok ? tx('Exact !') : tx`Pas tout à fait : la bonne réponse est « ${check.answer} ». Relisez la définition ci-dessus.`;
       fb.className = `step-feedback ${ok ? 'ok' : 'bad'}`;
       host.querySelectorAll('[data-tc-answer]').forEach((x) => { x.disabled = true; });
       // la compréhension d'un terme n'est jamais supposée : chaque vérification est enregistrée (révisions)

@@ -11,8 +11,10 @@
 // Limites : l'adaptation est calculée note à note ; elle ne réécrit pas la musique (accords de plus de notes que de
 // doigts disponibles : signalés, à jouer arpégés ou simplifiés).
 
+import { tx, txc } from '../../Core/I18n/i18n.js';
+
 export const ALL_FINGERS = [1, 2, 3, 4, 5];
-const FINGER_NAMES = { 1: 'pouce', 2: 'index', 3: 'majeur', 4: 'annulaire', 5: 'auriculaire' };
+const FINGER_NAMES = { 1: txc('doigt', 'pouce'), 2: txc('doigt', 'index'), 3: txc('doigt', 'majeur'), 4: txc('doigt', 'annulaire'), 5: txc('doigt', 'auriculaire') };
 export const fingerName = (f) => FINGER_NAMES[f] || String(f);
 
 /** « 1245 » → [1, 2, 4, 5] (valeur invalide ou vide → les cinq doigts). */
@@ -82,11 +84,11 @@ export function adaptationMessage(report, available = {}) {
   const parts = [];
   for (const h of report.hands) {
     const list = parseFingers(available[h]);
-    parts.push(`${h === 'R' ? 'main droite' : 'main gauche'} : ${list.join(', ')}`);
+    parts.push(`${h === 'R' ? tx('main droite') : tx('main gauche')} : ${list.join(', ')}`);
   }
-  let text = `Doigté adapté à vos doigts disponibles (${parts.join(' ; ')}) : ${report.changed} note${report.changed > 1 ? 's' : ''} avec un autre doigt que le doigté habituel. C'est une adaptation pédagogique, pas le doigté original.`;
-  if (report.shifts) text += ` ${report.shifts} passage${report.shifts > 1 ? 's' : ''} demande${report.shifts > 1 ? 'nt' : ''} de déplacer la main : jouez plus lentement, détaché si nécessaire.`;
-  if (report.chordsTooBig) text += ` ${report.chordsTooBig} accord${report.chordsTooBig > 1 ? 's comptent' : ' compte'} plus de notes que de doigts disponibles : jouez-les arpégés, ou utilisez la version simplifiée.`;
+  let text = tx`Doigté adapté à vos doigts disponibles (${parts.join(' ; ')}) : ${report.changed} note${report.changed > 1 ? 's' : ''} avec un autre doigt que le doigté habituel. C'est une adaptation pédagogique, pas le doigté original.`;
+  if (report.shifts) text += ` ${tx`${report.shifts} passage${report.shifts > 1 ? 's' : ''} demande${report.shifts > 1 ? 'nt' : ''} de déplacer la main : jouez plus lentement, détaché si nécessaire.`}`;
+  if (report.chordsTooBig) text += ` ${tx`${report.chordsTooBig} accord${report.chordsTooBig > 1 ? tx('s comptent') : ' compte'} plus de notes que de doigts disponibles : jouez-les arpégés, ou utilisez la version simplifiée.`}`;
   return text;
 }
 
@@ -99,5 +101,5 @@ export function simplifiedSpec(spec, available = {}) {
   const hand = spec.hands === 'L' ? 'L' : 'R';
   const n = parseFingers(available[hand]).length;
   if (spec.type !== 'fiveFinger' || n >= 5 || spec.hands === 'both') return null;
-  return { ...spec, span: Math.max(2, n), fingerSet: parseFingers(available[hand]).join(''), title: `${spec.title || 'Position de cinq doigts'} — version simplifiée (${Math.max(2, n)} notes)`, simplified: true };
+  return { ...spec, span: Math.max(2, n), fingerSet: parseFingers(available[hand]).join(''), title: tx`${spec.title || tx('Position de cinq doigts')} — version simplifiée (${Math.max(2, n)} notes)`, simplified: true };
 }

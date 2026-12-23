@@ -3,7 +3,7 @@
 // plage de notes réglable, panneaux masquables, boucle intelligente et boucle A–B, répétition, retour intelligent,
 // métronome, décompte, enregistrement audio / vidéo, coach (tempo adaptatif, analyse des erreurs) et bilan.
 
-import { i18n } from '../../../Core/I18n/i18n.js';
+import { i18n, tx } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { motionAllowed } from '../../Themes/themes.js';
 import { esc, el, modal, toast, ring, levelBadge, promptDialog } from '../../Components/ui.js';
@@ -34,16 +34,16 @@ import { computerKeysDialog } from '../../Components/computer-keys.js';
 import { levelById, EXAM_TOLERANCE } from '../../../Learning/Progression/levels.js';
 
 const MODES = [
-  { id: 'listen', label: 'Écoute', icon: 'volume', help: 'Le morceau est joué entièrement : écoutez et observez.' },
-  { id: 'wait', label: 'Attente', icon: 'target', help: 'Le morceau attend que vous jouiez la bonne note (ou le bon accord).' },
-  { id: 'play', label: 'Jeu', icon: 'bolt', help: 'Le morceau défile en mesure : chaque note est évaluée (justesse et rythme).' },
+  { id: 'listen', label: tx('Écoute'), icon: 'volume', help: tx('Le morceau est joué entièrement : écoutez et observez.') },
+  { id: 'wait', label: tx('Attente'), icon: 'target', help: tx('Le morceau attend que vous jouiez la bonne note (ou le bon accord).') },
+  { id: 'play', label: tx('Jeu'), icon: 'bolt', help: tx('Le morceau défile en mesure : chaque note est évaluée (justesse et rythme).') },
 ];
 const HANDS = [
-  { id: 'L', label: 'Main gauche', short: 'Gauche', abbr: 'G' },
-  { id: 'R', label: 'Main droite', short: 'Droite', abbr: 'D' },
-  { id: 'both', label: 'Deux mains', short: 'Deux mains', abbr: '2 mains' },
+  { id: 'L', label: tx('Main gauche'), short: tx('Gauche'), abbr: 'G' },
+  { id: 'R', label: tx('Main droite'), short: tx('Droite'), abbr: 'D' },
+  { id: 'both', label: tx('Deux mains'), short: tx('Deux mains'), abbr: tx('2 mains') },
 ];
-const ROLES = [['R', 'Main droite'], ['L', 'Main gauche'], ['S', 'Partage auto.'], ['A', 'Accompagnement'], ['M', 'Muet']];
+const ROLES = [['R', tx('Main droite')], ['L', tx('Main gauche')], ['S', tx('Partage auto.')], ['A', tx('Accompagnement')], ['M', tx('Muet')]];
 export const SPEED_PRESETS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 125, 150, 175, 200];
 
 function lowerBound(list, time) {
@@ -57,11 +57,11 @@ function lowerBound(list, time) {
 }
 
 const keyLabelOf = (code) => String(code || '').replace(/^Key/, '').replace(/^Digit/, '').replace('ArrowLeft', '←').replace('ArrowRight', '→').replace('ArrowUp', '↑').replace('ArrowDown', '↓')
-  .replace('Space', 'Espace').replace('Home', 'Début').replace('End', 'Fin').replace('PageUp', 'Page ↑').replace('PageDown', 'Page ↓').replace('Comma', ',').replace('Period', '.')
+  .replace('Space', tx('Espace')).replace('Home', tx('Début')).replace('End', tx('Fin')).replace('PageUp', tx('Page ↑')).replace('PageDown', tx('Page ↓')).replace('Comma', ',').replace('Period', '.')
   .replace('BracketLeft', '[').replace('BracketRight', ']');
 
 export default {
-  title: 'Lecture',
+  title: tx('Lecture'),
   handlesMidi: true,
   async mount(view, ctx, params) {
     const s = ctx.settings;
@@ -104,57 +104,57 @@ export default {
     const tip = (label, key) => `${label}${key ? ` (${keyLabelOf(sc()[key])})` : ''}`;
     view.innerHTML = `<div class="page full"><div class="player with-panel" data-player>
       <div class="p-top">
-        <button class="icon-btn" data-a="back" title="Retour" aria-label="Retour">${icon('chevronLeft', 20)}</button>
-        <div class="p-title"><strong data-title>Chargement…</strong><span data-sub></span></div>
+        <button class="icon-btn" data-a="back" title="${tx`Retour`}" aria-label="${tx`Retour`}">${icon('chevronLeft', 20)}</button>
+        <div class="p-title"><strong data-title>${tx`Chargement…</strong>`}<span data-sub></span></div>
         <div class="seg" data-modes>${MODES.map((m) => `<button data-mode="${m.id}" title="${esc(m.help)}" aria-label="${m.label}">${icon(m.icon, 15)}<span class="mode-label">${m.label}</span></button>`).join('')}</div>
         <div class="seg" data-hands>${HANDS.map((h) => `<button data-hand="${h.id}" title="${h.label}" aria-label="${h.label}">${h.id === 'both' ? icon('hand', 15) : ''}<span class="hand-full">${h.short}</span><span class="hand-abbr" aria-hidden="true">${h.abbr}</span></button>`).join('')}</div>
         <span class="spacer"></span>
         <div data-extra class="row"></div>
-        <button class="icon-btn" data-a="view" title="Mode de lecture : notes qui tombent → partition défilante → vue partagée" aria-label="Mode de lecture : notes qui tombent → partition défilante → vue partagée">${icon('note', 19)}</button>
-        <button class="icon-btn" data-a="range" title="Plage de notes et zoom" aria-label="Plage de notes et zoom">${icon('zoomIn', 19)}</button>
-        <button class="icon-btn" data-a="metronome" title="${esc(tip('Métronome', 'metronome'))}" aria-label="${esc(tip('Métronome', 'metronome'))}">${icon('metronome', 19)}</button>
-        <button class="icon-btn" data-a="loop" title="${esc(tip('Boucle intelligente par mesures', 'loop'))}" aria-label="${esc(tip('Boucle intelligente par mesures', 'loop'))}">${icon('repeat', 19)}</button>
-        <button class="icon-btn" data-a="options" title="Affichage et options" aria-label="Affichage et options">${icon('sliders', 19)}</button>
+        <button class="icon-btn" data-a="view" title="${tx`Mode de lecture : notes qui tombent → partition défilante → vue partagée`}" aria-label="${tx`Mode de lecture : notes qui tombent → partition défilante → vue partagée`}">${icon('note', 19)}</button>
+        <button class="icon-btn" data-a="range" title="${tx`Plage de notes et zoom`}" aria-label="${tx`Plage de notes et zoom`}">${icon('zoomIn', 19)}</button>
+        <button class="icon-btn" data-a="metronome" title="${esc(tip(tx('Métronome'), 'metronome'))}" aria-label="${esc(tip(tx('Métronome'), 'metronome'))}">${icon('metronome', 19)}</button>
+        <button class="icon-btn" data-a="loop" title="${esc(tip(tx('Boucle intelligente par mesures'), 'loop'))}" aria-label="${esc(tip(tx('Boucle intelligente par mesures'), 'loop'))}">${icon('repeat', 19)}</button>
+        <button class="icon-btn" data-a="options" title="${tx`Affichage et options`}" aria-label="${tx`Affichage et options`}">${icon('sliders', 19)}</button>
         <span class="tb-sep"></span>
-        <button class="icon-btn" data-a="nav" title="${esc(tip('Afficher / masquer le menu de navigation', 'toggleNav'))}" aria-label="${esc(tip('Afficher / masquer le menu de navigation', 'toggleNav'))}">${icon('sidebar', 19)}</button>
-        <button class="icon-btn active" data-a="panel" title="${esc(tip('Afficher / masquer le panneau d\'informations', 'togglePanel'))}" aria-label="${esc(tip('Afficher / masquer le panneau d\'informations', 'togglePanel'))}">${icon('panelRight', 19)}</button>
-        <button class="icon-btn" data-a="immersive" title="${esc(tip('Mode jeu immersif (masque les deux panneaux)', 'immersive'))}" aria-label="${esc(tip('Mode jeu immersif (masque les deux panneaux)', 'immersive'))}">${icon('eye', 19)}</button>
-        <button class="icon-btn" data-a="mirror" title="Double écran : affichage élève dans une seconde fenêtre (sur le second écran s'il existe)" aria-label="Double écran : affichage élève dans une seconde fenêtre (sur le second écran s'il existe)">${icon('monitor', 19)}</button>
-        <button class="icon-btn" data-a="stage" title="Plein écran (F11 ; Échap pour sortir)" aria-label="Plein écran (F11 ; Échap pour sortir)">${icon('maximize', 19)}</button>
+        <button class="icon-btn" data-a="nav" title="${esc(tip(tx('Afficher / masquer le menu de navigation'), 'toggleNav'))}" aria-label="${esc(tip(tx('Afficher / masquer le menu de navigation'), 'toggleNav'))}">${icon('sidebar', 19)}</button>
+        <button class="icon-btn active" data-a="panel" title="${esc(tip(tx('Afficher / masquer le panneau d\'informations'), 'togglePanel'))}" aria-label="${esc(tip(tx('Afficher / masquer le panneau d\'informations'), 'togglePanel'))}">${icon('panelRight', 19)}</button>
+        <button class="icon-btn" data-a="immersive" title="${esc(tip(tx('Mode jeu immersif (masque les deux panneaux)'), 'immersive'))}" aria-label="${esc(tip(tx('Mode jeu immersif (masque les deux panneaux)'), 'immersive'))}">${icon('eye', 19)}</button>
+        <button class="icon-btn" data-a="mirror" title="${tx`Double écran : affichage élève dans une seconde fenêtre (sur le second écran s'il existe)`}" aria-label="${tx`Double écran : affichage élève dans une seconde fenêtre (sur le second écran s'il existe)`}">${icon('monitor', 19)}</button>
+        <button class="icon-btn" data-a="stage" title="${tx`Plein écran (F11 ; Échap pour sortir)`}" aria-label="${tx`Plein écran (F11 ; Échap pour sortir)`}">${icon('maximize', 19)}</button>
       </div>
       <div class="p-stage" data-stage><canvas class="score-canvas hidden" data-score></canvas><canvas class="sheet-canvas hidden" data-sheet></canvas><canvas class="stage-canvas"></canvas><div class="score-note hidden" data-scorenote></div><div class="hud" data-hud></div><div class="p-overlay" data-overlay></div>
         <div class="rec-badge hidden" data-recbadge></div><button class="resume-btn hidden" data-a="resume"></button></div>
       <aside class="p-panel" data-panel></aside>
       <div class="p-bottom">
         <div class="tp-group">
-          <button class="icon-btn" data-a="prevpiece" title="${esc(tip('Morceau précédent', 'prevPiece'))}" aria-label="${esc(tip('Morceau précédent', 'prevPiece'))}">${icon('skipBack', 17)}</button>
-          <button class="icon-btn" data-a="rewind" title="${esc(tip('Retour rapide', 'rewind'))}" aria-label="${esc(tip('Retour rapide', 'rewind'))}">${icon('rewind', 17)}</button>
-          <button class="icon-btn" data-a="restart" title="${esc(tip('Retour au début et lecture', 'restart'))}" aria-label="${esc(tip('Retour au début et lecture', 'restart'))}">${icon('restart', 18)}</button>
-          <button class="icon-btn" data-a="prev" title="${esc(tip('Mesure précédente', 'back'))}" aria-label="${esc(tip('Mesure précédente', 'back'))}">${icon('back', 18)}</button>
-          <button class="play-btn" data-a="play" title="${esc(tip('Lecture / pause', 'playPause'))}">${icon('play', 22)}</button>
-          <button class="icon-btn" data-a="stop" title="${esc(tip('Arrêt : retour au début', 'stop'))}" aria-label="${esc(tip('Arrêt : retour au début', 'stop'))}">${icon('stop', 16)}</button>
-          <button class="icon-btn" data-a="next" title="${esc(tip('Mesure suivante', 'forward'))}" aria-label="${esc(tip('Mesure suivante', 'forward'))}">${icon('forward', 18)}</button>
-          <button class="icon-btn" data-a="ff" title="${esc(tip('Avance rapide', 'fastForward'))}" aria-label="${esc(tip('Avance rapide', 'fastForward'))}">${icon('fastForward', 17)}</button>
-          <button class="icon-btn" data-a="nextpiece" title="${esc(tip('Morceau suivant', 'nextPiece'))}" aria-label="${esc(tip('Morceau suivant', 'nextPiece'))}">${icon('skipForward', 17)}</button>
+          <button class="icon-btn" data-a="prevpiece" title="${esc(tip(tx('Morceau précédent'), 'prevPiece'))}" aria-label="${esc(tip(tx('Morceau précédent'), 'prevPiece'))}">${icon('skipBack', 17)}</button>
+          <button class="icon-btn" data-a="rewind" title="${esc(tip(tx('Retour rapide'), 'rewind'))}" aria-label="${esc(tip(tx('Retour rapide'), 'rewind'))}">${icon('rewind', 17)}</button>
+          <button class="icon-btn" data-a="restart" title="${esc(tip(tx('Retour au début et lecture'), 'restart'))}" aria-label="${esc(tip(tx('Retour au début et lecture'), 'restart'))}">${icon('restart', 18)}</button>
+          <button class="icon-btn" data-a="prev" title="${esc(tip(tx('Mesure précédente'), 'back'))}" aria-label="${esc(tip(tx('Mesure précédente'), 'back'))}">${icon('back', 18)}</button>
+          <button class="play-btn" data-a="play" title="${esc(tip(tx('Lecture / pause'), 'playPause'))}">${icon('play', 22)}</button>
+          <button class="icon-btn" data-a="stop" title="${esc(tip(tx('Arrêt : retour au début'), 'stop'))}" aria-label="${esc(tip(tx('Arrêt : retour au début'), 'stop'))}">${icon('stop', 16)}</button>
+          <button class="icon-btn" data-a="next" title="${esc(tip(tx('Mesure suivante'), 'forward'))}" aria-label="${esc(tip(tx('Mesure suivante'), 'forward'))}">${icon('forward', 18)}</button>
+          <button class="icon-btn" data-a="ff" title="${esc(tip(tx('Avance rapide'), 'fastForward'))}" aria-label="${esc(tip(tx('Avance rapide'), 'fastForward'))}">${icon('fastForward', 17)}</button>
+          <button class="icon-btn" data-a="nextpiece" title="${esc(tip(tx('Morceau suivant'), 'nextPiece'))}" aria-label="${esc(tip(tx('Morceau suivant'), 'nextPiece'))}">${icon('skipForward', 17)}</button>
         </div>
         <div class="seek"><div class="seek-bar" data-seek><div class="seek-track"><div class="seek-fill" data-fill></div><div data-heat></div></div><div data-loopbar></div><div class="seek-knob" data-knob></div></div>
           <div class="seek-info"><span data-time>0:00</span><span data-measure></span><span data-dur>0:00</span></div></div>
         <div class="tp-group tp-ab">
-          <button class="icon-btn" data-a="repeat" title="${esc(tip('Répéter le morceau', 'repeat'))}" aria-label="${esc(tip('Répéter le morceau', 'repeat'))}">${icon('repeat', 17)}<small class="tp-badge">∞</small></button>
-          <button class="btn sm ab" data-a="setA" title="${esc(tip('Point A de la boucle (position actuelle)', 'setA'))}">A</button>
-          <button class="btn sm ab" data-a="setB" title="${esc(tip('Point B : la boucle A–B commence', 'setB'))}">B</button>
-          <button class="icon-btn sm" data-a="clearab" title="Effacer la boucle" aria-label="Effacer la boucle">${icon('x', 14)}</button>
+          <button class="icon-btn" data-a="repeat" title="${esc(tip(tx('Répéter le morceau'), 'repeat'))}" aria-label="${esc(tip(tx('Répéter le morceau'), 'repeat'))}">${icon('repeat', 17)}<small class="tp-badge">∞</small></button>
+          <button class="btn sm ab" data-a="setA" title="${esc(tip(tx('Point A de la boucle (position actuelle)'), 'setA'))}">A</button>
+          <button class="btn sm ab" data-a="setB" title="${esc(tip(tx('Point B : la boucle A–B commence'), 'setB'))}">B</button>
+          <button class="icon-btn sm" data-a="clearab" title="${tx`Effacer la boucle`}" aria-label="${tx`Effacer la boucle`}">${icon('x', 14)}</button>
         </div>
-        <div class="speed" title="Vitesse (flèches haut / bas). 0 % = pause. La hauteur des notes ne change pas.">
-          <button class="icon-btn sm" data-a="slower" title="Plus lent" aria-label="Plus lent">${icon('minus', 15)}</button>
-          <select class="select sm" data-speedpreset><option value="">—</option><option value="0">0 % (pause)</option>${SPEED_PRESETS.map((v) => `<option value="${v}">${v} %</option>`).join('')}</select>
+        <div class="speed" title="${tx`Vitesse (flèches haut / bas). 0 % = pause. La hauteur des notes ne change pas.`}">
+          <button class="icon-btn sm" data-a="slower" title="${tx`Plus lent`}" aria-label="${tx`Plus lent`}">${icon('minus', 15)}</button>
+          <select class="select sm" data-speedpreset><option value="">—</option><option value="0">${tx`0 % (pause)`}</option>${SPEED_PRESETS.map((v) => `<option value="${v}">${v} %</option>`).join('')}</select>
           <input type="range" min="0" max="200" step="1" data-speed>
-          <input type="number" class="input sm" min="0" max="200" step="1" data-speednum title="Vitesse en %">
-          <button class="icon-btn sm" data-a="faster" title="Plus rapide" aria-label="Plus rapide">${icon('plus', 15)}</button>
+          <input type="number" class="input sm" min="0" max="200" step="1" data-speednum title="${tx`Vitesse en %`}">
+          <button class="icon-btn sm" data-a="faster" title="${tx`Plus rapide`}" aria-label="${tx`Plus rapide`}">${icon('plus', 15)}</button>
         </div>
         <div class="tp-group">
-          <button class="icon-btn" data-a="mute" title="${esc(tip('Couper / rétablir le son', 'mute'))}" aria-label="${esc(tip('Couper / rétablir le son', 'mute'))}">${icon('volume', 18)}</button>
-          <button class="icon-btn rec" data-a="rec" title="${esc(tip('Enregistrer la séance (audio ou vidéo)', 'record'))}" aria-label="${esc(tip('Enregistrer la séance (audio ou vidéo)', 'record'))}">${icon('record', 16)}</button>
+          <button class="icon-btn" data-a="mute" title="${esc(tip(tx('Couper / rétablir le son'), 'mute'))}" aria-label="${esc(tip(tx('Couper / rétablir le son'), 'mute'))}">${icon('volume', 18)}</button>
+          <button class="icon-btn rec" data-a="rec" title="${esc(tip(tx('Enregistrer la séance (audio ou vidéo)'), 'record'))}" aria-label="${esc(tip(tx('Enregistrer la séance (audio ou vidéo)'), 'record'))}">${icon('record', 16)}</button>
         </div>
       </div>
     </div></div>`;
@@ -170,7 +170,7 @@ export default {
     st.view = 'roll';
     st.markers = [];
     st.annotations = [];
-    const VIEW_LABELS = { roll: 'Notes qui tombent', sheet: 'Partition défilante', score: 'Vue partagée : partition simplifiée et notes qui tombent' };
+    const VIEW_LABELS = { roll: tx('Notes qui tombent'), sheet: tx('Partition défilante'), score: tx('Vue partagée : partition simplifiée et notes qui tombent') };
     function setView(v) {
       if (!VIEW_LABELS[v]) v = 'roll';
       st.view = v;
@@ -182,7 +182,7 @@ export default {
       $('[data-sheet]').classList.toggle('hidden', !sh);
       $('[data-scorenote]').classList.toggle('hidden', !on && !sh);
       $('[data-a="view"]').classList.toggle('active', v !== 'roll');
-      $('[data-a="view"]').title = `Mode de lecture : ${VIEW_LABELS[v]} (cliquer pour changer)`;
+      $('[data-a="view"]').title = tx`Mode de lecture : ${VIEW_LABELS[v]} (cliquer pour changer)`;
       if (sh) $('[data-scorenote]').textContent = st.sheetNote || '';
       stage.setOptions({ keyboardOnly: sh });
       requestAnimationFrame(() => { stage.resize(); if (on) score.resize(); if (sh) sheet.resize(); });
@@ -247,7 +247,7 @@ export default {
         const fs = Boolean(ctx.win?.fullscreen);
         fsb.classList.toggle('active', fs);
         fsb.innerHTML = icon(fs ? 'minimize' : 'maximize', 19);
-        fsb.title = fs ? 'Quitter le plein écran (Échap ou F11)' : 'Plein écran (F11 ; Échap pour sortir)';
+        fsb.title = fs ? tx('Quitter le plein écran (Échap ou F11)') : tx('Plein écran (F11 ; Échap pour sortir)');
       }
       const muted = ctx.settings.audio.muted;
       const mb = $('[data-a="mute"]');
@@ -259,9 +259,9 @@ export default {
     // mode immersif : lecture / pause et arrêt restent accessibles dans la barre immersive
     const immSlot = ctx.immersiveSlot?.();
     if (immSlot) {
-      immSlot.innerHTML = `<button class="ib-btn" data-ib="play" title="${esc(tip('Lecture / pause', 'playPause'))}" aria-label="${esc(tip('Lecture / pause', 'playPause'))}">${icon('play', 16)}<span>Lecture</span></button>
-        <button class="ib-btn" data-ib="stop" title="${esc(tip('Arrêt : retour au début', 'stop'))}" aria-label="${esc(tip('Arrêt : retour au début', 'stop'))}">${icon('stop', 15)}<span>Arrêt</span></button>`;
-      immSlot.insertAdjacentHTML('beforeend', `<button class="ib-btn" data-ib="controls" title="${esc(tip('Barre de commandes : toujours affichée ou masquée automatiquement', 'toggleControls'))}" aria-label="${esc(tip('Barre de commandes : toujours affichée ou masquée automatiquement', 'toggleControls'))}">${icon('sliders', 15)}<span>Commandes</span></button>`);
+      immSlot.innerHTML = `<button class="ib-btn" data-ib="play" title="${esc(tip(tx('Lecture / pause'), 'playPause'))}" aria-label="${esc(tip(tx('Lecture / pause'), 'playPause'))}">${icon('play', 16)}<span>${tx`Lecture`}</span></button>
+        <button class="ib-btn" data-ib="stop" title="${esc(tip(tx('Arrêt : retour au début'), 'stop'))}" aria-label="${esc(tip(tx('Arrêt : retour au début'), 'stop'))}">${icon('stop', 15)}<span>${tx`Arrêt`}</span></button>`;
+      immSlot.insertAdjacentHTML('beforeend', `<button class="ib-btn" data-ib="controls" title="${esc(tip(tx('Barre de commandes : toujours affichée ou masquée automatiquement'), 'toggleControls'))}" aria-label="${esc(tip(tx('Barre de commandes : toujours affichée ou masquée automatiquement'), 'toggleControls'))}">${icon('sliders', 15)}<span>${tx`Commandes`}</span></button>`);
       immSlot.onclick = (e) => {
         const b = e.target.closest('[data-ib]');
         if (b?.dataset.ib === 'play') togglePlay();
@@ -290,7 +290,7 @@ export default {
       tpPinned = !tpPinned;
       try { localStorage.setItem(TP_KEY, tpPinned ? '1' : '0'); } catch { /* préférence non conservée */ }
       syncControlsPin();
-      if (ctx.layout?.immersive) hud(tpPinned ? 'Commandes toujours affichées (F4 pour les masquer automatiquement)' : 'Commandes masquées automatiquement : bougez la souris pour les afficher (F4)');
+      if (ctx.layout?.immersive) hud(tpPinned ? tx('Commandes toujours affichées (F4 pour les masquer automatiquement)') : tx('Commandes masquées automatiquement : bougez la souris pour les afficher (F4)'));
       if (!tpPinned) showControls();
     }
     playerEl.addEventListener('mousemove', () => { if (ctx.layout?.immersive && !tpPinned) showControls(); });
@@ -306,25 +306,25 @@ export default {
           const lesson = params.lesson;
           if (lesson.kind === 'piece') {
             const p = ctx.pieces.find((x) => x.source === `demo:${lesson.demoId}`);
-            if (!p) throw new Error('Le morceau de cette leçon n\'est plus dans la bibliothèque. Réimportez la bibliothèque de démonstration (Paramètres › Bibliothèque).');
+            if (!p) throw new Error(tx('Le morceau de cette leçon n\'est plus dans la bibliothèque. Réimportez la bibliothèque de démonstration (Paramètres › Bibliothèque).'));
             ({ song, title, sub } = await loadPiece(p.id));
             st.hands = lesson.hands || st.hands;
           } else {
             const ex = generateExercise(lesson.spec);
             song = songFromBeats(ex);
             title = lesson.title;
-            sub = 'Exercice généré';
+            sub = tx('Exercice généré');
             st.mode = params.mode || ex.mode;
             st.hands = lesson.spec.hands === 'both' ? 'both' : lesson.spec.hands;
             st.exercise = ex;
           }
           st.source = { kind: 'lesson', lesson };
-          sub = `Leçon · objectif ${lesson.goal} % de précision`;
+          sub = tx`Leçon · objectif ${lesson.goal} % de précision`;
         } else if (params.exercise) {
           const ex = generateExercise(params.exercise);
           song = songFromBeats(ex);
           title = ex.title;
-          sub = `Exercice · ${ex.bpm} bpm`;
+          sub = tx`Exercice · ${ex.bpm} bpm`;
           st.mode = params.mode || ex.mode;
           st.hands = ex.spec.hands === 'both' ? 'both' : ex.spec.hands;
           st.source = { kind: 'exercise', spec: ex.spec };
@@ -333,7 +333,7 @@ export default {
           if (params.exam) {
             st.exam = params.exam;
             st.mode = params.exam.part.mode;
-            sub = `${params.exam.kind === 'placement' ? 'Évaluation de départ · étape' : 'Examen · épreuve'} ${params.exam.partIndex + 1} / ${params.exam.total} · seuil ${params.exam.part.accuracy} %${params.exam.part.speed < 1 ? ` à ${Math.round(params.exam.part.speed * 100)} % de la vitesse` : ''}`;
+            sub = tx`${params.exam.kind === 'placement' ? tx('Évaluation de départ · étape') : tx('Examen · épreuve')} ${params.exam.partIndex + 1} / ${params.exam.total} · seuil ${params.exam.part.accuracy} %${params.exam.part.speed < 1 ? ` ${tx`à ${Math.round(params.exam.part.speed * 100)} % de la vitesse`}` : ''}`;
           }
         } else if (params.resourceId) {
           // partition MusicXML associée à un morceau : notes, portées et doigtés du fichier
@@ -341,7 +341,7 @@ export default {
           song = await readMusicXml(bytes);
           st.piece = params.pieceId ? ctx.piece(params.pieceId) || null : null;
           title = st.piece?.title || song.title || resource.label;
-          sub = `Partition MusicXML · ${resource.label}`;
+          sub = tx`Partition MusicXML · ${resource.label}`;
           st.source = st.piece ? { kind: 'piece', pieceId: st.piece.id } : { kind: 'exercise', spec: null };
           st.fromXml = true;
         } else {
@@ -349,7 +349,7 @@ export default {
           st.source = { kind: 'piece', pieceId: params.pieceId };
         }
       } catch (e) {
-        view.querySelector('[data-player]').outerHTML = `<div class="page"><div class="card flat empty">${icon('alert', 40)}<h3>Impossible d'ouvrir ce morceau</h3><p>${esc(e.message)}</p><button class="btn primary" data-go="library">${icon('library', 16)}Bibliothèque</button></div></div>`;
+        view.querySelector('[data-player]').outerHTML = `<div class="page"><div class="card flat empty">${icon('alert', 40)}<h3>${tx`Impossible d'ouvrir ce morceau`}</h3><p>${esc(e.message)}</p><button class="btn primary" data-go="library">${icon('library', 16)}${tx`Bibliothèque`}</button></div></div>`;
         view.querySelector('[data-go]').onclick = () => ctx.navigate('library');
         return false;
       }
@@ -373,13 +373,13 @@ export default {
       $('[data-title]').textContent = title;
       $('[data-sub]').textContent = sub;
       $('[data-dur]').textContent = formatDuration(song.duration);
-      document.getElementById('page-title').textContent = 'Lecture';
+      document.getElementById('page-title').textContent = tx('Lecture');
       player.load(song);
       stage.setSong(song);
       score.setSong(song);
       $('[data-scorenote]').textContent = st.fromXml
-        ? 'Partition MusicXML : orthographe, figures et doigtés du fichier. Vue simplifiée (silences, ligatures et liaisons non dessinés).'
-        : 'Partition déduite du fichier MIDI : durées arrondies, altérations selon l\'armure. Vue simplifiée (silences, ligatures et liaisons non dessinés).';
+        ? tx('Partition MusicXML : orthographe, figures et doigtés du fichier. Vue simplifiée (silences, ligatures et liaisons non dessinés).')
+        : tx('Partition déduite du fichier MIDI : durées arrondies, altérations selon l\'armure. Vue simplifiée (silences, ligatures et liaisons non dessinés).');
       // partition structurée : construite et CONTRÔLÉE avant d'être montrée ; jamais présentée comme exacte quand elle
       // est reconstituée depuis un fichier MIDI
       try {
@@ -388,12 +388,12 @@ export default {
         if (!check.ok) throw new Error(check.errors[0]);
         sheet.setScore(st.scoreDoc);
         st.sheetNote = st.scoreDoc.source === 'musicxml' && !st.scoreDoc.approximate
-          ? 'Partition du fichier MusicXML : notes, figures et orthographe d\'origine.'
-          : `Partition reconstituée depuis le fichier MIDI : durées et voix estimées${st.scoreDoc.approxReasons.length ? ` (${st.scoreDoc.approxReasons.join(', ')})` : ''}.`;
+          ? tx('Partition du fichier MusicXML : notes, figures et orthographe d\'origine.')
+          : tx`Partition reconstituée depuis le fichier MIDI : durées et voix estimées${st.scoreDoc.approxReasons.length ? ` (${st.scoreDoc.approxReasons.join(', ')})` : ''}.`;
       } catch (e) {
         st.scoreDoc = null;
         sheet.setScore(null);
-        st.sheetNote = `Partition défilante indisponible pour ce contenu : ${e.message}`;
+        st.sheetNote = tx`Partition défilante indisponible pour ce contenu : ${e.message}`;
       }
       setView(['roll', 'sheet', 'score'].includes(params.view) ? params.view : ctx.settings.display.readerView || 'roll');
       if (st.exam) {
@@ -444,7 +444,7 @@ export default {
       const btn = $('[data-a="resume"]');
       if (!ctx.settings.learning.resumePrompt || !pr || !(pr.last_position > player.startTime() + 3) || pr.last_position > st.song.duration - 3) return;
       const pos = player.position(pr.last_position);
-      btn.innerHTML = `${icon('play', 15)}Reprendre à la mesure ${pos.measure} (${formatDuration(pr.last_position)})`;
+      btn.innerHTML = `${icon('play', 15)}${tx`Reprendre à la mesure ${pos.measure} (${formatDuration(pr.last_position)})`}`;
       btn.dataset.t = String(pr.last_position);
       btn.classList.remove('hidden');
     }
@@ -477,8 +477,8 @@ export default {
       sheet.activeHands = stage.activeHands;
       evaluator.on('wrong', (w) => sheet.flashWrong(w.pitch));
       // arrêt puis reprise (mode Jeu) : la lecture attend les notes manquées, puis repart seule
-      evaluator.on('hold', (step) => hud(`Notes manquées : la lecture attend ${[...step.pitches].map(nn).join(' + ')}`, 'bad'));
-      evaluator.on('resume', () => hud('Reprise de la lecture'));
+      evaluator.on('hold', (step) => hud(tx`Notes manquées : la lecture attend ${[...step.pitches].map(nn).join(' + ')}`, 'bad'));
+      evaluator.on('resume', () => hud(tx('Reprise de la lecture')));
       evaluator.on('step', () => { st.combo++; st.bestCombo = Math.max(st.bestCombo, st.combo); });
       evaluator.on('hit', () => { st.combo++; st.bestCombo = Math.max(st.bestCombo, st.combo); });
       // « Arrêt sur erreur » : la lecture se met en pause à la première fausse note ou note manquée
@@ -489,10 +489,10 @@ export default {
       };
       evaluator.on('wrong', (w) => {
         st.combo = 0;
-        if (w.expected?.length && st.mode === 'wait') hud(`${w.type === 'chord' ? 'Accord incomplet' : 'Fausse note'} : ${nn(w.pitch)} au lieu de ${w.expected.map(nn).join(' + ')}`, 'bad');
-        pauseOnError('Fausse note : lecture en pause');
+        if (w.expected?.length && st.mode === 'wait') hud(tx`${w.type === 'chord' ? tx('Accord incomplet') : tx('Fausse note')} : ${nn(w.pitch)} au lieu de ${w.expected.map(nn).join(' + ')}`, 'bad');
+        pauseOnError(tx('Fausse note : lecture en pause'));
       });
-      evaluator.on('miss', (n) => { st.combo = 0; stage.pulse(n.pitch, 'wrong'); pauseOnError('Note manquée : lecture en pause'); });
+      evaluator.on('miss', (n) => { st.combo = 0; stage.pulse(n.pitch, 'wrong'); pauseOnError(tx('Note manquée : lecture en pause')); });
       evaluator.on('stuck', (step) => smartRewind(step));
       view.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === st.mode));
       // 2.0 : mains réellement présentes dans le contenu (un exercice à une main n'a pas de partie « deux mains » : la
@@ -504,7 +504,7 @@ export default {
         const ok = h === 'both' ? present.has('R') && present.has('L') : present.has(h);
         const label = HANDS.find((x) => x.id === h)?.label || h;
         b.disabled = !ok && h !== st.hands;
-        b.title = ok ? label : `${label} : ce contenu n'a pas de partie ${h === 'both' ? 'à deux mains' : h === 'L' ? 'main gauche' : 'main droite'}`;
+        b.title = ok ? label : tx`${label} : ce contenu n'a pas de partie ${h === 'both' ? tx('à deux mains') : h === 'L' ? tx('main gauche') : tx('main droite')}`;
         b.classList.toggle('on', h === st.hands);
       });
       $('[data-hands]').style.display = st.mode === 'listen' ? 'none' : '';
@@ -560,19 +560,19 @@ export default {
         }
         for (const b of saved.badges || []) {
           const badge = BADGES.find((x) => x.id === b);
-          if (badge) toast(`${badge.icon} Nouvelle récompense : ${badge.title} — ${badge.description}`, { kind: 'success', timeout: 7000 });
+          if (badge) toast(tx`${badge.icon} Nouvelle récompense : ${badge.title} — ${badge.description}`, { kind: 'success', timeout: 7000 });
         }
         const ch = saved.challenge;
         // 2.0 : tentative trop courte : ni réussite ni échec, et l'élève sait ce qui manque
-        if (ch?.insufficient) toast(`Défi : tentative non comptée — ${ch.insufficient}. Rejouez l'exercice jusqu'au bout.`, { timeout: 7000 });
-        if (ch?.weekly?.insufficient) toast(`Défi de la semaine : tentative non comptée — ${ch.weekly.insufficient}.`, { timeout: 7000 });
-        if (ch?.completed) toast(`🎯 ${ch.special ? 'Défi spécial' : 'Défi du jour'} réussi : ${ch.title} !`, { kind: 'success', timeout: 7000 });
-        else if (ch?.failed && sess.completed) toast(`Défi du jour : objectif ${ch.goal} % non atteint cette fois. Un rattrapage et une nouvelle variante vous attendent.`, { timeout: 8000, action: { label: 'Rattrapage', run: () => ctx.navigate('challenges') } });
-        if (ch?.weekly?.stepDone) toast(ch.weekly.completed ? `🧩 Défi de la semaine accompli : les quatre étapes sont réussies !` : `Défi de la semaine : étape « ${ch.weekly.step.replace(/^\d+\. /, '')} » réussie.`, { kind: 'success', timeout: 7000, action: { label: 'Voir', run: () => ctx.navigate('challenges') } });
-        else if (ch?.weekly && !ch.weekly.passed && sess.completed) toast(`Défi de la semaine : objectif ${ch.weekly.goal} % non atteint pour cette étape. Vous avez toute la semaine pour la réussir.`, { timeout: 6000 });
+        if (ch?.insufficient) toast(tx`Défi : tentative non comptée — ${ch.insufficient}. Rejouez l'exercice jusqu'au bout.`, { timeout: 7000 });
+        if (ch?.weekly?.insufficient) toast(tx`Défi de la semaine : tentative non comptée — ${ch.weekly.insufficient}.`, { timeout: 7000 });
+        if (ch?.completed) toast(tx`🎯 ${ch.special ? tx('Défi spécial') : tx('Défi du jour')} réussi : ${ch.title} !`, { kind: 'success', timeout: 7000 });
+        else if (ch?.failed && sess.completed) toast(tx`Défi du jour : objectif ${ch.goal} % non atteint cette fois. Un rattrapage et une nouvelle variante vous attendent.`, { timeout: 8000, action: { label: tx('Rattrapage'), run: () => ctx.navigate('challenges') } });
+        if (ch?.weekly?.stepDone) toast(ch.weekly.completed ? tx`🧩 Défi de la semaine accompli : les quatre étapes sont réussies !` : tx`Défi de la semaine : étape « ${ch.weekly.step.replace(/^\d+\. /, '')} » réussie.`, { kind: 'success', timeout: 7000, action: { label: tx('Voir'), run: () => ctx.navigate('challenges') } });
+        else if (ch?.weekly && !ch.weekly.passed && sess.completed) toast(tx`Défi de la semaine : objectif ${ch.weekly.goal} % non atteint pour cette étape. Vous avez toute la semaine pour la réussir.`, { timeout: 6000 });
         ctx.refreshLibrary();
       } catch (e) {
-        ctx.error(e, 'Séance non enregistrée : ');
+        ctx.error(e, tx('Séance non enregistrée : '));
       }
       if (saved?.exam?.counted) showExamResult(saved.exam, record);
       else if (showSummary && st.mode !== 'listen') showSessionSummary(record, hard);
@@ -588,21 +588,21 @@ export default {
       const advice = adviceAfterSession(rec, { hard, hands: st.notionHands || null, songHands: st.songHands || null, freePiece: st.source?.kind === 'piece' && !st.exam });
       const body = el(`<div class="col">
         <div class="row" style="gap:24px;align-items:center">
-          ${ring(rec.accuracy / 100, { label: `${Math.round(rec.accuracy)} %`, sub: 'précision' })}
+          ${ring(rec.accuracy / 100, { label: `${Math.round(rec.accuracy)} %`, sub: tx('précision') })}
           <div class="col" style="gap:6px;flex:1">
             <strong style="font-size:1.1em;color:var(--text)">${esc(sessionFeedback(rec))}</strong>
-            ${goal != null ? `<span class="chip ${passed ? 'on' : ''}" style="align-self:flex-start">${passed ? '✅ Leçon validée !' : `Objectif : ${goal} % sur tout l'exercice`}</span>` : ''}
+            ${goal != null ? `<span class="chip ${passed ? 'on' : ''}" style="align-self:flex-start">${passed ? tx('✅ Leçon validée !') : tx`Objectif : ${goal} % sur tout l'exercice`}</span>` : ''}
             <div class="mini-stats" style="margin-top:6px">
               <div><b>${rec.hits}</b><span>notes justes</span></div><div><b>${rec.wrong}</b><span>fausses notes</span></div>
-              ${st.mode === 'play' ? `<div><b>${rec.misses}</b><span>notes manquées</span></div><div><b>${rec.timing_ms != null ? `${Math.round(rec.timing_ms)} ms` : '—'}</b><span>écart rythmique moyen</span></div>
-                ${rec.timing_sd_ms != null ? `<div title="Dispersion des écarts : plus elle est faible, plus le jeu est régulier"><b>± ${Math.round(rec.timing_sd_ms)} ms</b><span>régularité</span></div>` : ''}
-                ${rec.hands_sync_ms != null ? `<div title="Écart moyen entre les deux mains sur les notes à jouer ensemble"><b>${Math.round(rec.hands_sync_ms)} ms</b><span>synchronisation des mains</span></div>` : ''}` : `${rec.reaction_ms != null ? `<div><b>${(rec.reaction_ms / 1000).toFixed(1)} s</b><span>temps de réaction</span></div>` : `<div><b>${formatDuration(rec.duration || 0)}</b><span>durée de jeu</span></div>`}<div><b>${st.bestCombo}</b><span>meilleure série</span></div>`}
+              ${st.mode === 'play' ? `<div><b>${rec.misses}</b><span>${tx`notes manquées`}</span></div><div><b>${rec.timing_ms != null ? tx`${Math.round(rec.timing_ms)} ms` : '—'}</b><span>${tx`écart rythmique moyen`}</span></div>
+                ${rec.timing_sd_ms != null ? `<div title="${tx`Dispersion des écarts : plus elle est faible, plus le jeu est régulier`}">${tx`<b>± ${Math.round(rec.timing_sd_ms)} ms</b>`}<span>${tx`régularité`}</span></div>` : ''}
+                ${rec.hands_sync_ms != null ? `<div title="${tx`Écart moyen entre les deux mains sur les notes à jouer ensemble`}">${tx`<b>${Math.round(rec.hands_sync_ms)} ms</b>`}<span>${tx`synchronisation des mains`}</span></div>` : ''}` : `${rec.reaction_ms != null ? `<div><b>${(rec.reaction_ms / 1000).toFixed(1)} s</b><span>${tx`temps de réaction`}</span></div>` : `<div><b>${formatDuration(rec.duration || 0)}</b><span>${tx`durée de jeu`}</span></div>`}<div><b>${st.bestCombo}</b><span>${tx`meilleure série`}</span></div>`}
             </div>
           </div>
         </div>
-        ${types.length ? `<div class="card flat" style="padding:12px"><strong>Nature des erreurs :</strong> ${types.map(([k, v]) => `<span class="chip">${esc(ERROR_TYPES[k])} : ${v}</span>`).join(' ')}</div>` : ''}
-        ${rec.idle_measures?.length ? `<p class="faint" style="margin:0">Mesures où vous n'avez rien joué (non comptées) : ${rec.idle_measures.slice(0, 12).join(', ')}${rec.idle_measures.length > 12 ? '…' : ''}.</p>` : ''}
-        <div class="card flat" style="padding:12px"><strong>${icon('sparkles', 15)} Conseils du coach</strong>${advice.map((a) => `<div class="advice"><b>${esc(a.title)}</b><span>${esc(a.reason)}</span></div>`).join('')}</div>
+        ${types.length ? `<div class="card flat" style="padding:12px">${tx`<strong>Nature des erreurs :</strong>`} ${types.map(([k, v]) => `<span class="chip">${esc(ERROR_TYPES[k])} : ${v}</span>`).join(' ')}</div>` : ''}
+        ${rec.idle_measures?.length ? `<p class="faint" style="margin:0">${tx`Mesures où vous n'avez rien joué (non comptées) : ${rec.idle_measures.slice(0, 12).join(', ')}${rec.idle_measures.length > 12 ? '…' : ''}.`}</p>` : ''}
+        <div class="card flat" style="padding:12px">${tx`<strong>${icon('sparkles', 15)} Conseils du coach</strong>`}${advice.map((a) => `<div class="advice"><b>${esc(a.title)}</b><span>${esc(a.reason)}</span></div>`).join('')}</div>
       </div>`);
       const actions = [];
       const first = advice.find((a) => a.action && a.action !== 'restart');
@@ -623,9 +623,9 @@ export default {
         next: () => ctx.back(st.source.kind === 'lesson' ? 'path' : 'home'),
       };
       if (first && run[first.action]) actions.push({ label: first.title, kind: 'primary', icon: 'sparkles', run: run[first.action] });
-      actions.push({ label: 'Rejouer', icon: 'restart', run: () => restart() });
-      actions.push({ label: 'Fermer', kind: 'ghost' });
-      modal({ title: passed ? 'Bravo, leçon validée !' : 'Bilan de la séance', icon: passed ? 'trophy' : 'chart', body, actions, wide: true });
+      actions.push({ label: tx('Rejouer'), icon: 'restart', run: () => restart() });
+      actions.push({ label: tx('Fermer'), kind: 'ghost' });
+      modal({ title: passed ? tx('Bravo, leçon validée !') : tx('Bilan de la séance'), icon: passed ? 'trophy' : 'chart', body, actions, wide: true });
     }
 
     /** Bilan d'une épreuve d'examen ou de positionnement, puis épreuve suivante ou bilan complet. */
@@ -633,34 +633,34 @@ export default {
       const placement = ex.kind === 'placement';
       const levelTitle = (id) => levelById(id)?.title || id;
       let headline;
-      const partWord = placement ? 'Étape' : 'Épreuve';
+      const partWord = placement ? tx('Étape') : tx('Épreuve');
       // 2.0 : chaque épreuve garde son état ; un niveau est validé quand toutes ses épreuves ont été réussies (passages différents admis)
       const states = ex.states || [];
       const passedTotal = ex.passedTotal ?? states.filter((x) => x.state === 'passed').length;
       const remaining = states.filter((x) => x.state !== 'passed');
-      if (!ex.finished) headline = ex.passed ? `${partWord} réussie` : `${partWord} non réussie`;
-      else if (placement) headline = `Niveau de départ conseillé : ${levelTitle(ex.outcome.recommended)}`;
-      else headline = ex.runPassed ? `🎓 Niveau ${levelTitle(st.exam.levelId)} validé !` : `Épreuves réussies : ${passedTotal} / ${states.length || ex.total}`;
+      if (!ex.finished) headline = ex.passed ? tx`${partWord} réussie` : tx`${partWord} non réussie`;
+      else if (placement) headline = tx`Niveau de départ conseillé : ${levelTitle(ex.outcome.recommended)}`;
+      else headline = ex.runPassed ? tx`🎓 Niveau ${levelTitle(st.exam.levelId)} validé !` : tx`Épreuves réussies : ${passedTotal} / ${states.length || ex.total}`;
       const body = `<div class="col">
-        <div class="row" style="gap:20px;align-items:center">${ring(rec.accuracy / 100, { label: `${Math.round(rec.accuracy)} %`, sub: 'précision' })}
+        <div class="row" style="gap:20px;align-items:center">${ring(rec.accuracy / 100, { label: `${Math.round(rec.accuracy)} %`, sub: tx('précision') })}
           <div class="col" style="gap:6px;flex:1"><strong style="font-size:1.1em;color:var(--text)">${esc(headline)}</strong>
-            <span class="chip ${ex.passed ? 'on' : 'bad'}" style="align-self:flex-start">${partWord} ${ex.partIndex + 1} / ${ex.total} : ${ex.passed ? 'réussie' : 'non réussie'}</span>
+            <span class="chip ${ex.passed ? 'on' : 'bad'}" style="align-self:flex-start">${partWord} ${ex.partIndex + 1} / ${ex.total} : ${ex.passed ? tx('réussie') : tx('non réussie')}</span>
             ${ex.reasons?.length ? `<span class="muted">${esc(ex.reasons.join(' · '))}</span>` : ''}</div></div>
-        ${states.length && !placement ? `<div class="row wrap" style="gap:6px" data-exam-parts>${states.map((x) => `<span class="chip ${x.state === 'passed' ? 'on' : x.state === 'failed' ? 'bad' : ''}">${esc(`Épreuve ${x.index + 1} : ${x.label.toLowerCase()}`)}${x.best != null ? ` (meilleur ${Math.round(x.best)} %)` : ''}</span>`).join('')}</div>` : ''}
-        ${ex.finished && placement ? `<p style="margin:0">${ex.outcome.validated.length ? `Niveaux ouverts par l'évaluation : ${esc(ex.outcome.validated.map(levelTitle).join(', '))} (chacun reste à confirmer par ses autres épreuves). ` : ''}${ex.outcome.failedSkill ? `Compétence à consolider : ${esc(ex.outcome.failedSkill.toLowerCase())}.` : 'Toutes les étapes sont réussies.'} C'est un conseil, pas un verdict : vous choisissez où commencer, et vous pourrez refaire l'évaluation quand vous voulez.</p>` : ''}
-        ${!ex.finished && placement ? '<p class="muted" style="margin:0">Vous pouvez enchaîner avec l\'étape suivante ou faire une pause : l\'évaluation reprendra où vous l\'avez laissée (page Niveaux).</p>' : ''}
-        ${ex.finished && !placement && !ex.runPassed ? `<p style="margin:0">Les épreuves réussies sont conservées. ${remaining.length ? `Il reste à réussir : ${esc(remaining.map((x) => x.skill || x.title).join(', '))}. Le prochain passage ne proposera que ${remaining.length > 1 ? 'ces épreuves' : 'cette épreuve'}.` : ''} Le bilan propose des exercices pour la préparer.</p>` : ''}
-        ${!ex.finished && !ex.passed && !placement ? '<p class="muted" style="margin:0">L\'examen continue : les épreuves restantes sont évaluées pour établir un bilan complet.</p>' : ''}
+        ${states.length && !placement ? `<div class="row wrap" style="gap:6px" data-exam-parts>${states.map((x) => `<span class="chip ${x.state === 'passed' ? 'on' : x.state === 'failed' ? 'bad' : ''}">${esc(tx`Épreuve ${x.index + 1} : ${x.label.toLowerCase()}`)}${x.best != null ? ` ${tx`(meilleur ${Math.round(x.best)} %)`}` : ''}</span>`).join('')}</div>` : ''}
+        ${ex.finished && placement ? `<p style="margin:0">${tx`${ex.outcome.validated.length ? `${tx`Niveaux ouverts par l'évaluation : ${esc(ex.outcome.validated.map(levelTitle).join(', '))} (chacun reste à confirmer par ses autres épreuves).`} ` : ''}${ex.outcome.failedSkill ? tx`Compétence à consolider : ${esc(ex.outcome.failedSkill.toLowerCase())}.` : tx('Toutes les étapes sont réussies.')} C'est un conseil, pas un verdict : vous choisissez où commencer, et vous pourrez refaire l'évaluation quand vous voulez.`}</p>` : ''}
+        ${!ex.finished && placement ? `<p class="muted" style="margin:0">${tx`Vous pouvez enchaîner avec l'étape suivante ou faire une pause : l'évaluation reprendra où vous l'avez laissée (page Niveaux).`}</p>` : ''}
+        ${ex.finished && !placement && !ex.runPassed ? `<p style="margin:0">${tx`Les épreuves réussies sont conservées. ${remaining.length ? tx`Il reste à réussir : ${esc(remaining.map((x) => x.skill || x.title).join(', '))}. Le prochain passage ne proposera que ${remaining.length > 1 ? tx('ces épreuves') : tx('cette épreuve')}.` : ''} Le bilan propose des exercices pour la préparer.`}</p>` : ''}
+        ${!ex.finished && !ex.passed && !placement ? `<p class="muted" style="margin:0">${tx`L'examen continue : les épreuves restantes sont évaluées pour établir un bilan complet.`}</p>` : ''}
       </div>`;
       const actions = [];
       if (ex.next != null) {
-        actions.push({ label: `${partWord} suivante (${ex.next + 1} / ${ex.total})`, kind: 'primary', icon: 'play', run: () => ctx.navigate('player', { exercise: ex.nextPart.spec, mode: ex.nextPart.mode, exam: { ...st.exam, partIndex: ex.next, part: ex.nextPart }, returnTo: 'levels' }, { replace: true }) });
-        if (placement) actions.push({ label: 'Faire une pause', icon: 'pause', run: () => ctx.navigate('levels', { runId: ex.runId }, { replace: true }) });
+        actions.push({ label: tx`${partWord} suivante (${ex.next + 1} / ${ex.total})`, kind: 'primary', icon: 'play', run: () => ctx.navigate('player', { exercise: ex.nextPart.spec, mode: ex.nextPart.mode, exam: { ...st.exam, partIndex: ex.next, part: ex.nextPart }, returnTo: 'levels' }, { replace: true }) });
+        if (placement) actions.push({ label: tx('Faire une pause'), icon: 'pause', run: () => ctx.navigate('levels', { runId: ex.runId }, { replace: true }) });
       } else {
-        actions.push({ label: 'Voir le bilan', kind: 'primary', icon: 'chart', run: () => ctx.navigate('levels', { runId: ex.runId }, { replace: true }) });
+        actions.push({ label: tx('Voir le bilan'), kind: 'primary', icon: 'chart', run: () => ctx.navigate('levels', { runId: ex.runId }, { replace: true }) });
       }
-      actions.push({ label: 'Fermer', kind: 'ghost' });
-      modal({ title: placement ? 'Évaluation de départ' : 'Examen de fin de niveau', icon: placement ? 'target' : 'trophy', body, actions, wide: true });
+      actions.push({ label: tx('Fermer'), kind: 'ghost' });
+      modal({ title: placement ? tx('Évaluation de départ') : tx('Examen de fin de niveau'), icon: placement ? 'target' : 'trophy', body, actions, wide: true });
     }
 
     // ——— Boucles ———
@@ -693,12 +693,12 @@ export default {
       if (st.loopMode !== 'off') return clearLoop();
       if (st.loopA == null) {
         st.loopA = m;
-        hud(`Début de boucle : mesure ${m}. Appuyez encore pour la fin.`);
+        hud(tx`Début de boucle : mesure ${m}. Appuyez encore pour la fin.`);
         return renderPanel();
       }
       setLoopMeasures(Math.min(st.loopA, m), Math.max(st.loopA, m), true);
       st.loopA = null;
-      hud('Boucle intelligente activée');
+      hud(tx('Boucle intelligente activée'));
     }
 
     /** Boucle A–B précise (à la position exacte, pas seulement à la mesure). */
@@ -706,21 +706,21 @@ export default {
       st.abA = Math.max(player.startTime(), player.time);
       if (player.loop) player.setLoop(null, null);
       st.loopMode = 'off';
-      hud(`Point A : ${formatDuration(st.abA)} (mesure ${player.position(st.abA).measure})`);
+      hud(tx`Point A : ${formatDuration(st.abA)} (mesure ${player.position(st.abA).measure})`);
       updateAbButtons();
     }
     function setB() {
       if (st.abA == null) { setA(); return; }
       const a = st.abA;
       const b = player.time;
-      if (Math.abs(b - a) < 0.3) return hud('Le point B doit être après le point A (au moins 0,3 s)', 'bad');
+      if (Math.abs(b - a) < 0.3) return hud(tx('Le point B doit être après le point A (au moins 0,3 s)'), 'bad');
       player.setLoop(Math.min(a, b), Math.max(a, b));
       st.loopMode = 'simple';
       st.passSnap = { ...evaluator.stats };
       player.seek(Math.min(a, b));
       evaluator.reset(Math.min(a, b));
       st.abA = null;
-      hud(`Boucle A–B : ${formatDuration(player.loop.start)} → ${formatDuration(player.loop.end)}`, 'ok');
+      hud(tx`Boucle A–B : ${formatDuration(player.loop.start)} → ${formatDuration(player.loop.end)}`, 'ok');
       updateAbButtons();
       renderPanel();
     }
@@ -757,24 +757,24 @@ export default {
         if (r.accuracy >= cfg.loopThreshold) {
           if (player.speed < 0.999) {
             player.setSpeed(Math.min(1, player.speed + cfg.tempoStep / 100));
-            hud(`Réussi (${Math.round(r.accuracy)} %) : vitesse ${Math.round(player.speed * 100)} %`, 'ok');
+            hud(tx`Réussi (${Math.round(r.accuracy)} %) : vitesse ${Math.round(player.speed * 100)} %`, 'ok');
           } else {
             st.successes++;
-            hud(`Réussi à pleine vitesse : ${st.successes} / ${cfg.loopSuccesses}`, 'ok');
+            hud(tx`Réussi à pleine vitesse : ${st.successes} / ${cfg.loopSuccesses}`, 'ok');
             if (st.successes >= cfg.loopSuccesses) {
               ctx.synth.cue('success');
-              toast('🎉 Passage maîtrisé ! La boucle est terminée.', { kind: 'success' });
+              toast(tx('🎉 Passage maîtrisé ! La boucle est terminée.'), { kind: 'success' });
               clearLoop();
             }
           }
         } else {
           st.successes = 0;
           if (cfg.autoSlowDown && player.speed > 0.35) player.setSpeed(Math.max(0.3, player.speed - cfg.tempoStep / 200));
-          hud(`${Math.round(r.accuracy)} % : on recommence${cfg.autoSlowDown ? ` à ${Math.round(player.speed * 100)} %` : ''}`, 'bad');
+          hud(tx`${Math.round(r.accuracy)} % : on recommence${cfg.autoSlowDown ? ` à ${Math.round(player.speed * 100)} %` : ''}`, 'bad');
         }
         syncSpeed();
       } else if (st.loopMode === 'smart') {
-        hud('Passage non joué : il ne compte ni comme réussite ni comme échec.');
+        hud(tx('Passage non joué : il ne compte ni comme réussite ni comme échec.'));
       } else {
         applyAdaptive(r);
       }
@@ -799,7 +799,7 @@ export default {
       t = Math.max(player.startTime(), t);
       player.seek(t);
       evaluator.reset(t);
-      hud('Retour en arrière : reprenons calmement', 'bad');
+      hud(tx('Retour en arrière : reprenons calmement'), 'bad');
     }
 
     // ——— Entrées de l'élève ———
@@ -913,13 +913,13 @@ export default {
       if (st.source.kind === 'lesson') {
         const list = allLessons();
         const i = list.findIndex((l) => l.id === st.source.lesson.id);
-        if (i < 0) return toast('Précédent / suivant : revenez au cours pour choisir un autre exercice.');
+        if (i < 0) return toast(tx('Précédent / suivant : revenez au cours pour choisir un autre exercice.'));
         const next = list[i + delta];
-        if (!next) return toast(delta > 0 ? 'C\'est la dernière leçon du parcours.' : 'C\'est la première leçon du parcours.');
+        if (!next) return toast(delta > 0 ? tx('C\'est la dernière leçon du parcours.') : tx('C\'est la première leçon du parcours.'));
         await saveSession();
         return ctx.navigate('player', { lesson: next, mode: next.kind === 'piece' ? 'wait' : undefined }, { replace: true });
       }
-      if (st.source.kind !== 'piece') return toast('Précédent / suivant : disponible pour les morceaux et les leçons.');
+      if (st.source.kind !== 'piece') return toast(tx('Précédent / suivant : disponible pour les morceaux et les leçons.'));
       const list = ctx.pieces.filter((p) => !p.missing).sort((a, b) => a.title.localeCompare(b.title, 'fr'));
       const i = list.findIndex((p) => p.id === st.piece.id);
       const next = list[(i + delta + list.length) % list.length];
@@ -931,7 +931,7 @@ export default {
     player.on('state', ({ playing }) => {
       $('[data-a="play"]').innerHTML = icon(playing ? 'pause' : 'play', 22);
       const ib = immSlot?.querySelector('[data-ib="play"]');
-      if (ib) ib.innerHTML = `${icon(playing ? 'pause' : 'play', 16)}<span>${playing ? 'Pause' : 'Lecture'}</span>`;
+      if (ib) ib.innerHTML = `${icon(playing ? 'pause' : 'play', 16)}<span>${playing ? tx('Pause') : tx('Lecture')}</span>`;
     });
     player.on('blocked', (b) => hud(b.text, 'bad'));
     player.on('end', ({ repeat }) => {
@@ -962,7 +962,7 @@ export default {
       player.setSpeed(Math.max(0, Math.min(200, Math.round(Number(v) || 0))) / 100);
       st.speedTouched = true;
       syncSpeed();
-      if (player.speed === 0) hud('Vitesse 0 % : lecture en pause', 'bad');
+      if (player.speed === 0) hud(tx('Vitesse 0 % : lecture en pause'), 'bad');
     }
 
     // ——— HUD ———
@@ -980,10 +980,10 @@ export default {
         if (st.combo >= 5) parts.push(`<span class="pill ok stat">${icon('flame', 15)}${st.combo}</span>`);
       }
       if (ctx.settings.display.showChordName && st.chord) parts.push(`<span class="pill chord-pill">${esc(st.chord)}</span>`);
-      if (player.loop) parts.push(`<span class="pill">${icon('repeat', 15)}${st.loopMode === 'smart' ? 'Boucle intelligente' : 'Boucle A–B'} · ${Math.round(player.speed * 100)} %</span>`);
-      else if (st.loopA != null) parts.push(`<span class="pill">${icon('repeat', 15)}Début : mesure ${st.loopA}</span>`);
-      else if (st.abA != null) parts.push(`<span class="pill">A : ${formatDuration(st.abA)} — placez B</span>`);
-      if (player.speed === 0) parts.push('<span class="pill bad">Vitesse 0 %</span>');
+      if (player.loop) parts.push(`<span class="pill">${icon('repeat', 15)}${st.loopMode === 'smart' ? tx('Boucle intelligente') : tx('Boucle A–B')} · ${Math.round(player.speed * 100)} %</span>`);
+      else if (st.loopA != null) parts.push(`<span class="pill">${icon('repeat', 15)}${tx`Début : mesure ${st.loopA}`}</span>`);
+      else if (st.abA != null) parts.push(`<span class="pill">${tx`A : ${formatDuration(st.abA)} — placez B`}</span>`);
+      if (player.speed === 0) parts.push(`<span class="pill bad">${tx`Vitesse 0 %`}</span>`);
       if (st.hudMsg && performance.now() < st.hudMsg.until) parts.push(`<span class="pill ${st.hudMsg.kind}">${esc(st.hudMsg.text)}</span>`);
       const html = parts.join('');
       if (html !== lastHud) {
@@ -1002,38 +1002,38 @@ export default {
       const cfg = ctx.settings.learning;
       const fade = cfg.fadeNames && st.progress ? nameFadeLevel(st.progress.progress) : 0;
       panel.innerHTML = `
-        <div><h3>Consigne</h3><p style="margin:0;line-height:1.5">${esc(mode.help)}${st.mode !== 'listen' ? ` Vous jouez : <strong>${esc(HANDS.find((h) => h.id === st.hands)?.label.toLowerCase() || '')}</strong>${cfg.playOtherHands && st.hands !== 'both' ? ', l\'ordinateur joue le reste' : ''}.` : ''}</p></div>
-        <div class="row wrap" style="gap:6px"><span class="chip ${devs.length ? 'on' : ''}">${icon('usb', 13)}${devs.length ? esc(devs.map((d) => d.name).join(', ')) : 'Aucun clavier MIDI'}</span><span class="chip"><i class="legend-key user"></i>vos notes</span><span class="chip"><i class="legend-key auto"></i>jouées par le logiciel</span></div>
-        ${st.fingerAdapt ? `<div class="card flat" style="padding:12px"><strong style="display:flex;align-items:center;gap:6px">${icon('hand', 14)}Doigté adapté</strong><p class="muted" style="margin:6px 0 8px;font-size:.88em">${esc(st.fingerAdapt.message)}</p>
-          <div class="row wrap">${st.fingerAdapt.simplified ? `<button class="btn sm" data-a="simplified">${icon('wand', 13)}Version simplifiée</button>` : ''}<button class="btn sm ghost" data-a="fingersettings">${icon('settings', 13)}Doigts utilisables</button></div></div>` : ''}
-        ${st.noHelp ? '<div class="chip on" style="align-self:flex-start">Jeu sans aide (performance)</div>' : ''}
-        ${st.mode === 'wait' && !st.noHelp ? `<div><h3>Prochaine note</h3><div class="big-note" data-next>—</div><div class="muted" data-nextsub></div></div>` : ''}
-        ${st.mode !== 'listen' ? `<div><h3>Séance</h3><div class="mini-stats" data-ministats></div><div class="err-types" data-errtypes></div></div>` : ''}
-        ${player.loop ? `<div class="card flat" style="padding:12px"><strong>${st.loopMode === 'smart' ? 'Boucle intelligente' : 'Boucle A–B'}</strong><p class="muted" style="margin:6px 0 10px;font-size:.9em">${st.loopMode === 'smart' ? `Réussissez le passage à ${cfg.loopThreshold} % : la vitesse augmente de ${cfg.tempoStep} % jusqu'à 100 %, puis ${cfg.loopSuccesses} réussites consécutives terminent la boucle.` : `${formatDuration(player.loop.start)} → ${formatDuration(player.loop.end)} : le passage est répété en continu${cfg.adaptiveTempo ? ', avec tempo adaptatif' : ''}.`}</p><button class="btn sm" data-a="clearloop">${icon('x', 14)}Arrêter la boucle</button></div>` : ''}
-        ${st.mode !== 'listen' ? `<div class="adult-only"><h3>Coach</h3><div class="col" style="gap:4px;font-size:.9em">
-          <label class="track-row" style="cursor:pointer"><span class="name">Tempo adaptatif</span>${`<span class="switch"><input type="checkbox" data-o="learning.adaptiveTempo" ${cfg.adaptiveTempo ? 'checked' : ''}><span></span></span>`}</label>
-          <span class="faint">${cfg.adaptiveTempo ? `+${cfg.adaptStep} % après ${cfg.adaptRaiseAfter} passages ≥ ${cfg.adaptThreshold} %, −${cfg.adaptStep} % après ${cfg.adaptLowerAfter} passages < ${cfg.adaptFailBelow} % (entre ${cfg.adaptMin} et ${cfg.adaptMax} %).` : 'Désactivé : la vitesse ne change que si vous la modifiez.'}</span>
-          <label class="track-row" style="cursor:pointer"><span class="name">Masquer progressivement les noms</span><span class="switch"><input type="checkbox" data-o="learning.fadeNames" ${cfg.fadeNames ? 'checked' : ''}><span></span></span></label>
-          ${cfg.fadeNames ? `<span class="faint">${st.progress ? `Progression ${Math.round(st.progress.progress)} % : ${Math.round(fade * 100)} % des noms masqués.` : 'Selon votre progression sur ce morceau (aucune séance pour l\'instant : tous les noms sont visibles).'}</span>` : ''}
+        <div><h3>${tx`Consigne`}</h3><p style="margin:0;line-height:1.5">${esc(mode.help)}${st.mode !== 'listen' ? ` ${tx`Vous jouez : <strong>${esc(HANDS.find((h) => h.id === st.hands)?.label.toLowerCase() || '')}</strong>${cfg.playOtherHands && st.hands !== 'both' ? tx(', l\'ordinateur joue le reste') : ''}.`}` : ''}</p></div>
+        <div class="row wrap" style="gap:6px"><span class="chip ${devs.length ? 'on' : ''}">${icon('usb', 13)}${devs.length ? esc(devs.map((d) => d.name).join(', ')) : tx('Aucun clavier MIDI')}</span><span class="chip"><i class="legend-key user">${tx`</i>vos notes`}</span><span class="chip"><i class="legend-key auto">${tx`</i>jouées par le logiciel`}</span></div>
+        ${st.fingerAdapt ? `<div class="card flat" style="padding:12px"><strong style="display:flex;align-items:center;gap:6px">${icon('hand', 14)}${tx`Doigté adapté</strong>`}<p class="muted" style="margin:6px 0 8px;font-size:.88em">${esc(st.fingerAdapt.message)}</p>
+          <div class="row wrap">${st.fingerAdapt.simplified ? `<button class="btn sm" data-a="simplified">${icon('wand', 13)}${tx`Version simplifiée`}</button>` : ''}<button class="btn sm ghost" data-a="fingersettings">${icon('settings', 13)}${tx`Doigts utilisables`}</button></div></div>` : ''}
+        ${st.noHelp ? `<div class="chip on" style="align-self:flex-start">${tx`Jeu sans aide (performance)`}</div>` : ''}
+        ${st.mode === 'wait' && !st.noHelp ? `<div><h3>${tx`Prochaine note`}</h3><div class="big-note" data-next>—</div><div class="muted" data-nextsub></div></div>` : ''}
+        ${st.mode !== 'listen' ? `<div><h3>${tx`Séance`}</h3><div class="mini-stats" data-ministats></div><div class="err-types" data-errtypes></div></div>` : ''}
+        ${player.loop ? `<div class="card flat" style="padding:12px"><strong>${st.loopMode === 'smart' ? tx('Boucle intelligente') : tx('Boucle A–B')}</strong><p class="muted" style="margin:6px 0 10px;font-size:.9em">${st.loopMode === 'smart' ? tx`Réussissez le passage à ${cfg.loopThreshold} % : la vitesse augmente de ${cfg.tempoStep} % jusqu'à 100 %, puis ${cfg.loopSuccesses} réussites consécutives terminent la boucle.` : tx`${formatDuration(player.loop.start)} → ${formatDuration(player.loop.end)} : le passage est répété en continu${cfg.adaptiveTempo ? tx(', avec tempo adaptatif') : ''}.`}</p><button class="btn sm" data-a="clearloop">${icon('x', 14)}${tx`Arrêter la boucle`}</button></div>` : ''}
+        ${st.mode !== 'listen' ? `<div class="adult-only"><h3>${tx`Coach`}</h3><div class="col" style="gap:4px;font-size:.9em">
+          <label class="track-row" style="cursor:pointer"><span class="name">${tx`Tempo adaptatif`}</span>${`<span class="switch"><input type="checkbox" data-o="learning.adaptiveTempo" ${cfg.adaptiveTempo ? 'checked' : ''}><span></span></span>`}</label>
+          <span class="faint">${cfg.adaptiveTempo ? tx`+${cfg.adaptStep} % après ${cfg.adaptRaiseAfter} passages ≥ ${cfg.adaptThreshold} %, −${cfg.adaptStep} % après ${cfg.adaptLowerAfter} passages < ${cfg.adaptFailBelow} % (entre ${cfg.adaptMin} et ${cfg.adaptMax} %).` : tx('Désactivé : la vitesse ne change que si vous la modifiez.')}</span>
+          <label class="track-row" style="cursor:pointer"><span class="name">${tx`Masquer progressivement les noms`}</span><span class="switch"><input type="checkbox" data-o="learning.fadeNames" ${cfg.fadeNames ? 'checked' : ''}><span></span></span></label>
+          ${cfg.fadeNames ? `<span class="faint">${st.progress ? tx`Progression ${Math.round(st.progress.progress)} % : ${Math.round(fade * 100)} % des noms masqués.` : tx('Selon votre progression sur ce morceau (aucune séance pour l\'instant : tous les noms sont visibles).')}</span>` : ''}
         </div></div>` : ''}
-        ${st.piece ? `<div><h3>Passages</h3>${st.markers.map((m) => `<div class="track-row"><span class="name" data-marker="${m.id}" style="cursor:pointer" title="Boucler ce passage">${icon('repeat', 13)} ${esc(m.name)} <span class="faint">${formatDuration(m.start)}${m.end ? `–${formatDuration(m.end)}` : ''}</span></span><button class="icon-btn sm" data-marker-del="${m.id}" title="Supprimer" aria-label="Supprimer">${icon('x', 13)}</button></div>`).join('')}
-          <button class="btn sm" data-a="addmarker" style="margin-top:6px">${icon('plus', 13)}${player.loop ? 'Marquer la boucle actuelle' : 'Marquer la mesure actuelle'}</button></div>
-        <div><h3>Notes personnelles</h3>${st.annotations.map((a) => `<div class="track-row ${a.measure && a.measure === currentMeasure() ? 'note-now' : ''}"><span class="name" style="white-space:normal">${a.measure ? `<span class="chip">m. ${a.measure}</span> ` : ''}${esc(a.text)}</span></div>`).join('') || '<p class="faint" style="margin:0;font-size:.86em">Aucune note : ajoutez un rappel (doigté, conseil, difficulté).</p>'}
-          <button class="btn sm" data-a="addnote" style="margin-top:6px">${icon('edit', 13)}Note sur la mesure actuelle</button></div>` : ''}
-        <div class="adult-only"><h3>Pistes et mains</h3>${tracks.map((t) => {
+        ${st.piece ? `<div><h3>${tx`Passages`}</h3>${st.markers.map((m) => `<div class="track-row"><span class="name" data-marker="${m.id}" style="cursor:pointer" title="${tx`Boucler ce passage`}">${icon('repeat', 13)} ${esc(m.name)} <span class="faint">${formatDuration(m.start)}${m.end ? `–${formatDuration(m.end)}` : ''}</span></span><button class="icon-btn sm" data-marker-del="${m.id}" title="${tx`Supprimer`}" aria-label="${tx`Supprimer`}">${icon('x', 13)}</button></div>`).join('')}
+          <button class="btn sm" data-a="addmarker" style="margin-top:6px">${icon('plus', 13)}${player.loop ? tx('Marquer la boucle actuelle') : tx('Marquer la mesure actuelle')}</button></div>
+        <div><h3>${tx`Notes personnelles`}</h3>${st.annotations.map((a) => `<div class="track-row ${a.measure && a.measure === currentMeasure() ? 'note-now' : ''}"><span class="name" style="white-space:normal">${a.measure ? `<span class="chip">m. ${a.measure}</span> ` : ''}${esc(a.text)}</span></div>`).join('') || `<p class="faint" style="margin:0;font-size:.86em">${tx`Aucune note : ajoutez un rappel (doigté, conseil, difficulté).`}</p>`}
+          <button class="btn sm" data-a="addnote" style="margin-top:6px">${icon('edit', 13)}${tx`Note sur la mesure actuelle`}</button></div>` : ''}
+        <div class="adult-only"><h3>${tx`Pistes et mains`}</h3>${tracks.map((t) => {
           const role = st.roles[t.index] ?? 'A';
-          return `<div class="track-row"><span class="dot" style="background:${role === 'R' ? 'var(--right-hand)' : role === 'L' ? 'var(--left-hand)' : role === 'S' ? 'linear-gradient(90deg,var(--left-hand),var(--right-hand))' : 'var(--accomp)'}"></span><span class="name" title="${esc(t.name)}">${esc(t.name || `Piste ${t.index + 1}`)} <span class="faint">(${t.noteCount})</span></span>
-            <select class="select" data-role="${t.index}" aria-label="Rôle de la piste ${esc(t.name || `Piste ${t.index + 1}`)}">${ROLES.map(([id, l]) => `<option value="${id}" ${id === role ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
+          return `<div class="track-row"><span class="dot" style="background:${role === 'R' ? 'var(--right-hand)' : role === 'L' ? 'var(--left-hand)' : role === 'S' ? 'linear-gradient(90deg,var(--left-hand),var(--right-hand))' : 'var(--accomp)'}"></span><span class="name" title="${esc(t.name)}">${esc(t.name || tx`Piste ${t.index + 1}`)} <span class="faint">(${t.noteCount})</span></span>
+            <select class="select" data-role="${t.index}" aria-label="${tx`Rôle de la piste ${esc(t.name || tx`Piste ${t.index + 1}`)}`}">${ROLES.map(([id, l]) => `<option value="${id}" ${id === role ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
         }).join('')}
-        <p class="faint" style="font-size:.85em;margin:6px 0 0">Main droite / gauche : pistes à apprendre. Accompagnement : joué par le logiciel. Muet : ni affiché ni joué.</p>
-        ${Object.values(st.roles).includes('S') ? `<label class="field" style="margin-top:10px">Point de partage des mains : <strong data-splitv>${esc(nn(cfg.splitPoint))}</strong><input type="range" min="48" max="72" value="${cfg.splitPoint}" data-split></label>` : ''}</div>
-        ${st.piece ? `<div><h3>Morceau</h3><div class="row wrap">${levelBadge(st.piece.level)}${st.piece.key_name ? `<span class="chip" title="Tonalité estimée automatiquement">${esc(st.piece.key_name)} (estimation)</span>` : ''}${st.piece.tempo ? `<span class="chip">${Math.round(st.piece.tempo)} bpm</span>` : ''}${st.progress ? `<span class="chip">Progression ${Math.round(st.progress.progress)} %</span>` : ''}</div></div>` : ''}
-        <div><h3>Raccourcis</h3><div class="shortcut-list muted" style="font-size:.88em">${[
-          ['playPause', 'Lecture / pause'], ['stop', 'Arrêt (retour au début)'], ['back', 'Mesure précédente'], ['forward', 'Mesure suivante'], ['rewind', 'Retour rapide'], ['fastForward', 'Avance rapide'],
-          ['slower', 'Ralentir'], ['faster', 'Accélérer'], ['loop', 'Boucle intelligente'], ['setA', 'Point A'], ['setB', 'Point B'], ['repeat', 'Répétition'], ['toggleNav', 'Menu'], ['togglePanel', 'Ce panneau'], ['immersive', 'Mode immersif'], ['toggleControls', 'Commandes (immersif)'], ['record', 'Enregistrer'],
-        ].map(([k, l]) => `<span class="kbd">${esc(keyLabelOf(sc()[k]))}</span><span>${l}</span>`).join('')}${ctx.settings.midi.computerKeyboard ? `<span class="kbd">${labelOf ? esc(['KeyA', 'KeyS', 'KeyD', 'KeyF'].map(labelOf).join(' ')) : 'A S D F'}…</span><span>Jouer avec les lettres inscrites sur les touches (octave ${st.octave} ; ${esc(labelOf ? labelOf(sc().octaveDown) : keyLabelOf(sc().octaveDown))} / ${esc(labelOf ? labelOf(sc().octaveUp) : keyLabelOf(sc().octaveUp))} pour changer d'octave)</span>` : ''}</div>
-        ${ctx.settings.midi.computerKeyboard ? `<button class="btn sm" data-a="ckeys" style="margin-top:8px">${icon('keyboard', 14)}Schéma des touches du clavier d'ordinateur</button>` : ''}
-        <p class="faint" style="font-size:.85em">Modifiables dans Paramètres › Raccourcis clavier.</p></div>`;
+        <p class="faint" style="font-size:.85em;margin:6px 0 0">${tx`Main droite / gauche : pistes à apprendre. Accompagnement : joué par le logiciel. Muet : ni affiché ni joué.`}</p>
+        ${Object.values(st.roles).includes('S') ? `<label class="field" style="margin-top:10px">${tx`Point de partage des mains :`} <strong data-splitv>${esc(nn(cfg.splitPoint))}</strong><input type="range" min="48" max="72" value="${cfg.splitPoint}" data-split></label>` : ''}</div>
+        ${st.piece ? `<div><h3>${tx`Morceau`}</h3><div class="row wrap">${levelBadge(st.piece.level)}${st.piece.key_name ? `<span class="chip" title="${tx`Tonalité estimée automatiquement`}">${esc(st.piece.key_name)} (estimation)</span>` : ''}${st.piece.tempo ? `<span class="chip">${tx`${Math.round(st.piece.tempo)} bpm`}</span>` : ''}${st.progress ? `<span class="chip">${tx`Progression ${Math.round(st.progress.progress)} %`}</span>` : ''}</div></div>` : ''}
+        <div><h3>${tx`Raccourcis`}</h3><div class="shortcut-list muted" style="font-size:.88em">${[
+          ['playPause', tx('Lecture / pause')], ['stop', tx('Arrêt (retour au début)')], ['back', tx('Mesure précédente')], ['forward', tx('Mesure suivante')], ['rewind', tx('Retour rapide')], ['fastForward', tx('Avance rapide')],
+          ['slower', tx('Ralentir')], ['faster', tx('Accélérer')], ['loop', tx('Boucle intelligente')], ['setA', tx('Point A')], ['setB', tx('Point B')], ['repeat', tx('Répétition')], ['toggleNav', tx('Menu')], ['togglePanel', tx('Ce panneau')], ['immersive', tx('Mode immersif')], ['toggleControls', tx('Commandes (immersif)')], ['record', tx('Enregistrer')],
+        ].map(([k, l]) => `<span class="kbd">${esc(keyLabelOf(sc()[k]))}</span><span>${l}</span>`).join('')}${ctx.settings.midi.computerKeyboard ? `<span class="kbd">${labelOf ? esc(['KeyA', 'KeyS', 'KeyD', 'KeyF'].map(labelOf).join(' ')) : 'A S D F'}…</span><span>${tx`Jouer avec les lettres inscrites sur les touches (octave ${st.octave} ; ${esc(labelOf ? labelOf(sc().octaveDown) : keyLabelOf(sc().octaveDown))} / ${esc(labelOf ? labelOf(sc().octaveUp) : keyLabelOf(sc().octaveUp))} pour changer d'octave)`}</span>` : ''}</div>
+        ${ctx.settings.midi.computerKeyboard ? `<button class="btn sm" data-a="ckeys" style="margin-top:8px">${icon('keyboard', 14)}${tx`Schéma des touches du clavier d'ordinateur`}</button>` : ''}
+        <p class="faint" style="font-size:.85em">${tx`Modifiables dans Paramètres › Raccourcis clavier.`}</p></div>`;
       updatePanelLive(true);
     }
 
@@ -1052,23 +1052,23 @@ export default {
         if (step && !namesShown(ctx.settings.general.noteNames)) {
           // notation « aucun nom » : la consigne ne révèle pas le nom de la note
           const fingers = step.notes.filter((n) => n.finger).map((n) => n.finger);
-          next.textContent = step.pitches.size > 1 ? `${step.pitches.size} notes` : '1 note';
-          panel.querySelector('[data-nextsub]').textContent = `Touche${step.pitches.size > 1 ? 's' : ''} mise${step.pitches.size > 1 ? 's' : ''} en évidence sur le clavier${fingers.length ? ` · doigt${fingers.length > 1 ? 's' : ''} ${fingers.join(', ')}` : ''} · mesure ${step.measure}`;
+          next.textContent = step.pitches.size > 1 ? tx`${step.pitches.size} notes` : tx('1 note');
+          panel.querySelector('[data-nextsub]').textContent = tx`Touche${step.pitches.size > 1 ? 's' : ''} mise${step.pitches.size > 1 ? 's' : ''} en évidence sur le clavier${fingers.length ? ` ${tx`· doigt${fingers.length > 1 ? 's' : ''} ${fingers.join(', ')}`}` : ''} · mesure ${step.measure}`;
         } else if (step) {
           const pitches = [...step.pitches].sort((a, b) => a - b);
           const chord = pitches.length >= 3 ? detectChord(pitches, { lang: ctx.settings.general.noteNames }) : null;
           next.textContent = chord ? chord.name : pitches.map(nn).join(' + ');
-          const fingers = step.notes.filter((n) => n.finger).map((n) => `${nn(n.pitch)} : doigt ${n.finger}`);
-          panel.querySelector('[data-nextsub]').textContent = chord ? `Accord attendu : ${pitches.map(nn).join(' + ')}` : fingers.length ? fingers.join(', ') : `Mesure ${step.measure} · ${step.notes[0].hand === 'L' ? 'main gauche' : 'main droite'}`;
+          const fingers = step.notes.filter((n) => n.finger).map((n) => tx`${nn(n.pitch)} : doigt ${n.finger}`);
+          panel.querySelector('[data-nextsub]').textContent = chord ? tx`Accord attendu : ${pitches.map(nn).join(' + ')}` : fingers.length ? fingers.join(', ') : tx`Mesure ${step.measure} · ${step.notes[0].hand === 'L' ? tx('main gauche') : tx('main droite')}`;
         } else {
           next.textContent = '✓';
-          panel.querySelector('[data-nextsub]').textContent = 'Toutes les notes ont été jouées.';
+          panel.querySelector('[data-nextsub]').textContent = tx('Toutes les notes ont été jouées.');
         }
       }
       const ms = panel.querySelector('[data-ministats]');
       if (ms) {
-        ms.innerHTML = `<div><b>${Math.round(sum.accuracy)} %</b><span>précision</span></div><div><b>${sum.hits}</b><span>notes justes</span></div>
-          <div><b>${sum.wrong}</b><span>fausses notes</span></div>${st.mode === 'play' ? `<div><b>${raw.misses}</b><span>manquées</span></div>` : `<div><b>${st.bestCombo}</b><span>meilleure série</span></div>`}`;
+        ms.innerHTML = `<div><b>${Math.round(sum.accuracy)} %</b><span>${tx`précision`}</span></div><div><b>${sum.hits}</b><span>notes justes</span></div>
+          <div><b>${sum.wrong}</b><span>fausses notes</span></div>${st.mode === 'play' ? `<div><b>${raw.misses}</b><span>${tx`manquées`}</span></div>` : `<div><b>${st.bestCombo}</b><span>${tx`meilleure série`}</span></div>`}`;
       }
       const et = panel.querySelector('[data-errtypes]');
       if (et) {
@@ -1081,11 +1081,11 @@ export default {
       const extra = $('[data-extra]');
       if (st.exam) {
         const p = st.exam.part;
-        extra.innerHTML = `<span class="chip on" title="Critères fixés par le programme : ils ne dépendent pas de vos réglages">${icon('trophy', 13)}${esc(p.skill)} · ${p.mode === 'play' ? 'en mesure' : 'mode Attente'} · ${p.accuracy} %</span>`;
+        extra.innerHTML = `<span class="chip on" title="${tx`Critères fixés par le programme : ils ne dépendent pas de vos réglages`}">${icon('trophy', 13)}${esc(p.skill)} · ${p.mode === 'play' ? tx('en mesure') : tx('mode Attente')} · ${p.accuracy} %</span>`;
       } else if (st.exercise) {
-        extra.innerHTML = `${['reading', 'rhythm', 'sight', 'intervals'].includes(st.exercise.spec.type) ? `<button class="btn sm" data-a="variant">${icon('refresh', 15)}Nouvelle variante</button>` : ''}
-          <button class="btn sm" data-a="savelib" title="Ajouter à la bibliothèque">${icon('plus', 15)}Bibliothèque</button>
-          <button class="icon-btn" data-a="export" title="Exporter en fichier MIDI" aria-label="Exporter en fichier MIDI">${icon('download', 18)}</button>`;
+        extra.innerHTML = `${['reading', 'rhythm', 'sight', 'intervals'].includes(st.exercise.spec.type) ? `<button class="btn sm" data-a="variant">${icon('refresh', 15)}${tx`Nouvelle variante`}</button>` : ''}
+          <button class="btn sm" data-a="savelib" title="${tx`Ajouter à la bibliothèque`}">${icon('plus', 15)}${tx`Bibliothèque`}</button>
+          <button class="icon-btn" data-a="export" title="${tx`Exporter en fichier MIDI`}" aria-label="${tx`Exporter en fichier MIDI`}">${icon('download', 18)}</button>`;
       } else extra.innerHTML = '';
       $('[data-a="prevpiece"]').disabled = st.source.kind === 'exercise';
       $('[data-a="nextpiece"]').disabled = st.source.kind === 'exercise';
@@ -1121,16 +1121,16 @@ export default {
     function optionsPopover(anchor) {
       const cs = ctx.settings;
       const pop = popover(anchor, `
-        <label class="track-row" style="cursor:pointer" title="Évaluation autonome : noms des notes, doigtés et touches attendues masqués ; la séance compte comme réussite sans aide"><span class="name"><strong>Jouer sans aide</strong> (performance)</span><span class="switch"><input type="checkbox" data-nohelp ${st.noHelp ? 'checked' : ''}><span></span></span></label>
-        <label class="field">Notation des notes<select class="select" data-o="general.noteNames">${NOTATIONS.map(([v, l]) => `<option value="${v}" ${cs.general.noteNames === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-        <label class="field">Repères sur le clavier<select class="select" data-o="display.keyLabels">${[['none', 'Aucun'], ['c', 'Les Do (repères d\'octave)'], ['all', 'Toutes les touches blanches'], ['every', 'Toutes les touches (blanches et noires)']].map(([v, l]) => `<option value="${v}" ${cs.display.keyLabels === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-        <label class="field">Notation sur les touches<select class="select" data-o="display.keyNoteNames">${[['same', 'Comme la notation des notes'], ...NOTATIONS].map(([v, l]) => `<option value="${v}" ${(cs.display.keyNoteNames || 'same') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-        ${[['display.showNoteNames', 'Noms des notes qui tombent (morceaux)'], ['display.exerciseNoteNames', 'Noms des notes qui tombent (exercices et leçons)'], ['display.showFingers', 'Doigtés 1 à 5 (lorsqu\'ils sont connus)'], ['display.showMeasures', 'Barres de mesure'], ['display.showChordName', 'Nom de l\'accord'], ['display.computerHints', 'Lettres du clavier d\'ordinateur sur les touches'], ['learning.countIn', 'Décompte avant de jouer'], ['learning.playOtherHands', 'L\'ordinateur joue l\'autre main'], ['learning.guideSound', 'Entendre aussi mes notes (guide)'], ['display.particles', 'Effets lumineux'], ['display.flame', 'Flamme des notes tenues'], ['learning.resumePrompt', 'Proposer de reprendre là où j\'en étais']].map(([k, l]) => {
+        <label class="track-row" style="cursor:pointer" title="${tx`Évaluation autonome : noms des notes, doigtés et touches attendues masqués ; la séance compte comme réussite sans aide`}"><span class="name">${tx`<strong>Jouer sans aide</strong> (performance)`}</span><span class="switch"><input type="checkbox" data-nohelp ${st.noHelp ? 'checked' : ''}><span></span></span></label>
+        <label class="field">${tx`Notation des notes`}<select class="select" data-o="general.noteNames">${NOTATIONS.map(([v, l]) => `<option value="${v}" ${cs.general.noteNames === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <label class="field">${tx`Repères sur le clavier`}<select class="select" data-o="display.keyLabels">${[['none', tx('Aucun')], ['c', tx('Les Do (repères d\'octave)')], ['all', tx('Toutes les touches blanches')], ['every', tx('Toutes les touches (blanches et noires)')]].map(([v, l]) => `<option value="${v}" ${cs.display.keyLabels === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <label class="field">${tx`Notation sur les touches`}<select class="select" data-o="display.keyNoteNames">${[['same', tx('Comme la notation des notes')], ...NOTATIONS].map(([v, l]) => `<option value="${v}" ${(cs.display.keyNoteNames || 'same') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        ${[['display.showNoteNames', tx('Noms des notes qui tombent (morceaux)')], ['display.exerciseNoteNames', tx('Noms des notes qui tombent (exercices et leçons)')], ['display.showFingers', tx('Doigtés 1 à 5 (lorsqu\'ils sont connus)')], ['display.showMeasures', tx('Barres de mesure')], ['display.showChordName', tx('Nom de l\'accord')], ['display.computerHints', tx('Lettres du clavier d\'ordinateur sur les touches')], ['learning.countIn', tx('Décompte avant de jouer')], ['learning.playOtherHands', tx('L\'ordinateur joue l\'autre main')], ['learning.guideSound', tx('Entendre aussi mes notes (guide)')], ['display.particles', tx('Effets lumineux')], ['display.flame', tx('Flamme des notes tenues')], ['learning.resumePrompt', tx('Proposer de reprendre là où j\'en étais')]].map(([k, l]) => {
           const [a, b] = k.split('.');
           return `<label class="track-row" style="cursor:pointer"><span class="name">${l}</span><span class="switch"><input type="checkbox" data-o="${k}" ${cs[a][b] ? 'checked' : ''}><span></span></span></label>`;
         }).join('')}
-        <label class="field">En cas d'erreur<select class="select" data-o="learning.errorBehavior"><option value="wait" ${cs.learning.errorBehavior === 'wait' ? 'selected' : ''}>Attendre la bonne note</option><option value="pause" ${cs.learning.errorBehavior === 'pause' ? 'selected' : ''}>Mettre la lecture en pause</option><option value="retry" ${cs.learning.errorBehavior === 'retry' ? 'selected' : ''}>Arrêt puis reprise (mode Jeu)</option><option value="rewind" ${cs.learning.errorBehavior === 'rewind' ? 'selected' : ''}>Retour intelligent après ${cs.learning.rewindAfter} erreurs</option><option value="ignore" ${cs.learning.errorBehavior === 'ignore' ? 'selected' : ''}>Ignorer</option></select></label>
-        <label class="field">Tolérance rythmique (mode jeu)<select class="select" data-o="learning.tolerance">${Object.entries(TOLERANCES).map(([k, t]) => `<option value="${k}" ${cs.learning.tolerance === k ? 'selected' : ''}>${t.label}</option>`).join('')}</select></label>`);
+        <label class="field">${tx`En cas d'erreur`}<select class="select" data-o="learning.errorBehavior"><option value="wait" ${cs.learning.errorBehavior === 'wait' ? 'selected' : ''}>${tx`Attendre la bonne note`}</option><option value="pause" ${cs.learning.errorBehavior === 'pause' ? 'selected' : ''}>${tx`Mettre la lecture en pause`}</option><option value="retry" ${cs.learning.errorBehavior === 'retry' ? 'selected' : ''}>${tx`Arrêt puis reprise (mode Jeu)`}</option><option value="rewind" ${cs.learning.errorBehavior === 'rewind' ? 'selected' : ''}>${tx`Retour intelligent après ${cs.learning.rewindAfter} erreurs`}</option><option value="ignore" ${cs.learning.errorBehavior === 'ignore' ? 'selected' : ''}>${tx`Ignorer`}</option></select></label>
+        <label class="field">${tx`Tolérance rythmique (mode jeu)`}<select class="select" data-o="learning.tolerance">${Object.entries(TOLERANCES).map(([k, t]) => `<option value="${k}" ${cs.learning.tolerance === k ? 'selected' : ''}>${t.label}</option>`).join('')}</select></label>`);
       bindSettingInputs(pop);
       pop.querySelector('[data-nohelp]').onchange = (e) => setNoHelp(e.target.checked);
     }
@@ -1139,7 +1139,7 @@ export default {
     function setNoHelp(on) {
       st.noHelp = Boolean(on);
       applyStageOptions();
-      hud(st.noHelp ? 'Jeu sans aide : noms, doigtés et notes attendues masqués' : 'Aides rétablies');
+      hud(st.noHelp ? tx('Jeu sans aide : noms, doigtés et notes attendues masqués') : tx('Aides rétablies'));
       renderPanel();
     }
 
@@ -1149,7 +1149,7 @@ export default {
       const [lo, hi] = stage.range;
       let whites = 0;
       for (let p = lo; p <= hi; p++) if (![1, 3, 6, 8, 10].includes(p % 12)) whites++;
-      out.textContent = `${nn(lo)} → ${nn(hi)} · ${hi - lo + 1} notes, ${whites} touches blanches`;
+      out.textContent = tx`${nn(lo)} → ${nn(hi)} · ${hi - lo + 1} notes, ${whites} touches blanches`;
     }
 
     function rangePopover(anchor) {
@@ -1158,24 +1158,24 @@ export default {
       const pitchOptions = (sel) => Array.from({ length: 128 }, (_, p) => `<option value="${p}" ${p === sel ? 'selected' : ''}>${esc(nn(p))} (${p})</option>`).join('');
       const locked = d.rangeLocked;
       const pop = popover(anchor, `
-        <strong>Plage de notes affichée</strong>
+        ${tx`<strong>Plage de notes affichée</strong>`}
         <div class="muted" data-rangev style="font-size:.88em"></div>
-        <label class="field">Étendue<select class="select" data-o="display.keyboardRange" ${locked ? 'disabled' : ''}>${RANGE_MODES.map(([v, l]) => `<option value="${v}" ${d.keyboardRange === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-        <div class="row wrap"><button class="btn sm" data-preset="88" ${locked ? 'disabled' : ''} title="Afficher les 88 touches du piano">${icon('piano', 14)}Clavier complet</button><button class="btn sm" data-preset="auto" ${locked ? 'disabled' : ''} title="Plage choisie automatiquement selon le morceau, recentrage actif">${icon('wand', 14)}Automatique</button><button class="btn sm" data-preset="custom" ${locked ? 'disabled' : ''} title="Choisir la première note et le nombre de touches">${icon('sliders', 14)}Choisir…</button></div>
-        ${d.keyboardRange === 'custom' ? `<div class="row"><label class="field" style="flex:1">Première note (la plus grave)<select class="select" data-o="display.rangeLow" ${locked ? 'disabled' : ''}>${pitchOptions(d.rangeLow)}</select></label><label class="field" style="width:120px">Nombre de touches<input type="number" class="input" min="8" max="128" step="1" value="${d.rangeHigh - d.rangeLow + 1}" data-keys ${locked ? 'disabled' : ''}></label></div>
-          <label class="field">Note la plus aiguë<select class="select" data-o="display.rangeHigh" ${locked ? 'disabled' : ''}>${pitchOptions(d.rangeHigh)}</select></label>` : ''}
-        <div class="row"><span class="muted" style="flex:1">Déplacer la plage</span>
-          <button class="btn sm" data-shift="-12" ${locked ? 'disabled' : ''} title="Une octave plus grave">◀◀ Octave</button><button class="btn sm" data-shift="-1" ${locked ? 'disabled' : ''} title="Un demi-ton plus grave">◀</button>
-          <button class="btn sm" data-shift="1" ${locked ? 'disabled' : ''} title="Un demi-ton plus aigu">▶</button><button class="btn sm" data-shift="12" ${locked ? 'disabled' : ''} title="Une octave plus aiguë">Octave ▶▶</button></div>
-        <label class="track-row" style="cursor:pointer"><span class="name">Recentrer automatiquement sur les notes à jouer</span><span class="switch"><input type="checkbox" data-o="display.rangeFollow" ${d.rangeFollow ? 'checked' : ''} ${locked ? 'disabled' : ''}><span></span></span></label>
-        <label class="track-row" style="cursor:pointer"><span class="name">${icon(locked ? 'lock' : 'unlock', 15)} Verrouiller la plage actuelle</span><span class="switch"><input type="checkbox" data-lock ${locked ? 'checked' : ''}><span></span></span></label>
-        <label class="field">Zoom temporel : <strong data-fallv>${d.fallSeconds} s visibles</strong> (moins de secondes = notes plus longues)<input type="range" min="1" max="10" step="0.5" value="${d.fallSeconds}" data-o="display.fallSeconds"></label>
-        <label class="field">Hauteur du clavier : <strong data-khv>${d.keyboardHeight} px</strong><input type="range" min="80" max="320" step="10" value="${d.keyboardHeight}" data-o="display.keyboardHeight"></label>
-        <label class="field">Largeur occupée : <strong data-kwv>${d.keyboardWidth} %</strong><input type="range" min="40" max="100" step="5" value="${d.keyboardWidth}" data-o="display.keyboardWidth"></label>
-        <p class="faint" style="font-size:.85em;margin:0">Moins de touches = notes plus larges. La plage d'affichage ne modifie jamais le morceau ; les notes hors plage sont signalées sur les bords.</p>`);
+        <label class="field">${tx`Étendue`}<select class="select" data-o="display.keyboardRange" ${locked ? 'disabled' : ''}>${RANGE_MODES.map(([v, l]) => `<option value="${v}" ${d.keyboardRange === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <div class="row wrap"><button class="btn sm" data-preset="88" ${locked ? 'disabled' : ''} title="${tx`Afficher les 88 touches du piano`}">${icon('piano', 14)}${tx`Clavier complet`}</button><button class="btn sm" data-preset="auto" ${locked ? 'disabled' : ''} title="${tx`Plage choisie automatiquement selon le morceau, recentrage actif`}">${icon('wand', 14)}${tx`Automatique`}</button><button class="btn sm" data-preset="custom" ${locked ? 'disabled' : ''} title="${tx`Choisir la première note et le nombre de touches`}">${icon('sliders', 14)}${tx`Choisir…`}</button></div>
+        ${d.keyboardRange === 'custom' ? `<div class="row"><label class="field" style="flex:1">${tx`Première note (la plus grave)`}<select class="select" data-o="display.rangeLow" ${locked ? 'disabled' : ''}>${pitchOptions(d.rangeLow)}</select></label><label class="field" style="width:120px">${tx`Nombre de touches`}<input type="number" class="input" min="8" max="128" step="1" value="${d.rangeHigh - d.rangeLow + 1}" data-keys ${locked ? 'disabled' : ''}></label></div>
+          <label class="field">${tx`Note la plus aiguë`}<select class="select" data-o="display.rangeHigh" ${locked ? 'disabled' : ''}>${pitchOptions(d.rangeHigh)}</select></label>` : ''}
+        <div class="row"><span class="muted" style="flex:1">${tx`Déplacer la plage`}</span>
+          <button class="btn sm" data-shift="-12" ${locked ? 'disabled' : ''} title="${tx`Une octave plus grave`}">${tx`◀◀ Octave`}</button><button class="btn sm" data-shift="-1" ${locked ? 'disabled' : ''} title="${tx`Un demi-ton plus grave`}">◀</button>
+          <button class="btn sm" data-shift="1" ${locked ? 'disabled' : ''} title="${tx`Un demi-ton plus aigu`}">▶</button><button class="btn sm" data-shift="12" ${locked ? 'disabled' : ''} title="${tx`Une octave plus aiguë`}">${tx`Octave ▶▶`}</button></div>
+        <label class="track-row" style="cursor:pointer"><span class="name">${tx`Recentrer automatiquement sur les notes à jouer`}</span><span class="switch"><input type="checkbox" data-o="display.rangeFollow" ${d.rangeFollow ? 'checked' : ''} ${locked ? 'disabled' : ''}><span></span></span></label>
+        <label class="track-row" style="cursor:pointer"><span class="name">${icon(locked ? 'lock' : 'unlock', 15)} ${tx`Verrouiller la plage actuelle`}</span><span class="switch"><input type="checkbox" data-lock ${locked ? 'checked' : ''}><span></span></span></label>
+        <label class="field">${tx`Zoom temporel :`} <strong data-fallv>${tx`${d.fallSeconds} s visibles</strong> (moins de secondes = notes plus longues)`}<input type="range" min="1" max="10" step="0.5" value="${d.fallSeconds}" data-o="display.fallSeconds"></label>
+        <label class="field">${tx`Hauteur du clavier :`} <strong data-khv>${tx`${d.keyboardHeight} px</strong>`}<input type="range" min="80" max="320" step="10" value="${d.keyboardHeight}" data-o="display.keyboardHeight"></label>
+        <label class="field">${tx`Largeur occupée :`} <strong data-kwv>${d.keyboardWidth} %</strong><input type="range" min="40" max="100" step="5" value="${d.keyboardWidth}" data-o="display.keyboardWidth"></label>
+        <p class="faint" style="font-size:.85em;margin:0">${tx`Moins de touches = notes plus larges. La plage d'affichage ne modifie jamais le morceau ; les notes hors plage sont signalées sur les bords.`}</p>`);
       updateRangeLabel();
       bindSettingInputs(pop, (k, v) => {
-        if (k === 'display.fallSeconds') pop.querySelector('[data-fallv]').textContent = `${v} s visibles`;
+        if (k === 'display.fallSeconds') pop.querySelector('[data-fallv]').textContent = tx`${v} s visibles`;
         if (k === 'display.keyboardHeight') pop.querySelector('[data-khv]').textContent = `${v} px`;
         if (k === 'display.keyboardWidth') pop.querySelector('[data-kwv]').textContent = `${v} %`;
         if (k === 'display.rangeLow' && ctx.settings.display.keyboardRange === 'custom') {
@@ -1223,7 +1223,7 @@ export default {
 
     // ——— Enregistrement ———
     const recorder = ctx.recorder;
-    const recName = () => `${(st.title || 'Séance').slice(0, 60)} - ${new Date().toLocaleString(i18n.locale).replace(/[/:]/g, '-').replace(',', '')}`;
+    const recName = () => `${(st.title || tx('Séance')).slice(0, 60)} - ${new Date().toLocaleString(i18n.locale).replace(/[/:]/g, '-').replace(',', '')}`;
     async function startRecording(opts) {
       const meta = {
         morceau: st.title, piece_id: st.piece?.id ?? null, fichier_source: st.piece?.path ?? null, mode: MODES.find((m) => m.id === st.mode)?.label,
@@ -1231,19 +1231,19 @@ export default {
         exercice: st.exercise?.spec ?? null,
       };
       await recorder.start({ ...opts, canvas, fps: ctx.settings.recording.videoFps, meta });
-      toast(`Enregistrement ${opts.kind === 'audio' ? 'audio' : 'vidéo'} commencé.`, { kind: 'success', timeout: 2000 });
+      toast(tx`Enregistrement ${opts.kind === 'audio' ? 'audio' : tx('vidéo')} commencé.`, { kind: 'success', timeout: 2000 });
     }
     async function stopRecording() {
       const r = await recorder.stop({ vitesse_fin: Math.round(player.speed * 100), position_fin: Math.round(player.time * 10) / 10 });
       if (!r) return;
-      if (r.empty) return toast('Enregistrement vide : rien n\'a été enregistré, aucun fichier conservé.', { kind: 'warning' });
-      toast(`Enregistrement terminé : ${r.file}`, { kind: 'success', timeout: 8000, action: { label: 'Afficher', run: () => ctx.api('rec:reveal', r.file) } });
+      if (r.empty) return toast(tx('Enregistrement vide : rien n\'a été enregistré, aucun fichier conservé.'), { kind: 'warning' });
+      toast(tx`Enregistrement terminé : ${r.file}`, { kind: 'success', timeout: 8000, action: { label: tx('Afficher'), run: () => ctx.api('rec:reveal', r.file) } });
     }
     async function recordPopover(anchor) {
       if (recorder.busy) {
-        const pop = popover(anchor, `<strong>${icon('record', 14)} Enregistrement ${recorder.kind === 'audio' ? 'audio' : 'vidéo'} ${recorder.state === 'paused' ? 'en pause' : 'en cours'}</strong>
+        const pop = popover(anchor, `${tx`<strong>${icon('record', 14)} Enregistrement ${recorder.kind === 'audio' ? 'audio' : tx('vidéo')} ${recorder.state === 'paused' ? tx('en pause') : tx('en cours')}</strong>`}
           <div class="muted" style="word-break:break-all;font-size:.85em">${esc(recorder.file || '')}</div>
-          <div class="row"><button class="btn" data-r="${recorder.state === 'paused' ? 'resume' : 'pause'}">${icon(recorder.state === 'paused' ? 'play' : 'pause', 15)}${recorder.state === 'paused' ? 'Reprendre' : 'Pause'}</button><button class="btn primary" data-r="stop">${icon('stop', 14)}Terminer</button></div>`, { bottom: 86, right: 12 });
+          <div class="row"><button class="btn" data-r="${recorder.state === 'paused' ? 'resume' : 'pause'}">${icon(recorder.state === 'paused' ? 'play' : 'pause', 15)}${recorder.state === 'paused' ? tx('Reprendre') : tx('Pause')}</button><button class="btn primary" data-r="stop">${icon('stop', 14)}${tx`Terminer`}</button></div>`, { bottom: 86, right: 12 });
         pop.addEventListener('click', async (e) => {
           const b = e.target.closest('[data-r]');
           if (!b) return;
@@ -1259,17 +1259,17 @@ export default {
       const folder = await ctx.api('rec:folder');
       const cs = ctx.settings;
       const warn = [];
-      if (cs.audio.muted) warn.push('Le son est coupé : l\'enregistrement sera silencieux.');
-      if (cs.audio.output === 'midi') warn.push('Le son est produit par l\'instrument MIDI externe : PianoMaster ne peut pas l\'enregistrer (cochez le micro pour capter le son ambiant).');
-      if (cs.audio.output !== 'synth' && !cs.audio.muted && cs.audio.output === 'both') warn.push('Seul le synthétiseur intégré est enregistré ; l\'instrument MIDI externe ne l\'est pas.');
-      const pop = popover(anchor, `<strong>Enregistrer la séance</strong>
-        <div class="seg" data-kind><button data-v="audio" class="on">${icon('mic', 14)}Audio (WAV)</button><button data-v="video">${icon('video', 14)}Vidéo (scène de jeu)</button></div>
-        <label class="field">Nom du fichier<input class="input" data-name value="${esc(recName())}"></label>
-        <div class="muted" style="font-size:.85em;word-break:break-all">Dossier : ${esc(folder)} <button class="btn sm ghost" data-r="folder">${icon('folder', 13)}Changer</button></div>
-        <label class="track-row" style="cursor:pointer"><span class="name">Inclure le micro<br><small class="faint">Capte le son de la pièce (piano acoustique, voix). Windows peut demander l'autorisation.</small></span><span class="switch"><input type="checkbox" data-mic ${cs.recording.includeMic ? 'checked' : ''}><span></span></span></label>
+      if (cs.audio.muted) warn.push(tx('Le son est coupé : l\'enregistrement sera silencieux.'));
+      if (cs.audio.output === 'midi') warn.push(tx('Le son est produit par l\'instrument MIDI externe : PianoMaster ne peut pas l\'enregistrer (cochez le micro pour capter le son ambiant).'));
+      if (cs.audio.output !== 'synth' && !cs.audio.muted && cs.audio.output === 'both') warn.push(tx('Seul le synthétiseur intégré est enregistré ; l\'instrument MIDI externe ne l\'est pas.'));
+      const pop = popover(anchor, `${tx`<strong>Enregistrer la séance</strong>`}
+        <div class="seg" data-kind><button data-v="audio" class="on">${icon('mic', 14)}${tx`Audio (WAV)`}</button><button data-v="video">${icon('video', 14)}${tx`Vidéo (scène de jeu)`}</button></div>
+        <label class="field">${tx`Nom du fichier`}<input class="input" data-name value="${esc(recName())}"></label>
+        <div class="muted" style="font-size:.85em;word-break:break-all">${tx`Dossier : ${esc(folder)}`} <button class="btn sm ghost" data-r="folder">${icon('folder', 13)}${tx`Changer`}</button></div>
+        <label class="track-row" style="cursor:pointer"><span class="name">${tx`Inclure le micro<br>`}<small class="faint">${tx`Capte le son de la pièce (piano acoustique, voix). Windows peut demander l'autorisation.</small>`}</span><span class="switch"><input type="checkbox" data-mic ${cs.recording.includeMic ? 'checked' : ''}><span></span></span></label>
         ${warn.map((w) => `<p class="warn-line">${esc(w)}</p>`).join('')}
-        <p class="faint" style="font-size:.85em;margin:0">Audio : son produit par PianoMaster. Vidéo : notes descendantes et clavier avec le son ; MP4 si disponible, sinon WebM. Un indicateur rouge reste affiché pendant l'enregistrement.</p>
-        <button class="btn primary" data-r="start">${icon('record', 14)}Commencer l'enregistrement</button>`, { bottom: 86, right: 12 });
+        <p class="faint" style="font-size:.85em;margin:0">${tx`Audio : son produit par PianoMaster. Vidéo : notes descendantes et clavier avec le son ; MP4 si disponible, sinon WebM. Un indicateur rouge reste affiché pendant l'enregistrement.`}</p>
+        <button class="btn primary" data-r="start">${icon('record', 14)}${tx`Commencer l'enregistrement`}</button>`, { bottom: 86, right: 12 });
       let kind = 'audio';
       pop.addEventListener('click', async (e) => {
         const k = e.target.closest('[data-kind] [data-v]');
@@ -1290,7 +1290,7 @@ export default {
           if (includeMic !== cs.recording.includeMic) await ctx.patchSettings({ 'recording.includeMic': includeMic });
           await startRecording({ kind, name: pop.querySelector('[data-name]').value, includeMic });
           pop.remove();
-        } catch (err) { ctx.error(err, 'Enregistrement impossible : '); }
+        } catch (err) { ctx.error(err, tx('Enregistrement impossible : ')); }
       });
     }
     function renderRecBadge() {
@@ -1305,12 +1305,12 @@ export default {
       const t = Math.floor(recorder.elapsed);
       b.classList.remove('hidden');
       b.classList.toggle('paused', recorder.state === 'paused');
-      const txt = `${recorder.state === 'paused' ? '❚❚' : '●'} ${recorder.kind === 'audio' ? 'REC audio' : 'REC vidéo'} ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+      const txt = `${recorder.state === 'paused' ? '❚❚' : '●'} ${recorder.kind === 'audio' ? tx('REC audio') : tx('REC vidéo')} ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
       if (b.textContent !== txt) b.textContent = txt;
       btn.classList.add('on');
       if (recorder.kind === 'video') {
         const pos = player.position();
-        stage.caption = `${st.title || ''} · mesure ${pos.measure} · ${Math.round(player.speed * 100)} %`;
+        stage.caption = tx`${st.title || ''} · mesure ${pos.measure} · ${Math.round(player.speed * 100)} %`;
       }
     }
 
@@ -1325,7 +1325,7 @@ export default {
           st.passSnap = { ...evaluator.stats };
           player.seek(m.start);
           evaluator.reset(m.start);
-          hud(`Passage « ${m.name} » en boucle`, 'ok');
+          hud(tx`Passage « ${m.name} » en boucle`, 'ok');
           renderPanel();
         }
         return;
@@ -1370,7 +1370,7 @@ export default {
           case 'repeat':
             player.setRepeat(!player.repeat);
             syncToggles();
-            return hud(player.repeat ? 'Répétition du morceau activée' : 'Répétition désactivée');
+            return hud(player.repeat ? tx('Répétition du morceau activée') : tx('Répétition désactivée'));
           case 'setA': return setA();
           case 'setB': return setB();
           case 'clearab': return clearLoop();
@@ -1383,12 +1383,12 @@ export default {
             player.seek(t);
             evaluator.reset(t);
             b.classList.add('hidden');
-            return hud(`Reprise à la mesure ${player.position(t).measure}`, 'ok');
+            return hud(tx`Reprise à la mesure ${player.position(t).measure}`, 'ok');
           }
           case 'metronome':
             player.metronome = !player.metronome;
             syncToggles();
-            return hud(player.metronome ? 'Métronome activé' : 'Métronome désactivé');
+            return hud(player.metronome ? tx('Métronome activé') : tx('Métronome désactivé'));
           case 'loop': return loopButton();
           case 'clearloop': return clearLoop();
           case 'options': return optionsPopover(b);
@@ -1401,7 +1401,7 @@ export default {
             ctx.mirror.load({ title: st.title, song: st.song });
             st.mirrorJ = -1;
             syncToggles();
-            return toast(r.secondary ? 'Affichage élève ouvert en plein écran sur le second écran.' : 'Affichage élève ouvert dans une seconde fenêtre (un seul écran détecté).', { kind: 'success' });
+            return toast(r.secondary ? tx('Affichage élève ouvert en plein écran sur le second écran.') : tx('Affichage élève ouvert dans une seconde fenêtre (un seul écran détecté).'), { kind: 'success' });
           }
           case 'addmarker': {
             const ms = st.song.measures;
@@ -1409,7 +1409,7 @@ export default {
             const start = player.loop ? player.loop.start : ms[i].time;
             const end = player.loop ? player.loop.end : (ms[i + 1]?.time ?? st.song.duration);
             const pos = player.position(start);
-            const name = await promptDialog('Marquer un passage', 'Nom du passage', player.loop ? `Mesures ${pos.measure} à ${player.position(end - 0.01).measure}` : `Mesure ${pos.measure}`);
+            const name = await promptDialog(tx('Marquer un passage'), tx('Nom du passage'), player.loop ? tx`Mesures ${pos.measure} à ${player.position(end - 0.01).measure}` : tx`Mesure ${pos.measure}`);
             if (!name) return;
             await ctx.api('markers:add', st.piece.id, { name, start, end });
             st.markers = await ctx.api('markers:list', st.piece.id);
@@ -1417,7 +1417,7 @@ export default {
           }
           case 'addnote': {
             const m = currentMeasure();
-            const text = await promptDialog(`Note sur la mesure ${m}`, 'Votre note (doigté, conseil, difficulté…)');
+            const text = await promptDialog(tx`Note sur la mesure ${m}`, tx('Votre note (doigté, conseil, difficulté…)'));
             if (!text) return;
             await ctx.api('annotations:add', st.piece.id, { measure: m, time: player.time, text });
             st.annotations = await ctx.api('annotations:list', st.piece.id);
@@ -1447,11 +1447,11 @@ export default {
           case 'savelib': {
             const r = await ctx.api('library:importBytes', { bytes: [...st.song.bytes], name: st.exercise.title });
             await ctx.refreshLibrary();
-            return toast(r.added.length ? 'Exercice ajouté à la bibliothèque.' : 'Cet exercice est déjà dans la bibliothèque.', { kind: 'success' });
+            return toast(r.added.length ? tx('Exercice ajouté à la bibliothèque.') : tx('Cet exercice est déjà dans la bibliothèque.'), { kind: 'success' });
           }
           case 'export': {
             const f = await ctx.api('midi:saveFile', { bytes: [...st.song.bytes], name: st.exercise.title });
-            if (f) toast(`Exporté : ${f}`, { kind: 'success' });
+            if (f) toast(tx`Exporté : ${f}`, { kind: 'success' });
             return;
           }
           default:
@@ -1536,7 +1536,7 @@ export default {
         if (ctx.settings.midi.computerKeyboard) {
           if (e.code === k.octaveDown || e.code === k.octaveUp) {
             st.octave = Math.max(1, Math.min(7, st.octave + (e.code === k.octaveUp ? 1 : -1)));
-            hud(`Clavier d'ordinateur : la première touche blanche joue ${nn((st.octave + 1) * 12)}`);
+            hud(tx`Clavier d'ordinateur : la première touche blanche joue ${nn((st.octave + 1) * 12)}`);
             updateHints();
             renderPanel();
             return;
@@ -1579,11 +1579,11 @@ export default {
         } else if (m.type === 'volume') {
           ctx.patchSettings({ 'audio.volume': m.value, ...(m.value > 0 && ctx.settings.audio.muted ? { 'audio.muted': false } : {}) });
         } else if (m.type === 'action') {
-          if (st.exam && EXAM_LOCKED.has(m.a)) return hud('Commande indisponible pendant une épreuve d\'examen');
+          if (st.exam && EXAM_LOCKED.has(m.a)) return hud(tx('Commande indisponible pendant une épreuve d\'examen'));
           if (m.a === 'rec') {
             // depuis le second écran : enregistrement audio direct (le choix détaillé reste sur l'écran principal)
             if (recorder.busy) return stopRecording().catch((err) => ctx.error(err));
-            return startRecording({ kind: 'audio', name: recName(), includeMic: ctx.settings.recording.includeMic }).catch((err) => ctx.error(err, 'Enregistrement impossible : '));
+            return startRecording({ kind: 'audio', name: recName(), includeMic: ctx.settings.recording.includeMic }).catch((err) => ctx.error(err, tx('Enregistrement impossible : ')));
           }
           if (m.a === 'view') return chooseView(nextView());
           $(`[data-a="${m.a}"]`)?.click();
@@ -1655,7 +1655,7 @@ export default {
       $('[data-knob]').style.left = `${ratio * 100}%`;
       $('[data-time]').textContent = formatDuration(t);
       const pos = player.position(t);
-      $('[data-measure]').textContent = `Mesure ${pos.measure} / ${pos.total} · temps ${pos.beat}/${pos.beats}`;
+      $('[data-measure]').textContent = tx`Mesure ${pos.measure} / ${pos.total} · temps ${pos.beat}/${pos.beats}`;
       const lb = $('[data-loopbar]');
       const loopKey = `${player.loop ? `${player.loop.start}-${player.loop.end}` : st.abA != null ? `a${st.abA}` : ''}|${st.markers.length}`;
       if (lb.dataset.k !== loopKey) {
@@ -1739,10 +1739,10 @@ export default {
 function renderPicker(view, ctx) {
   const recent = ctx.pieces.filter((p) => p.last_opened_at).sort((a, b) => b.last_opened_at.localeCompare(a.last_opened_at)).slice(0, 6);
   const suggestions = ctx.pieces.filter((p) => !p.last_opened_at).sort((a, b) => a.level - b.level).slice(0, 6);
-  view.innerHTML = `<div class="page"><div class="hero"><div style="flex:1"><h2>Que voulez-vous jouer ?</h2><p>Choisissez un morceau ci-dessous, ouvrez la bibliothèque ou glissez un fichier MIDI dans la fenêtre.</p>
-    <div class="row"><button class="btn primary lg" data-go="library">${icon('library', 18)}Ouvrir la bibliothèque</button><button class="btn lg" data-open>${icon('file', 18)}Ouvrir un fichier MIDI</button></div></div></div>
-    <div class="grid g-2"><div class="card"><h2>${icon('clock', 20)}Récemment joués</h2>${recent.map((p) => pieceRow(p)).join('') || '<p class="muted">Rien pour l\'instant.</p>'}</div>
-    <div class="card"><h2>${icon('sparkles', 20)}À découvrir</h2>${suggestions.map((p) => pieceRow(p)).join('') || '<p class="muted">Tous vos morceaux ont déjà été ouverts.</p>'}</div></div></div>`;
+  view.innerHTML = `<div class="page"><div class="hero"><div style="flex:1"><h2>${tx`Que voulez-vous jouer ?`}</h2><p>${tx`Choisissez un morceau ci-dessous, ouvrez la bibliothèque ou glissez un fichier MIDI dans la fenêtre.`}</p>
+    <div class="row"><button class="btn primary lg" data-go="library">${icon('library', 18)}${tx`Ouvrir la bibliothèque`}</button><button class="btn lg" data-open>${icon('file', 18)}${tx`Ouvrir un fichier MIDI`}</button></div></div></div>
+    <div class="grid g-2"><div class="card"><h2>${icon('clock', 20)}${tx`Récemment joués`}</h2>${recent.map((p) => pieceRow(p)).join('') || `<p class="muted">${tx`Rien pour l'instant.`}</p>`}</div>
+    <div class="card"><h2>${icon('sparkles', 20)}${tx`À découvrir`}</h2>${suggestions.map((p) => pieceRow(p)).join('') || `<p class="muted">${tx`Tous vos morceaux ont déjà été ouverts.`}</p>`}</div></div></div>`;
   view.onclick = async (e) => {
     if (e.target.closest('[data-go]')) return ctx.navigate('library');
     if (e.target.closest('[data-open]')) {

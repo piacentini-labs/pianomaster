@@ -8,7 +8,9 @@
 // (en fraction de la taille demandée) qui alignent son encre sur celle de Segoe, à la même taille : la mise en page
 // existante reste valable. Valeurs mesurées le 2026-10-13 (canvas measureText, Electron 44).
 
-export const MUSIC_FONT = '"Noto Music", "Segoe UI Symbol", serif';
+import { tx } from '../../Core/I18n/i18n.js';
+
+export const MUSIC_FONT = tx('"Noto Music", "Segoe UI Symbol", serif');
 
 /** k : facteur de taille ; dy : décalage de la ligne de base (positif = vers le bas), en fraction de la taille. */
 export const GLYPH_FIT = Object.freeze({

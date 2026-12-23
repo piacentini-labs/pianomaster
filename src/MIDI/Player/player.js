@@ -7,6 +7,7 @@
 // Le lecteur ne contient aucune logique pédagogique : le moteur pédagogique peut « retenir » le temps (mode attente)
 // via la fonction `gate`.
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { Emitter } from '../../Core/Events/emitter.js';
 import { measureIndexAt } from '../Parser/midi-parser.js';
 
@@ -82,7 +83,7 @@ export class Player extends Emitter {
   play({ countIn = false } = {}) {
     if (!this.song || this.playing) return false;
     if (this.speed <= 0) {
-      this.emit('blocked', { reason: 'speed0', text: 'Vitesse à 0 % : augmentez la vitesse pour lancer la lecture.' });
+      this.emit('blocked', { reason: 'speed0', text: tx('Vitesse à 0 % : augmentez la vitesse pour lancer la lecture.') });
       return false;
     }
     this.synth.ensure();
@@ -150,7 +151,7 @@ export class Player extends Emitter {
     this.speed = s;
     if (s <= 0 && this.playing) {
       this.pause();
-      this.emit('blocked', { reason: 'speed0', text: 'Vitesse à 0 % : lecture en pause.' });
+      this.emit('blocked', { reason: 'speed0', text: tx('Vitesse à 0 % : lecture en pause.') });
     }
     this.emit('speed', this.speed);
   }

@@ -2,6 +2,7 @@
 // Import massif (fichiers, dossiers), analyse automatique, détection des doublons et des fichiers corrompus,
 // renommage intelligent, intégrité (fichiers manquants), export CSV/JSON.
 
+import { tx } from '../I18n/i18n.js';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -82,7 +83,7 @@ export class LibraryService {
    * Retourne un rapport : ajoutés, doublons, corrompus, vides.
    */
   async importPaths(inputs, { source = 'user', onProgress, metaFor } = {}) {
-    if (this.importing) throw new Error('Un import est déjà en cours.');
+    if (this.importing) throw new Error(tx('Un import est déjà en cours.'));
     this.importing = true;
     const report = { added: [], duplicates: [], corrupted: [], empty: [], total: 0 };
     try {
@@ -95,7 +96,7 @@ export class LibraryService {
         if (i % 10 === 0) await yieldLoop();
         try {
           const st = await fsp.stat(file);
-          if (st.size > MAX_FILE_SIZE) throw new Error('Fichier trop volumineux pour un fichier MIDI.');
+          if (st.size > MAX_FILE_SIZE) throw new Error(tx('Fichier trop volumineux pour un fichier MIDI.'));
           const buffer = await fsp.readFile(file);
           const checksum = sha256(buffer);
           const existing = this.db.findByChecksum(checksum);
@@ -191,8 +192,8 @@ export class LibraryService {
     for (const p of SOURCED.filter((x) => !ids || ids.includes(x.id))) {
       const bundled = fileURLToPath(new URL(`../../Resources/Catalogue/${p.file}`, import.meta.url));
       let buffer;
-      try { buffer = await fsp.readFile(bundled); } catch { rejected.push({ file: p.title, reason: 'fichier absent de cette installation de PianoMaster' }); continue; }
-      if (sha256(buffer) !== p.sha256) { rejected.push({ file: p.title, reason: 'empreinte différente de l\'original vérifié : fichier non ajouté' }); continue; }
+      try { buffer = await fsp.readFile(bundled); } catch { rejected.push({ file: p.title, reason: tx('fichier absent de cette installation de PianoMaster') }); continue; }
+      if (sha256(buffer) !== p.sha256) { rejected.push({ file: p.title, reason: tx('empreinte différente de l\'original vérifié : fichier non ajouté') }); continue; }
       const file = path.join(dir, smartFileName({ title: p.title, composer: p.composer.replace(/\s*\(.*$/, '') }));
       if (!fs.existsSync(file)) await fsp.writeFile(file, buffer);
       files.push(file);
@@ -205,7 +206,7 @@ export class LibraryService {
 
   async readPieceFile(id) {
     const piece = this.db.getPiece(id);
-    if (!piece) throw new Error('Morceau introuvable dans la bibliothèque.');
+    if (!piece) throw new Error(tx('Morceau introuvable dans la bibliothèque.'));
     try {
       const buffer = await fsp.readFile(piece.path);
       if (piece.missing) this.db.setMissing(id, false);
@@ -213,7 +214,7 @@ export class LibraryService {
       return { piece, bytes: new Uint8Array(buffer) };
     } catch {
       this.db.setMissing(id, true);
-      throw new Error(`Le fichier est introuvable : ${piece.path}. Il a peut-être été déplacé ou supprimé. Utilisez « Relocaliser » dans la fiche du morceau.`);
+      throw new Error(tx`Le fichier est introuvable : ${piece.path}. Il a peut-être été déplacé ou supprimé. Utilisez « Relocaliser » dans la fiche du morceau.`);
     }
   }
 
@@ -254,7 +255,7 @@ export class LibraryService {
   async relocate(id, newPath) {
     const buffer = await fsp.readFile(newPath);
     const piece = this.db.getPiece(id);
-    if (sha256(buffer) !== piece.checksum) throw new Error('Ce fichier ne correspond pas au morceau (contenu différent).');
+    if (sha256(buffer) !== piece.checksum) throw new Error(tx('Ce fichier ne correspond pas au morceau (contenu différent).'));
     this.db.setPiecePath(id, newPath, path.basename(newPath));
     return this.db.getPiece(id);
   }
@@ -328,7 +329,7 @@ export class LibraryService {
    * est réimporté si son fichier existe encore à l'emplacement indiqué. Rien n'est supprimé.
    */
   async importLibrary(data) {
-    if (data?.format !== 'pianomaster-bibliotheque' || !Array.isArray(data.pieces)) throw new Error('Ce fichier n\'est pas un export de bibliothèque PianoMaster.');
+    if (data?.format !== 'pianomaster-bibliotheque' || !Array.isArray(data.pieces)) throw new Error(tx('Ce fichier n\'est pas un export de bibliothèque PianoMaster.'));
     const report = { updated: 0, imported: 0, missing: [], collections: 0, resources: 0, annotations: 0, markers: 0 };
     const idMap = new Map();
     const FIELDS = ['title', 'composer', 'artist', 'arranger', 'genre', 'tags', 'comment', 'favorite', 'level_manual'];

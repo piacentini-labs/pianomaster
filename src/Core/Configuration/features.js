@@ -8,12 +8,14 @@
 //   - activer une formule demandera une décision explicite de l'éditeur et une modification de ce fichier (pas de réglage
 //     caché, pas d'activation à distance).
 
+import { tx } from '../I18n/i18n.js';
+
 export const MONETIZATION = Object.freeze({ enabled: false });
 
 /** Formules envisageables (libellés seulement ; aucune n'est en vente). */
 export const PLANS = Object.freeze({
-  free: { label: 'Gratuit', description: 'Toutes les fonctions actuelles de PianoMaster.' },
-  plus: { label: 'Formule future (non proposée)', description: 'Réservée à d\'éventuels contenus supplémentaires, jamais aux fonctions existantes.' },
+  free: { label: tx('Gratuit'), description: tx('Toutes les fonctions actuelles de PianoMaster.') },
+  plus: { label: tx('Formule future (non proposée)'), description: tx('Réservée à d\'éventuels contenus supplémentaires, jamais aux fonctions existantes.') },
 });
 
 /**
@@ -21,18 +23,18 @@ export const PLANS = Object.freeze({
  * Toutes les fonctions existantes sont et restent dans la formule gratuite.
  */
 export const FEATURES = Object.freeze({
-  'cours.guide': { label: 'Cours guidés et illustrations', plan: 'free' },
-  'cours.voix': { label: 'Voix du professeur (synthèse du système)', plan: 'free' },
-  'cours.voix-ia': { label: 'Voix du professeur plus naturelle (IA)', plan: 'plus', planned: true },
-  'pratique.pas-a-pas': { label: 'Gammes et accords pas à pas', plan: 'free' },
-  'enfant.missions': { label: 'Missions du mode enfant', plan: 'free' },
-  'jeux': { label: 'Jeux musicaux', plan: 'free' },
-  'bibliotheque': { label: 'Bibliothèque et import de morceaux', plan: 'free' },
-  'midi': { label: 'Clavier MIDI', plan: 'free' },
-  'instruments.synthese': { label: 'Instruments synthétisés', plan: 'free' },
-  'instruments.echantillons': { label: 'Banques de sons échantillonnés', plan: 'plus', planned: true },
-  'enregistrement': { label: 'Enregistrement audio et vidéo', plan: 'free' },
-  'statistiques': { label: 'Progression et statistiques', plan: 'free' },
+  'cours.guide': { label: tx('Cours guidés et illustrations'), plan: 'free' },
+  'cours.voix': { label: tx('Voix du professeur (synthèse du système)'), plan: 'free' },
+  'cours.voix-ia': { label: tx('Voix du professeur plus naturelle (IA)'), plan: 'plus', planned: true },
+  'pratique.pas-a-pas': { label: tx('Gammes et accords pas à pas'), plan: 'free' },
+  'enfant.missions': { label: tx('Missions du mode enfant'), plan: 'free' },
+  'jeux': { label: tx('Jeux musicaux'), plan: 'free' },
+  'bibliotheque': { label: tx('Bibliothèque et import de morceaux'), plan: 'free' },
+  'midi': { label: tx('Clavier MIDI'), plan: 'free' },
+  'instruments.synthese': { label: tx('Instruments synthétisés'), plan: 'free' },
+  'instruments.echantillons': { label: tx('Banques de sons échantillonnés'), plan: 'plus', planned: true },
+  'enregistrement': { label: tx('Enregistrement audio et vidéo'), plan: 'free' },
+  'statistiques': { label: tx('Progression et statistiques'), plan: 'free' },
 });
 
 /** La fonction est-elle utilisable ? Offre désactivée : toujours oui pour une fonction existante. */

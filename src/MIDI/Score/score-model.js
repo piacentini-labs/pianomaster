@@ -14,6 +14,7 @@
 // grille de 1/12 de noire et les voix sont estimées ; changements de clé en cours de portée non gérés ; ornements,
 // nuances, articulations et reprises absents du modèle (à venir : import MusicXML complet, document 21 § 1.5).
 
+import { tx } from '../../Core/I18n/i18n.js';
 import { spell } from '../../Piano/Notation/staff.js';
 
 export const SCORE_PPQ = 480;
@@ -182,7 +183,7 @@ export function buildScore(song) {
       const free = (v) => !lanes[v].length || lanes[v][lanes[v].length - 1].end <= t;
       const place = (v, list, end) => {
         const prev = lanes[v][lanes[v].length - 1];
-        if (prev && prev.end > t) { prev.end = t; approxReasons.add('voix tronquée'); }
+        if (prev && prev.end > t) { prev.end = t; approxReasons.add(tx('voix tronquée')); }
         lanes[v].push({ staff, voice: v + 1, tick: t, end, notes: list });
       };
       if (long.length && short.length && free(1)) {
@@ -191,7 +192,7 @@ export function buildScore(song) {
       } else if (!free(0) && free(1)) {
         place(1, g, t + min);
       } else {
-        if (long.length && short.length) approxReasons.add('accord de durées différentes');
+        if (long.length && short.length) approxReasons.add(tx('accord de durées différentes'));
         place(0, g, t + min);
       }
     }
@@ -234,8 +235,8 @@ export function buildScore(song) {
           const pieces = decompose(from - m.tick, to - from, beat);
           let t = from;
           pieces.forEach((pc, i) => {
-            if (pc.approx) approxReasons.add('durée hors grille');
-            if (pc.ticks === 40) approxReasons.add('valeur très courte (ornement ?)');
+            if (pc.approx) approxReasons.add(tx('durée hors grille'));
+            if (pc.ticks === 40) approxReasons.add(tx('valeur très courte (ornement ?)'));
             const ev = {
               id: events.length, staff: st.id, voice, measure: m.index, tick: t, ticks: pc.ticks, type: pc.type, dots: pc.dots, tuplet: pc.tuplet,
               rest: !sp, attack: Boolean(sp) && t === sp.tick, time: timeAt(t), notes: [],
@@ -315,8 +316,8 @@ export function validateScore(doc, song = null) {
   const errors = [];
   const lanes = new Map();
   for (const e of doc.events) {
-    if (valueTicks(e.type, e.dots, e.tuplet) !== e.ticks) errors.push(`événement ${e.id} : figure ${e.type}${'.'.repeat(e.dots)} ≠ ${e.ticks} ticks`);
-    for (const n of e.notes) if (spelledPitch(n) !== n.pitch) errors.push(`événement ${e.id} : orthographe incohérente pour ${n.pitch}`);
+    if (valueTicks(e.type, e.dots, e.tuplet) !== e.ticks) errors.push(tx`événement ${e.id} : figure ${e.type}${'.'.repeat(e.dots)} ≠ ${e.ticks} ticks`);
+    for (const n of e.notes) if (spelledPitch(n) !== n.pitch) errors.push(tx`événement ${e.id} : orthographe incohérente pour ${n.pitch}`);
     const key = `${e.staff}:${e.voice}:${e.measure}`;
     if (!lanes.has(key)) lanes.set(key, []);
     lanes.get(key).push(e);
@@ -326,24 +327,24 @@ export function validateScore(doc, song = null) {
     list.sort((a, b) => a.tick - b.tick);
     let pos = m.tick;
     for (const e of list) {
-      if (e.tick !== pos) errors.push(`mesure ${m.number}, portée ${key.split(':')[0]}, voix ${key.split(':')[1]} : trou ou chevauchement à ${e.tick}`);
+      if (e.tick !== pos) errors.push(tx`mesure ${m.number}, portée ${key.split(':')[0]}, voix ${key.split(':')[1]} : trou ou chevauchement à ${e.tick}`);
       pos = e.tick + e.ticks;
     }
-    if (pos !== m.endTick) errors.push(`mesure ${m.number}, voix ${key} : ${pos - m.tick} ticks au lieu de ${m.endTick - m.tick}`);
+    if (pos !== m.endTick) errors.push(tx`mesure ${m.number}, voix ${key} : ${pos - m.tick} ticks au lieu de ${m.endTick - m.tick}`);
   }
   // liaisons : chaque note liée vers l'avant retrouve la même hauteur dans l'événement suivant de sa voix
   const byLane = new Map();
   for (const e of doc.events) { const k = `${e.staff}:${e.voice}`; if (!byLane.has(k)) byLane.set(k, []); byLane.get(k).push(e); }
   for (const list of byLane.values()) {
     list.forEach((e, i) => {
-      for (const n of e.notes) if (n.tieStart && !list[i + 1]?.notes.some((x) => x.pitch === n.pitch && x.tieStop)) errors.push(`événement ${e.id} : liaison sans suite (${n.pitch})`);
+      for (const n of e.notes) if (n.tieStart && !list[i + 1]?.notes.some((x) => x.pitch === n.pitch && x.tieStop)) errors.push(tx`événement ${e.id} : liaison sans suite (${n.pitch})`);
     });
   }
   if (song) {
     const playable = (song.notes || []).filter(isPlayable);
     const counts = new Map();
     for (const e of doc.events) for (const n of e.notes) if (n.noteId != null) counts.set(n.noteId, (counts.get(n.noteId) || 0) + 1);
-    for (const n of playable) if ((counts.get(n.id) || 0) !== 1) errors.push(`note ${n.id} (${n.pitch}) : ${counts.get(n.id) || 0} attaque(s) écrite(s)`);
+    for (const n of playable) if ((counts.get(n.id) || 0) !== 1) errors.push(tx`note ${n.id} (${n.pitch}) : ${counts.get(n.id) || 0} attaque(s) écrite(s)`);
   }
   return { ok: errors.length === 0, errors };
 }

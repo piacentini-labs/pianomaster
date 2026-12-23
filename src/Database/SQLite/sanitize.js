@@ -5,8 +5,10 @@
 // Raison : une seule valeur non numérique enregistrée (ex. niveau « abc ») rendait unlockedLevel égal à NaN pour
 // toujours, et des tempos négatifs ou des notes sans durée étaient conservés tels quels.
 
+import { tx } from '../../Core/I18n/i18n.js';
+
 const invalid = (what) => {
-  const error = new Error(`Donnée invalide : ${what}.`);
+  const error = new Error(tx`Donnée invalide : ${what}.`);
   error.code = 'INVALID_DATA';
   return error;
 };
@@ -31,7 +33,7 @@ const GAME_COUNTERS = ['points', 'rounds', 'corrected', 'failed']; // additionn�
 /** Détail libre d'un résultat : objet sérialisable, compteurs numériques, taille bornée. */
 export function normalizeDetail(detail, { counters = [], maxBytes = DETAIL_MAX_BYTES } = {}) {
   if (detail == null) return null;
-  if (typeof detail !== 'object' || Array.isArray(detail)) throw invalid('détail');
+  if (typeof detail !== 'object' || Array.isArray(detail)) throw invalid(tx('détail'));
   const out = { ...detail };
   for (const k of counters) {
     if (!(k in out)) continue;
@@ -43,9 +45,9 @@ export function normalizeDetail(detail, { counters = [], maxBytes = DETAIL_MAX_B
   try {
     text = JSON.stringify(out);
   } catch {
-    throw invalid('détail');
+    throw invalid(tx('détail'));
   }
-  if (new TextEncoder().encode(text).length > maxBytes) throw invalid('détail trop volumineux');
+  if (new TextEncoder().encode(text).length > maxBytes) throw invalid(tx('détail trop volumineux'));
   return out;
 }
 
