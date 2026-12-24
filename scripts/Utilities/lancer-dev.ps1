@@ -5,20 +5,20 @@
 # 2.1 : la version précédente cherchait Electron dans node_modules (absent : le projet n'utilise pas npm) et échouait
 # toujours. Désormais :
 #   - tous les chemins sont déduits de l'emplacement de CE script (jamais du dossier courant du terminal) ;
-#   - Electron vient de l'archive officielle outils\Electron\v44.7.0 (empreinte vérifiée contre SHASUMS256.txt),
+#   - Electron vient de l'archive officielle outils\Electron\v44.13.3 (empreinte vérifiée contre SHASUMS256.txt),
 #     décompressée une seule fois dans .dev\electron-dev ; resources\app y est une jonction vers src ;
 #   - les données sont TOUJOURS isolées (par défaut .dev\essai) : vos données personnelles ne sont jamais
 #     ouvertes. Une version candidate refuse d'ailleurs elle-même d'ouvrir %APPDATA%\PianoMaster.
 param([int]$PortCDP = 0, [string]$Donnees = '')
 $ErrorActionPreference = 'Stop'
 $racine = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$zip = Join-Path $racine 'outils\Electron\v44.7.0\electron-v44.7.0-win32-x64.zip'
-$sums = Join-Path $racine 'outils\Electron\v44.7.0\SHASUMS256.txt'
+$zip = Join-Path $racine 'outils\Electron\v44.13.3\electron-v44.13.3-win32-x64.zip'
+$sums = Join-Path $racine 'outils\Electron\v44.13.3\SHASUMS256.txt'
 $dev = Join-Path $racine '.dev\electron-dev'
 $exe = Join-Path $dev 'electron.exe'
 if (-not (Test-Path $exe)) {
   if (-not (Test-Path $zip)) { throw "Archive Electron introuvable : $zip" }
-  $attendu = (Select-String -Path $sums -Pattern 'electron-v44\.7\.0-win32-x64\.zip').Line.Split(' ')[0]
+  $attendu = (Select-String -Path $sums -Pattern 'electron-v44\.13\.3-win32-x64\.zip').Line.Split(' ')[0]
   $obtenu = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
   if ($attendu -ne $obtenu) { throw "Empreinte de l'archive Electron non conforme : $obtenu (attendu $attendu)" }
   Write-Host "Décompression d'Electron (une seule fois) dans $dev"

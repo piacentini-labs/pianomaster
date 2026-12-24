@@ -13,7 +13,7 @@ import { readZip, readAr, readTar } from '../../scripts/Build/archives.mjs';
 import { reporter } from '../Automatisation/fenetre/lib-cdp.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const [versionDir, electronDir = path.join(root, 'outils/Electron/v44.7.0')] = process.argv.slice(2);
+const [versionDir, electronDir = path.join(root, 'outils/Electron/v44.13.3')] = process.argv.slice(2);
 const dir = path.join(versionDir, 'publication');
 const meta = JSON.parse(fs.readFileSync(path.join(versionDir, 'artefacts.json'), 'utf8'));
 const { version } = meta;

@@ -393,8 +393,10 @@ export class LibraryService {
   exportCsv(pieces) {
     const cols = ['title', 'composer', 'artist', 'genre', 'level', 'difficulty', 'duration', 'tempo', 'time_signature', 'key_name', 'note_count', 'chord_count', 'favorite', 'progress', 'path'];
     const esc = (v) => {
-      const s = v == null ? '' : String(v);
-      return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      let s = v == null ? '' : String(v);
+      // 2.2 : un titre venu d'un fichier MIDI (« =… », « +… », « @… ») serait exécuté comme une formule par le tableur
+      if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+      return /[";\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
     return `﻿${cols.join(';')}\n${pieces.map((p) => cols.map((c) => esc(p[c])).join(';')).join('\n')}\n`;
   }

@@ -63,7 +63,7 @@ export const DEFAULT_SETTINGS = {
 };
 
 export const CHOICES = {
-  'general.language': ['auto', ...Object.keys(LANGUAGES).filter((c) => LANGUAGES[c].available || LANGUAGES[c].trial)], // langue à l'essai : gardée, mais employée seulement dans une version « -dev » (langues.js)
+  'general.language': ['auto', ...Object.keys(LANGUAGES).filter((c) => LANGUAGES[c].available || LANGUAGES[c].trial)], // voir langues.js
   'general.noteNames': ['fr', 'en', 'both', 'none'],
   'general.octaveStyle': ['fr', 'intl'],
   'interface.density': ['comfortable', 'compact'],

@@ -8,7 +8,7 @@ Public : développeur ou contributeur.
 |---|---|---|
 | Node.js | **≥ 22** (`node:sqlite`, `node --test`) | `node --version` |
 | Git | 2.x | `git --version` |
-| Electron | **44.7.0** (archive officielle) | voir §3 |
+| Electron | **44.13.3** (archive officielle) | voir §3 |
 | PowerShell | 5.1 ou 7 (Windows uniquement) | `$PSVersionTable.PSVersion` |
 
 Aucun `npm install` n'est nécessaire : le projet n'a pas de dépendance npm.
@@ -20,10 +20,10 @@ git clone https://github.com/piacentini-labs/pianomaster.git
 cd pianomaster
 ```
 
-## 3. Electron 44.7.0
+## 3. Electron 44.13.3
 
-1. Télécharger sur <https://github.com/electron/electron/releases/tag/v44.7.0> l'archive `electron-v44.7.0-win32-x64.zip` et `SHASUMS256.txt` (version 44.7.0).
-2. Les placer dans `outils/Electron/v44.7.0/` (dossier ignoré par git).
+1. Télécharger sur <https://github.com/electron/electron/releases/tag/v44.13.3> l'archive `electron-v44.13.3-win32-x64.zip` et `SHASUMS256.txt` (version 44.13.3).
+2. Les placer dans `outils/Electron/v44.13.3/` (dossier ignoré par git).
 3. Vérifier l'empreinte : `lancer-dev.ps1` le fait automatiquement et s'arrête en cas de différence.
 
 ## 4. Lancer les sources (Windows)

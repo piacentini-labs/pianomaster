@@ -1,4 +1,4 @@
-# Inventaire des dépendances et des licences — PianoMaster 2.1.0
+# Inventaire des dépendances et des licences — PianoMaster 2.2.0-dev
 
 Document généré par `scripts/Build/inventaire.mjs`. Les textes et attributions sont dans
 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
@@ -7,8 +7,8 @@ Document généré par `scripts/Build/inventaire.mjs`. Les textes et attribution
 
 | Composant | Version | Rôle | Licence | Origine |
 |---|---|---|---|---|
-| PianoMaster | 2.1.0 | application | GPL-3.0-only | ce dépôt |
-| Electron | 44.7.0 | moteur de l'application, archive officielle non modifiée | MIT | <https://github.com/electron/electron> |
+| PianoMaster | 2.2.0-dev | application | GPL-3.0-only | ce dépôt |
+| Electron | 44.13.3 | moteur de l'application, archive officielle non modifiée | MIT | <https://github.com/electron/electron> |
 | Chromium | intégré à Electron | affichage, Web MIDI, Web Audio | BSD-3-Clause et autres licences listées dans `LICENSES.chromium.html` | <https://www.chromium.org> |
 | FFmpeg | intégré à Electron, bibliothèque séparée | codecs audio et vidéo | LGPL-2.1-or-later | <https://ffmpeg.org> |
 | Compilateurs Direct3D (`d3dcompiler_47.dll`, `dxil.dll`, `dxcompiler.dll`), Windows seulement | intégrés à Electron | affichage graphique | bibliothèques redistribuables de Microsoft, fournies telles quelles par Electron | <https://github.com/microsoft/DirectXShaderCompiler> |
@@ -19,8 +19,8 @@ Empreintes officielles des archives d'Electron utilisées :
 
 | Archive | SHA-256 |
 |---|---|
-| `electron-v44.7.0-win32-x64.zip` | `eee30dc8fa1f5ea95490e59f44e46ea68dd24c6e93d22facf70fe5c2d4c2665c` |
-| `electron-v44.7.0-linux-x64.zip` | `3ae7d5bdad61c664486c6ab61361dd084d064c8c08af8d13a687096e18ce555a` |
+| `electron-v44.13.3-win32-x64.zip` | `0f3c0bc3c1b41eece303c88aa87755c7368b3394cba0d643079a45b4d5b23ced` |
+| `electron-v44.13.3-linux-x64.zip` | `a0d99f3d753967b721265ecdd6d53ce57877604add9e63e345559a22e5d28bf2` |
 
 **Dépendances npm : aucune**, ni pour l'exécution, ni pour la construction, ni pour les tests.
 

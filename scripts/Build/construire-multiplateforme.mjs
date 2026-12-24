@@ -1,7 +1,7 @@
 // PianoMaster — Construction des distributions publiques (Node seul, sans npm), depuis Windows ou Linux.
 //
 // Usage (depuis la racine du dépôt) :
-//   node scripts/Build/construire-multiplateforme.mjs [--electron outils/Electron/v44.7.0] [--sortie <dossier>]
+//   node scripts/Build/construire-multiplateforme.mjs [--electron outils/Electron/v44.13.3] [--sortie <dossier>]
 //        [--cibles win32-x64,linux-x64] [--sans-tests]
 //   node … --essai-macos --cibles darwin-arm64,darwin-x64   paquets macOS d'ESSAI, non signés, à ne pas publier
 //
@@ -30,7 +30,7 @@ const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] :
 const flag = (k) => args.includes(k);
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'src', 'package.json'), 'utf8'));
 const version = pkg.version;
-const electronDir = path.resolve(root, opt('--electron', 'outils/Electron/v44.7.0'));
+const electronDir = path.resolve(root, opt('--electron', 'outils/Electron/v44.13.3'));
 const targets = opt('--cibles', 'win32-x64,linux-x64').split(',');
 const electronVersion = path.basename(electronDir).replace(/^v/, '');
 const out = path.resolve(root, opt('--sortie', 'distributions'));

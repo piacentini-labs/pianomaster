@@ -19,7 +19,7 @@ Les noms et logos « PianoMaster » et « Piacentini Labs » ne sont pas couvert
 
 | Composant | Rôle | Licence |
 |---|---|---|
-| Electron 44.7.0 | moteur de l'application | MIT |
+| Electron 44.13.3 | moteur de l'application | MIT |
 | Chromium | affichage, MIDI et son | BSD-3-Clause et licences de ses composants |
 | FFmpeg | codecs, bibliothèque séparée | LGPL-2.1-or-later |
 | Node.js | accès aux fichiers | MIT et licences de ses composants |

@@ -18,7 +18,7 @@ export const MISTAKES = {
   'ba-01': [tx('S\'asseoir trop près ou trop bas : les coudes doivent arriver à peu près à la hauteur du clavier, avant-bras à l\'horizontale.'), tx('Doigts tendus ou poignets cassés : gardez la main arrondie, comme posée sur une balle.')],
   'cours-01': [tx('Chercher les notes en comptant les touches blanches depuis le bord : repérez plutôt les groupes de touches noires.'), tx('Confondre « aigu » (vers la droite) et « grave » (vers la gauche).')],
   'cours-02': [tx('Confondre le groupe de deux et le groupe de trois touches noires : comptez-les, ils alternent toujours.'), tx('Oublier qu\'entre Mi–Fa et Si–Do il n\'y a pas de touche noire.')],
-  'cours-03': [tx('Croire qu\'une octave est la note voisine : c\'est la même note, huit touches blanches plus loin.'), tx('Compter la note de départ deux fois en mesurant une octave.')],
+  'cours-03': [tx('Croire qu\'une octave est la note voisine : c\'est la même note, sept touches blanches plus loin.'), tx('Compter la note de départ deux fois en mesurant une octave.')],
   'or-01': [tx('Juger « fort » comme « aigu » : la hauteur (grave / aigu) et la force (doux / fort) sont deux choses différentes.'), tx('Répondre trop vite : écoutez les deux sons jusqu\'au bout.')],
   'ba-02': [tx('Oublier d\'allumer le clavier ou de choisir « Tous les claviers » : le témoin de connexion doit passer au vert.'), tx('Entendre deux sons à la fois : coupez le son interne du clavier ou celui de PianoMaster.')],
   'ba-03': [tx('Jouer longtemps sans pause : faites des blocs courts et relâchez les mains entre deux.'), tx('Continuer malgré une douleur : une douleur n\'est jamais normale, on s\'arrête.')],

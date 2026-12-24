@@ -65,7 +65,7 @@ export default {
       if (store.get(INTRO_KEY)) { host.innerHTML = ''; return; }
       host.innerHTML = `<section class="card intro-card" style="margin-bottom:16px"><div class="intro-ico">${icon('scale', 24)}</div>
         <h2>${tx`Qu'est-ce qu'une gamme ?`}</h2>
-        <p class="lead">${tx`Une <b>gamme</b>, c'est une suite de notes jouées dans l'ordre, comme les marches d'un escalier. Elle part d'une note (la <b>tonique</b>, qui donne son nom à la gamme) et monte jusqu'à la même note, une <b>octave</b> plus haut (huit touches blanches plus loin pour Do majeur).
+        <p class="lead">${tx`Une <b>gamme</b>, c'est une suite de notes jouées dans l'ordre, comme les marches d'un escalier. Elle part d'une note (la <b>tonique</b>, qui donne son nom à la gamme) et monte jusqu'à la même note, une <b>octave</b> plus haut (sept touches blanches plus loin pour Do majeur).
         Pour commencer : choisissez <b>Do majeur</b>, écoutez-la, puis cliquez sur <b>Jouer pas à pas</b> : la touche à jouer s'allume en jaune.`}</p>
         <div class="row wrap"><button class="btn sm ghost" data-intro-ok>${icon('check', 14)}${tx`J'ai compris`}</button></div></section>`;
     }

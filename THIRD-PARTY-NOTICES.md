@@ -4,7 +4,7 @@ PianoMaster, créé et conçu par Jessy Piacentini, est publié par Piacentini L
 auteurs et gardent **leur propre licence**. Liste détaillée : `docs/inventaire-dependances.md` dans le dépôt
 <https://github.com/piacentini-labs/pianomaster>.
 
-## Electron 44.7.0
+## Electron 44.13.3
 
 Moteur de l'application, distribué sans modification (sous Windows, `electron.exe` est seulement renommé
 `PianoMaster.exe` ; sous Linux, `electron` devient `pianomaster`). Site : <https://www.electronjs.org>.
@@ -42,7 +42,7 @@ Ces composants font partie d'Electron. Leurs notices et licences complètes se t
 - **Node.js** : licence MIT et licences de ses composants. **SQLite** : domaine public.
 - **FFmpeg** : GNU LGPL version 2.1 ou ultérieure. Il s'agit d'une bibliothèque séparée (`ffmpeg.dll`,
   `libffmpeg.so`), que vous pouvez remplacer par une version compatible. Son code source et les options de construction
-  sont publiés par le projet Electron : <https://github.com/electron/electron/releases/tag/v44.7.0>.
+  sont publiés par le projet Electron : <https://github.com/electron/electron/releases/tag/v44.13.3>.
 - **Bibliothèques Direct3D** (Windows) : composants redistribuables de Microsoft, fournis par Electron.
 
 ## Noto Music

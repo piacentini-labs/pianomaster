@@ -1,5 +1,5 @@
 // PianoMaster — génère docs/inventaire-dependances.md à partir des sources (catalogue, police, Electron).
-// Usage : node scripts/Build/inventaire.mjs [--electron outils/Electron/v44.7.0]
+// Usage : node scripts/Build/inventaire.mjs [--electron outils/Electron/v44.13.3]
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +9,7 @@ import { fullCatalog } from '../../src/MIDI/Library/catalog.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const i = process.argv.indexOf('--electron');
-const electronDir = path.resolve(root, i > 0 ? process.argv[i + 1] : 'outils/Electron/v44.7.0');
+const electronDir = path.resolve(root, i > 0 ? process.argv[i + 1] : 'outils/Electron/v44.13.3');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'src/package.json'), 'utf8'));
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const sums = fs.readFileSync(path.join(electronDir, 'SHASUMS256.txt'), 'utf8').split('\n');
@@ -28,7 +28,7 @@ Document généré par \`scripts/Build/inventaire.mjs\`. Les textes et attributi
 | Composant | Version | Rôle | Licence | Origine |
 |---|---|---|---|---|
 | PianoMaster | ${pkg.version} | application | GPL-3.0-only | ce dépôt |
-| Electron | 44.7.0 | moteur de l'application, archive officielle non modifiée | MIT | <https://github.com/electron/electron> |
+| Electron | 44.13.3 | moteur de l'application, archive officielle non modifiée | MIT | <https://github.com/electron/electron> |
 | Chromium | intégré à Electron | affichage, Web MIDI, Web Audio | BSD-3-Clause et autres licences listées dans \`LICENSES.chromium.html\` | <https://www.chromium.org> |
 | FFmpeg | intégré à Electron, bibliothèque séparée | codecs audio et vidéo | LGPL-2.1-or-later | <https://ffmpeg.org> |
 | Compilateurs Direct3D (\`d3dcompiler_47.dll\`, \`dxil.dll\`, \`dxcompiler.dll\`), Windows seulement | intégrés à Electron | affichage graphique | bibliothèques redistribuables de Microsoft, fournies telles quelles par Electron | <https://github.com/microsoft/DirectXShaderCompiler> |
@@ -39,7 +39,7 @@ Empreintes officielles des archives d'Electron utilisées :
 
 | Archive | SHA-256 |
 |---|---|
-${['win32-x64', 'linux-x64'].map((t) => `| \`electron-v44.7.0-${t}.zip\` | \`${official(`electron-v44.7.0-${t}.zip`)}\` |`).join('\n')}
+${['win32-x64', 'linux-x64'].map((t) => `| \`electron-v44.13.3-${t}.zip\` | \`${official(`electron-v44.13.3-${t}.zip`)}\` |`).join('\n')}
 
 **Dépendances npm : aucune**, ni pour l'exécution, ni pour la construction, ni pour les tests.
 

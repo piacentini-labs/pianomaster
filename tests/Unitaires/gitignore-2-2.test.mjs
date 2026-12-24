@@ -39,7 +39,7 @@ for (const ignoreCase of [true, false]) {
 test('gitignore : les résultats de construction et la clé de signature restent exclus', { skip }, () => {
   const generated = [
     'distributions/2.1.0/publication/SHA256SUMS.txt', 'build/x.js',
-    'outils/Electron/v44.7.0/electron-v44.7.0-win32-x64.zip', 'outils/Installers/setup.exe', 'outils/Installers/setup.msi',
+    'outils/Electron/v44.13.3/electron-v44.13.3-win32-x64.zip', 'outils/Installers/setup.exe', 'outils/Installers/setup.msi',
     'outils/Signature/pianomaster-signature', '.env', 'cle.pem',
   ];
   assert.deepEqual(ignored(generated, true).sort(), [...generated].sort());

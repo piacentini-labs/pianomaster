@@ -720,7 +720,7 @@ function registerIpc() {
     return s;
   });
   // langue : fixée au démarrage ; en changer redémarre l'application
-  handle('app:language', () => ({ current: i18n.language, wanted: languageFor(settings.get().general.language), languages: selectableLanguages(pkg.version) }));
+  handle('app:language', () => ({ current: i18n.language, wanted: languageFor(settings.get().general.language), languages: selectableLanguages() }));
   handle('app:restart', () => { setTimeout(() => { app.relaunch(); app.quit(); }, 300); return true; });
   handle('settings:reset', (category) => settings.reset(category));
   handle('settings:export', async () => {

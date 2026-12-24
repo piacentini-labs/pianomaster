@@ -26,7 +26,7 @@ export const { dataDir, personalDir, candidate, personal: usesPersonalData, refu
 
 // langue : essais (PIANOMASTER_LANG), sinon réglage du profil actif ; fichier absent ou illisible → langue du système
 /** Langue voulue par un réglage, dans cette version. */
-export const languageFor = (setting) => resolveLanguage(setting, app.getPreferredSystemLanguages?.()[0] || app.getLocale(), availableLanguages(), selectableLanguages(pkg.version));
+export const languageFor = (setting) => resolveLanguage(setting, app.getPreferredSystemLanguages?.()[0] || app.getLocale(), availableLanguages(), selectableLanguages());
 let setting = 'auto';
 try {
   const saved = JSON.parse(fs.readFileSync(path.join(dataDir, 'settings.json'), 'utf8').replace(/^\uFEFF/, ''));

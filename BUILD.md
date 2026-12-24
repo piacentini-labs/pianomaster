@@ -6,9 +6,9 @@ dépendance npm : le script assemble les archives officielles d'Electron et le d
 ## 1. Prérequis
 
 - Node.js 22 ou plus récent et Git.
-- Archives officielles d'**Electron 44.7.0**, à placer dans `outils/Electron/v44.7.0/` (dossier ignoré par Git), depuis
-  <https://github.com/electron/electron/releases/tag/v44.7.0> :
-  `electron-v44.7.0-win32-x64.zip`, `electron-v44.7.0-linux-x64.zip` et `SHASUMS256.txt`.
+- Archives officielles d'**Electron 44.13.3**, à placer dans `outils/Electron/v44.13.3/` (dossier ignoré par Git), depuis
+  <https://github.com/electron/electron/releases/tag/v44.13.3> :
+  `electron-v44.13.3-win32-x64.zip`, `electron-v44.13.3-linux-x64.zip` et `SHASUMS256.txt`.
 
 ## 2. Construire
 
@@ -51,7 +51,7 @@ Scénarios automatiques, avec des données temporaires : voir [tests/README.md](
 Les HTML et PDF sont produits à partir de `Documentation/sources` par le moteur d'impression d'Electron :
 
 ```bash
-<electron 44.7.0> Documentation/outils/construire-manuels.cjs
+<electron 44.13.3> Documentation/outils/construire-manuels.cjs
 ```
 
 Utilisez une copie d'Electron **sans dossier `resources/app`**. Sinon Electron ignore le script et ouvre PianoMaster avec
