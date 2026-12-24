@@ -20,10 +20,12 @@ export function findExe() {
 }
 
 /** Lance PianoMaster avec un dossier de données temporaire neuf et retourne une session CDP. */
-export async function launch({ port = 9461, home = null, env = {}, keepWelcome = false } = {}) {
+export async function launch({ port = 9461, home = null, env = {}, keepWelcome = false, lang = null } = {}) {
   const dataDir = home || fs.mkdtempSync(path.join(os.tmpdir(), 'pianomaster-essai-'));
   const chosen = path.resolve(env.PIANOMASTER_HOME || dataDir).toLowerCase();
   if (process.env.APPDATA && chosen === path.join(process.env.APPDATA, 'PianoMaster').toLowerCase()) throw new Error('Refus : un essai ne peut pas employer le dossier de données personnel.');
+  // langue choisie par le réglage, comme un utilisateur : PIANOMASTER_LANG n'est lu que depuis les sources, jamais par une distribution
+  if (lang) fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify({ activeProfileId: 1, profiles: { 1: { general: { language: lang } } } }));
   const child = spawn(findExe(), [], {
     env: { ...process.env, PIANOMASTER_HOME: dataDir, PIANOMASTER_CDP_PORT: String(port), PIANOMASTER_ALLOW_REMOTE_DEBUG: '1', PIANOMASTER_MAXIMIZE: '0', ...env },
     stdio: 'ignore',

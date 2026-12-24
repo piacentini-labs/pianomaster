@@ -5,7 +5,7 @@ import { launch, reporter, sleep, removeTempData, frenchFinder } from './lib-cdp
 
 const out = process.argv[2] || null;
 const R = reporter('Leçons, lecteur et jeux en anglais');
-const cdp = await launch({ port: 9499, env: { PIANOMASTER_LANG: 'en' } });
+const cdp = await launch({ port: 9499, lang: 'en' });
 const ev = (e) => cdp.ev(e);
 const shot = async (name) => { if (out) await cdp.shot(path.join(out, `langue-${name}.png`)); };
 const { look, list } = frenchFinder(cdp);

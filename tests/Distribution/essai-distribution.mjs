@@ -104,7 +104,11 @@ try {
   // 5. déplacement (portable) puis relance
   if (portable) {
     const moved = `${root} déplacé é`;
-    fs.renameSync(root, moved);
+    // Windows peut garder le dossier occupé quelques secondes après la fermeture (antivirus, ordinateur chargé) : comme un
+    // utilisateur, on recommence ; le nombre d'essais est affiché
+    for (let n = 1; ; n++) {
+      try { fs.renameSync(root, moved); R.check('Dossier déplacé après la fermeture', true, `${n} essai(s)`); break; } catch (e) { if (n >= 15) throw e; await sleep(1000); }
+    }
     root = moved;
   }
   t = Date.now();
