@@ -55,6 +55,15 @@ if (strays.length) {
   process.exit(2);
 }
 
+if (targets.some((t) => t.startsWith('darwin-')) && !flag('--essai-macos')) {
+  console.error('Refus : macOS n\'est pas une plateforme publiée. Ajoutez --essai-macos pour un paquet d\'essai (docs/etude-macos.md).');
+  process.exit(2);
+}
+if (!fs.existsSync(path.join(electronDir, 'SHASUMS256.txt'))) {
+  console.error(`Archives d'Electron introuvables dans ${electronDir} : voir BUILD.md.`);
+  process.exit(2);
+}
+
 /** Relit une archive zip et compare chaque fichier (SHA-256) au dossier construit ; retourne le nombre de fichiers. */
 function verifyZipAgainstFolder(zipFile, prefix, folder) {
   let n = 0;
@@ -123,10 +132,6 @@ function addPortable(tree, eol) {
 }
 const crlf = (s) => Buffer.from(s.replace(/\r?\n/g, '\r\n'), 'utf8');
 
-if (targets.some((t) => t.startsWith('darwin-')) && !flag('--essai-macos')) {
-  console.error('Refus : macOS n\'est pas une plateforme publiée. Ajoutez --essai-macos pour un paquet d\'essai (docs/etude-macos.md).');
-  process.exit(2);
-}
 fs.mkdirSync(buildDir, { recursive: true });
 fs.mkdirSync(releaseDir, { recursive: true });
 const artifacts = [];
