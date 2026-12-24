@@ -1,6 +1,6 @@
 # Dépannage
 
-*Version 2.2.0-dev*
+*Version 2.2.0*
 
 ## 1. Démarrage
 

@@ -1,6 +1,6 @@
 # Version portable Linux
 
-*Version 2.2.0-dev · fichier PianoMaster-2.2.0-dev-Linux-portable.tar.gz*
+*Version 2.2.0 · fichier PianoMaster-2.2.0-Linux-portable.tar.gz*
 
 Pour Linux x86-64, sans installation. Vos données restent dans le dossier `Donnees`, à côté du programme.
 
@@ -8,8 +8,8 @@ Pour Linux x86-64, sans installation. Vos données restent dans le dossier `Donn
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
-tar xzf PianoMaster-2.2.0-dev-Linux-portable.tar.gz
-./PianoMaster-2.2.0-dev-portable/lancer-pianomaster.sh
+tar xzf PianoMaster-2.2.0-Linux-portable.tar.gz
+./PianoMaster-2.2.0-portable/lancer-pianomaster.sh
 ```
 
 Placez le dossier sur un disque au format Linux (ext4, btrfs…). Une clé en FAT ou exFAT ne conserve pas les droits d'exécution nécessaires.
@@ -19,8 +19,8 @@ Placez le dossier sur un disque au format Linux (ext4, btrfs…). Une clé en FA
 Ubuntu 24.04 et des systèmes proches limitent une fonction utilisée par le bac à sable de Chromium. Le lanceur affiche alors une commande à exécuter une seule fois :
 
 ```bash
-sudo chown root:root PianoMaster-2.2.0-dev-portable/chrome-sandbox
-sudo chmod 4755 PianoMaster-2.2.0-dev-portable/chrome-sandbox
+sudo chown root:root PianoMaster-2.2.0-portable/chrome-sandbox
+sudo chmod 4755 PianoMaster-2.2.0-portable/chrome-sandbox
 ```
 
 PianoMaster ne désactive jamais cette protection. Le [paquet .deb](06-installation-linux.md) règle ce point à l'installation. Après une copie du dossier, la commande peut être à refaire.

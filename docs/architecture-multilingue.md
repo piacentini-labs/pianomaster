@@ -1,14 +1,14 @@
 # Architecture multilingue
 
-État au 24 décembre 2026, branche `developpement` (2.2.0-dev) :
+État au 24 décembre 2026, version 2.2.0 :
 
 | Langue | État |
 |---|---|
 | Français | référence, disponible |
-| Anglais (américain) | 7 666 textes sur 7 666 traduits et contrôlés automatiquement ; **relecture humaine à faire** ; visible seulement en version `-dev`, signalé « essai » |
+| Anglais (américain) | 7 666 textes sur 7 666 traduits et contrôlés automatiquement ; revue linguistique complète faite, **sans relecture par un professeur anglophone** ; proposé dans les Paramètres, signalé « essai », jamais choisi automatiquement |
 | Néerlandais, allemand, espagnol, italien, portugais | catalogues préparés dans `traductions/`, **vides** ; langues non proposées |
 
-La version publiée, 2.1.0, est en français uniquement.
+La version 2.1.0 est en français uniquement.
 
 ## 1. Point de départ
 

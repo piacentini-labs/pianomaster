@@ -1,4 +1,4 @@
-# Installer PianoMaster 2.1.0
+# Installer PianoMaster 2.2.0
 
 Fichiers officiels : <https://github.com/piacentini-labs/pianomaster/releases/latest>
 
@@ -6,10 +6,10 @@ Fichiers officiels : <https://github.com/piacentini-labs/pianomaster/releases/la
 
 | Besoin | Fichier |
 |---|---|
-| Windows, usage habituel | `PianoMaster-2.1.0-Windows-Installation.zip` |
-| Windows, clé USB ou essai sans installation | `PianoMaster-2.1.0-Windows-portable.zip` |
-| Debian, Ubuntu et dérivées | `PianoMaster-2.1.0-Linux-installation.deb` |
-| Linux sans installation, ou sans paquets `.deb` | `PianoMaster-2.1.0-Linux-portable.tar.gz` |
+| Windows, usage habituel | `PianoMaster-2.2.0-Windows-Installation.zip` |
+| Windows, clé USB ou essai sans installation | `PianoMaster-2.2.0-Windows-portable.zip` |
+| Debian, Ubuntu et dérivées | `PianoMaster-2.2.0-Linux-installation.deb` |
+| Linux sans installation, ou sans paquets `.deb` | `PianoMaster-2.2.0-Linux-portable.tar.gz` |
 
 Processeur 64 bits (x86-64) nécessaire. Il n'existe pas de version macOS, ARM ou 32 bits.
 
@@ -30,7 +30,7 @@ Détails : [Version portable Windows](Documentation/sources/05-portable-windows.
 ## Linux, paquet .deb
 
 ```bash
-sudo apt install ./PianoMaster-2.1.0-Linux-installation.deb
+sudo apt install ./PianoMaster-2.2.0-Linux-installation.deb
 pianomaster
 ```
 
@@ -39,8 +39,8 @@ Détails : [Installation sous Linux](Documentation/sources/06-installation-linux
 ## Linux, version portable
 
 ```bash
-tar xzf PianoMaster-2.1.0-Linux-portable.tar.gz
-./PianoMaster-2.1.0-portable/lancer-pianomaster.sh
+tar xzf PianoMaster-2.2.0-Linux-portable.tar.gz
+./PianoMaster-2.2.0-portable/lancer-pianomaster.sh
 ```
 
 Détails : [Version portable Linux](Documentation/sources/07-portable-linux.md).
@@ -50,9 +50,15 @@ Détails : [Version portable Linux](Documentation/sources/07-portable-linux.md).
 Comparez l'empreinte du fichier avec `SHA256SUMS.txt`, publié avec chaque version :
 
 ```powershell
-Get-FileHash .\PianoMaster-2.1.0-Windows-Installation.zip
+Get-FileHash .\PianoMaster-2.2.0-Windows-Installation.zip
 ```
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
+
+## Mettre à jour depuis la 2.1.0
+
+Fermez PianoMaster, puis installez la nouvelle version par-dessus l'ancienne : vos données sont conservées. Pour une version
+portable, extrayez la nouvelle version ailleurs, puis copiez-y votre dossier `Donnees`. Faites d'abord une sauvegarde
+(Paramètres). La [version 2.1.0](https://github.com/piacentini-labs/pianomaster/releases/tag/v2.1.0) reste disponible.

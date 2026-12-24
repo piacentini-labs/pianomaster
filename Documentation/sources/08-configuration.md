@@ -1,6 +1,6 @@
 # Configuration
 
-*Version 2.2.0-dev*
+*Version 2.2.0*
 
 Les réglages se trouvent dans **Paramètres**. Ils sont enregistrés aussitôt, séparément pour chaque profil.
 
@@ -11,6 +11,7 @@ Les réglages se trouvent dans **Paramètres**. Ils sont enregistrés aussitôt,
 | Réglage | Où | Conseil |
 |---|---|---|
 | Notation des notes | Affichage du piano | Do Ré Mi, C D E, ou les deux |
+| Langue | Affichage du piano | français par défaut ; anglais à l'essai, après redémarrage de l'application |
 | Entendre mon clavier | Clavier MIDI et son | à désactiver si votre piano produit déjà le son |
 | Main travaillée par défaut | Apprentissage | main droite pour débuter |
 | Thème et taille des textes | Apparence et Accessibilité | selon votre confort |
@@ -20,7 +21,7 @@ Les réglages se trouvent dans **Paramètres**. Ils sont enregistrés aussitôt,
 | Rubrique | Contenu |
 |---|---|
 | Apparence | thème, couleurs, densité, animations |
-| Affichage du piano | notation, octaves, repères, doigtés, plage de notes, vitesse de défilement |
+| Affichage du piano | langue, notation, octaves, repères, doigtés, plage de notes, vitesse de défilement |
 | Clavier MIDI et son | entrée et sortie, instrument, volumes, clavier de l'ordinateur |
 | Apprentissage | mode proposé, tolérance rythmique, réaction aux erreurs, boucle intelligente, voix du professeur |
 | Coach et tempo adaptatif | seuils d'accélération et de ralentissement |

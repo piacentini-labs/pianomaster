@@ -12,7 +12,7 @@ PianoMaster est un logiciel libre d'apprentissage du piano. Il affiche les notes
 la justesse et le rythme, puis propose la leçon, l'exercice ou le morceau qui convient. Il fonctionne sans connexion
 Internet et sans compte : vos données restent sur votre ordinateur.
 
-![Version](https://img.shields.io/badge/version-2.1.0-2f6fd6) ![Licence](https://img.shields.io/badge/licence-GPL--3.0--only-2f6fd6) ![Plateformes](https://img.shields.io/badge/Windows%20%7C%20Linux-x64-2f6fd6)
+![Version](https://img.shields.io/badge/version-2.2.0-2f6fd6) ![Licence](https://img.shields.io/badge/licence-GPL--3.0--only-2f6fd6) ![Plateformes](https://img.shields.io/badge/Windows%20%7C%20Linux-x64-2f6fd6)
 
 ![Accueil de PianoMaster](Documentation/sources/images/accueil.png)
 
@@ -44,13 +44,16 @@ besoins et les objectifs, oriente les choix fonctionnels et teste personnellemen
 - **La construction** progresse depuis environ un an et demi, fonction après fonction, avec des essais à chaque étape.
 
 L'objectif est resté le même : réunir dans un seul environnement les outils qu'il juge importants pour apprendre,
-pratiquer et progresser au piano. La version 2.1.0, première version publique, est l'aboutissement de ce travail.
+pratiquer et progresser au piano. La version 2.1.0, publiée le 22 décembre 2026, a été la première version publique.
 
-## Prochaine étape : une version multilingue
+## Langues
 
-La version 2.1.0 est **en français uniquement**. La prochaine évolution importante, en préparation, sera une version
-multilingue. Le français reste la langue de référence ; langues envisagées : anglais, néerlandais, allemand, espagnol,
-italien et portugais. Aucune date n'est annoncée. Voir la [proposition d'architecture](docs/architecture-multilingue.md).
+- **Français** : langue de référence, choisie par défaut.
+- **Anglais, à l'essai** : à choisir dans Paramètres › Affichage du piano › Langue. La traduction est complète (7 666 textes) et a fait l'objet
+  d'une revue linguistique, mais aucun professeur de piano anglophone ne l'a relue. Les remarques sont bienvenues.
+- Envisagées, non disponibles : néerlandais, allemand, espagnol, italien et portugais. Aucune date n'est annoncée.
+
+Les manuels sont en français. Fonctionnement : [architecture multilingue](docs/architecture-multilingue.md).
 
 ## Télécharger
 
@@ -58,16 +61,16 @@ Fichiers sur la page **[Releases](https://github.com/piacentini-labs/pianomaster
 
 | Système | À installer | Portable (sans installation) |
 |---|---|---|
-| Windows 10 / 11, 64 bits | `PianoMaster-2.1.0-Windows-Installation.zip` | `PianoMaster-2.1.0-Windows-portable.zip` |
-| Linux x86-64 | `PianoMaster-2.1.0-Linux-installation.deb` (Debian, Ubuntu) | `PianoMaster-2.1.0-Linux-portable.tar.gz` |
+| Windows 10 / 11, 64 bits | `PianoMaster-2.2.0-Windows-Installation.zip` | `PianoMaster-2.2.0-Windows-portable.zip` |
+| Linux x86-64 | `PianoMaster-2.2.0-Linux-installation.deb` (Debian, Ubuntu) | `PianoMaster-2.2.0-Linux-portable.tar.gz` |
 
 Procédure complète : [INSTALLATION.md](INSTALLATION.md). Ce qui a été essayé, et ce qui ne l'a pas été :
-[rapport de tests](docs/rapport-de-tests-2.1.0.md).
+[rapport de tests](docs/rapport-de-tests-2.2.0.md).
 
 **Les fichiers ne sont pas signés** par un certificat d'éditeur. Vérifiez leur empreinte avec `SHA256SUMS.txt` :
 
 ```powershell
-Get-FileHash .\PianoMaster-2.1.0-Windows-portable.zip
+Get-FileHash .\PianoMaster-2.2.0-Windows-portable.zip
 ```
 
 ```bash
@@ -78,16 +81,16 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 
 | Document | PDF |
 |---|---|
-| [Présentation](Documentation/sources/01-presentation.md) | [PDF](Documentation/pdf/PianoMaster-2.1.0-Presentation.pdf) |
-| [Manuel de l'utilisateur](Documentation/sources/02-manuel-utilisateur.md) | [PDF](Documentation/pdf/PianoMaster-2.1.0-Manuel-utilisateur.pdf) |
-| [Fonctionnalités](Documentation/sources/03-fonctionnalites.md) | [PDF](Documentation/pdf/PianoMaster-2.1.0-Fonctionnalites.pdf) |
-| [Installation sous Windows](Documentation/sources/04-installation-windows.md) | [PDF](Documentation/pdf/PianoMaster-2.1.0-Installation-Windows.pdf) |
-| [Version portable Windows](Documentation/sources/05-portable-windows.md) | [PDF](Documentation/pdf/PianoMaster-2.1.0-Portable-Windows.pdf) |
-| [Installation sous Linux](Documentation/sources/06-installation-linux.md) | [PDF](Documentation/pdf/PianoMaster-2.1.0-Installation-Linux.pdf) |
-| [Version portable Linux](Documentation/sources/07-portable-linux.md) | [PDF](Documentation/pdf/PianoMaster-2.1.0-Portable-Linux.pdf) |
-| [Configuration](Documentation/sources/08-configuration.md) | [PDF](Documentation/pdf/PianoMaster-2.1.0-Configuration.pdf) |
-| [Dépannage](Documentation/sources/09-depannage.md) | [PDF](Documentation/pdf/PianoMaster-2.1.0-Depannage.pdf) |
-| [Licences et crédits](Documentation/sources/10-licences-et-credits.md) | [PDF](Documentation/pdf/PianoMaster-2.1.0-Licences-et-credits.pdf) |
+| [Présentation](Documentation/sources/01-presentation.md) | [PDF](Documentation/pdf/PianoMaster-2.2.0-Presentation.pdf) |
+| [Manuel de l'utilisateur](Documentation/sources/02-manuel-utilisateur.md) | [PDF](Documentation/pdf/PianoMaster-2.2.0-Manuel-utilisateur.pdf) |
+| [Fonctionnalités](Documentation/sources/03-fonctionnalites.md) | [PDF](Documentation/pdf/PianoMaster-2.2.0-Fonctionnalites.pdf) |
+| [Installation sous Windows](Documentation/sources/04-installation-windows.md) | [PDF](Documentation/pdf/PianoMaster-2.2.0-Installation-Windows.pdf) |
+| [Version portable Windows](Documentation/sources/05-portable-windows.md) | [PDF](Documentation/pdf/PianoMaster-2.2.0-Portable-Windows.pdf) |
+| [Installation sous Linux](Documentation/sources/06-installation-linux.md) | [PDF](Documentation/pdf/PianoMaster-2.2.0-Installation-Linux.pdf) |
+| [Version portable Linux](Documentation/sources/07-portable-linux.md) | [PDF](Documentation/pdf/PianoMaster-2.2.0-Portable-Linux.pdf) |
+| [Configuration](Documentation/sources/08-configuration.md) | [PDF](Documentation/pdf/PianoMaster-2.2.0-Configuration.pdf) |
+| [Dépannage](Documentation/sources/09-depannage.md) | [PDF](Documentation/pdf/PianoMaster-2.2.0-Depannage.pdf) |
+| [Licences et crédits](Documentation/sources/10-licences-et-credits.md) | [PDF](Documentation/pdf/PianoMaster-2.2.0-Licences-et-credits.pdf) |
 
 Pour les développeurs : [construction](BUILD.md), [guide de développement](docs/guide-developpement.md),
 [moteur pédagogique](docs/moteur-pedagogique.md), [compétences](docs/competences-et-recommandations.md),

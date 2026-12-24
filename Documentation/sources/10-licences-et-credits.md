@@ -1,6 +1,6 @@
 # Licences et crédits
 
-*Version 2.2.0-dev*
+*Version 2.2.0*
 
 ## 1. PianoMaster
 

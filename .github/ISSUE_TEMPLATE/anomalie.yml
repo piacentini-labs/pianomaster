@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: input
     id: version
-    attributes: { label: Version de PianoMaster, description: "Menu Aide, en bas de la page.", placeholder: "2.1.0" }
+    attributes: { label: Version de PianoMaster, description: "Menu Aide, en bas de la page.", placeholder: "2.2.0" }
     validations: { required: true }
   - type: dropdown
     id: distribution

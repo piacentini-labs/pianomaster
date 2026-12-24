@@ -1,4 +1,4 @@
-# Inventaire des dépendances et des licences — PianoMaster 2.2.0-dev
+# Inventaire des dépendances et des licences — PianoMaster 2.2.0
 
 Document généré par `scripts/Build/inventaire.mjs`. Les textes et attributions sont dans
 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
@@ -7,7 +7,7 @@ Document généré par `scripts/Build/inventaire.mjs`. Les textes et attribution
 
 | Composant | Version | Rôle | Licence | Origine |
 |---|---|---|---|---|
-| PianoMaster | 2.2.0-dev | application | GPL-3.0-only | ce dépôt |
+| PianoMaster | 2.2.0 | application | GPL-3.0-only | ce dépôt |
 | Electron | 44.13.3 | moteur de l'application, archive officielle non modifiée | MIT | <https://github.com/electron/electron> |
 | Chromium | intégré à Electron | affichage, Web MIDI, Web Audio | BSD-3-Clause et autres licences listées dans `LICENSES.chromium.html` | <https://www.chromium.org> |
 | FFmpeg | intégré à Electron, bibliothèque séparée | codecs audio et vidéo | LGPL-2.1-or-later | <https://ffmpeg.org> |

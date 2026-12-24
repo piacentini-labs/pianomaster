@@ -2,22 +2,26 @@
 
 Les versions suivent la [gestion sémantique](https://semver.org/lang/fr/).
 
-## À venir (2.2.0, en préparation)
+## 2.2.0 — 24 décembre 2026
 
-- Multilingue : tous les textes de l'interface et des 132 leçons passent par un catalogue. Traduction anglaise à l'essai,
-  à relire : proposée seulement dans les versions de développement. Le français ne change pas.
+- Multilingue : tous les textes de l'interface et des 132 leçons passent par un catalogue. **Anglais à l'essai**, à
+  choisir dans les Paramètres : traduction complète, revue linguistique faite, sans relecture par un professeur de piano
+  anglophone. Le français reste la langue par défaut.
+- Moteur : Electron 44.13.3, qui corrige l'avis de sécurité GHSA-jr5w-w6x2-84p9.
+- Export CSV de la bibliothèque : un titre commençant par `=`, `+`, `-` ou `@` n'est plus pris pour une formule par un
+  tableur.
 - Une version de développement (`-dev`) n'ouvre plus les données personnelles : elle a son propre dossier. Cette
   protection est contrôlée à chaque construction.
 - Fichiers abîmés : une partition MusicXML coupée ne bloque plus le logiciel ; une archive `.mxl` endommagée ou
   anormalement volumineuse donne un message clair ; un fichier MIDI aux valeurs absurdes ne remplit plus la mémoire.
-- Leçon sur les armures : l'explication de Si♭, Mi♭ indique bien Si♭ majeur.
+- Leçon sur les armures : l'explication de Si♭, Mi♭ indique bien Si♭ majeur. Octave : sept touches blanches plus loin, et
+  non huit.
 - Programme de dextérité : étapes reconnues par un identifiant, et non plus par leur titre ; les séances déjà
   enregistrées restent reconnues.
 - Construction : cible macOS d'essai, réservée aux vérifications. macOS n'est pas une plateforme prise en charge.
 - Attribution rétablie dans le logiciel et dans les crédits de ses 27 pièces et arrangements : créé et conçu par Jessy
   Piacentini, édité par Piacentini Labs.
-- Autres langues envisagées : néerlandais, allemand, espagnol, italien et portugais. La version 2.1.0 reste en français
-  uniquement.
+- Autres langues envisagées, non disponibles : néerlandais, allemand, espagnol, italien et portugais.
 
 ## 2.1.0 — 22 décembre 2026
 

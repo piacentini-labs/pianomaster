@@ -10,7 +10,7 @@ const VERSION = pkg.version;
 // version en préparation : les fichiers cités n'existent pas encore au téléchargement, chaque document le signale
 const PUBLIEE = '2.1.0';
 const PREPARATOIRE = VERSION.includes('-') ? '<aside class="enc attention">⚠ Document préparatoire : la version ' + VERSION + ' n\'est pas publiée. La seule version à télécharger est la ' + PUBLIEE + ', avec ses propres manuels.</aside>' : '';
-const DATES = {}, dateDe = (id) => DATES[id] || '23/12/2026';
+const DATES = {}, dateDe = (id) => DATES[id] || '24/12/2026';
 const SEULS = (process.env.SEULS || '').split(',').filter(Boolean), voulu = (id) => !SEULS.length || SEULS.includes(id);
 const DOCS = [
   ["01-presentation", "Présentation", "Presentation"],

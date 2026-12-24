@@ -1,6 +1,6 @@
 # Manuel de l'utilisateur
 
-*Version 2.2.0-dev*
+*Version 2.2.0*
 
 Ce manuel accompagne vos premières séances, puis décrit chaque partie du logiciel. Pour l'installation, consultez le guide de votre système.
 
@@ -83,7 +83,7 @@ Le **Programme** contient 132 leçons en 14 modules. Chaque leçon alterne une e
 
 - Les prérequis sont conseillés, jamais imposés.
 - Vous répondez en jouant, en cliquant ou au clavier.
-- La **voix du professeur** peut lire les explications si une voix française est installée sur l'ordinateur.
+- La **voix du professeur** peut lire les explications si une voix dans la langue de l'interface est installée sur l'ordinateur.
 
 **Solfège** et **Accords** ont leur propre parcours. **Gammes** présente les 12 gammes majeures et mineures avec doigtés, armure et accords. **Exercices** crée des exercices adaptés : cinq doigts, agilité, rythme, lecture, accords.
 

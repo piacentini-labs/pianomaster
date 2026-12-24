@@ -36,7 +36,7 @@ Une version existante n'est jamais remplacée : supprimez vous-même le dossier 
 ## 3. Vérifier
 
 ```bash
-node tests/Distribution/verifier-artefacts.mjs distributions/2.1.0
+node tests/Distribution/verifier-artefacts.mjs distributions/2.2.0
 ```
 
 Ce contrôle relit les fichiers construits : empreintes, exécutable Windows identique à celui d'Electron, droits sous

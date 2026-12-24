@@ -1,6 +1,6 @@
 # Version portable Windows
 
-*Version 2.2.0-dev · fichier PianoMaster-2.2.0-dev-Windows-portable.zip*
+*Version 2.2.0 · fichier PianoMaster-2.2.0-Windows-portable.zip*
 
 La version portable ne s'installe pas. Vos données restent dans le dossier `Donnees`, à côté du programme.
 

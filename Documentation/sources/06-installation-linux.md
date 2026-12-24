@@ -1,6 +1,6 @@
 # Installation sous Linux
 
-*Version 2.2.0-dev · fichier PianoMaster-2.2.0-dev-Linux-installation.deb*
+*Version 2.2.0 · fichier PianoMaster-2.2.0-Linux-installation.deb*
 
 Paquet `.deb` pour Debian, Ubuntu et distributions dérivées, processeur x86-64. Il a été essayé sous Ubuntu 24.04 (voir le [rapport de tests](https://github.com/piacentini-labs/pianomaster/blob/main/docs/rapport-de-tests-2.1.0.md)). Pour une distribution sans paquets `.deb`, utilisez la [version portable](07-portable-linux.md).
 
@@ -15,7 +15,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 ## 2. Installer
 
 ```bash
-sudo apt install ./PianoMaster-2.2.0-dev-Linux-installation.deb
+sudo apt install ./PianoMaster-2.2.0-Linux-installation.deb
 ```
 
 `apt` ajoute les bibliothèques manquantes. PianoMaster apparaît dans le menu des applications ; la commande est `pianomaster`.

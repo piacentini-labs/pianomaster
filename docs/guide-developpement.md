@@ -58,7 +58,7 @@ HOME=$(mktemp -d) node --test "tests/Unitaires/*.test.mjs"
 
 Voir [BUILD.md](../BUILD.md).
 
-La branche `developpement` porte le numéro `2.2.0-dev`. Une version `-dev` range ses données dans
+Entre deux publications, la branche `developpement` porte un numéro en `-dev`. Une version `-dev` range ses données dans
 `%APPDATA%\PianoMaster-dev` et refuse d'ouvrir le dossier personnel `%APPDATA%\PianoMaster`.
 Cette protection est contrôlée à chaque construction `-dev`, même avec `--sans-tests`, par les tests unitaires puis sur le
 programme construit (`tests/Distribution/protection-donnees.mjs`) ; un échec annule la construction.
