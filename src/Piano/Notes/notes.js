@@ -42,6 +42,8 @@ export const OCTAVE_STYLES = [
  */
 export const defaultNotation = (language) => (['en', 'nl', 'de'].includes(language) ? 'en' : 'fr');
 export const TEXT_NOTATION = defaultNotation(i18n.language);
+/** « majeur » ou « mineur » à côté d'une note : mot anglais si l'on a choisi les lettres dans une langue qui emploie Do Ré Mi. */
+export const modeName = (minor, lang = TEXT_NOTATION) => (lang === 'en' && TEXT_NOTATION !== 'en' ? (minor ? 'minor' : 'major') : minor ? tx('mineur') : tx('majeur'));
 /** Notation d'un texte d'après le réglage « Nom des notes ». */
 export const textNotation = (setting) => (!setting || setting === 'none' ? TEXT_NOTATION : setting);
 

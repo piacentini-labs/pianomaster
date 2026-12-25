@@ -5,12 +5,16 @@
 import { tx, COLON, ordinal } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, currentNotation } from './course.js';
 import { alterations, scaleSheet, MAJOR_KEYS, MINOR_KEYS } from '../../Piano/Scales/theory.js';
+import { TEXT_NOTATION, modeName } from '../../Piano/Notes/notes.js';
 
 const nameOf = (n) => { const { lang } = currentNotation(); return lang === 'en' ? n.en : lang === 'both' ? `${n.en}/${n.fr}` : n.fr; };
 const keyTitle = (sheet) => { const { lang } = currentNotation(); return lang === 'en' ? sheet.nameEn : sheet.name; };
 /** « La mineur » / « A minor » selon la notation. */
-const minorName = (n) => (currentNotation().lang === 'en' ? `${n.en} minor` : tx`${nameOf(n)} mineur`);
-const formName = (sheet, form) => (currentNotation().lang === 'en' ? `${sheet.nameEn} (${form})` : `${sheet.name} ${form === 'harmonic' ? tx('harmonique') : tx('mélodique')}`);
+const minorName = (n) => (currentNotation().lang === 'en' ? `${n.en} ${modeName(true, 'en')}` : tx`${nameOf(n)} mineur`);
+const formName = (sheet, form) => {
+  const word = form === 'harmonic' ? tx('harmonique') : tx('mélodique');
+  return currentNotation().lang === 'en' ? `${sheet.nameEn} (${TEXT_NOTATION === 'en' ? word : form})` : `${sheet.name} ${word}`;
+};
 const ORD = [1, 2, 3, 4, 5, 6, 7].map((n) => ordinal(n, { feminine: true }));
 const SHARPS_ORDER = [tx('Fa'), tx('Do'), tx('Sol'), tx('Ré'), tx('La'), tx('Mi'), tx('Si')];
 const FLATS_ORDER = [tx('Si'), tx('Mi'), tx('La'), tx('Ré'), tx('Sol'), tx('Do'), tx('Fa')];

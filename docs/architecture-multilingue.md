@@ -1,12 +1,13 @@
 # Architecture multilingue
 
-État au 24 décembre 2026, version 2.2.0 :
+État au 25 décembre 2026, version en développement 2.3.0-dev (la 2.2.0 publiée propose le français et l'anglais) :
 
 | Langue | État |
 |---|---|
 | Français | référence, disponible |
-| Anglais (américain) | 7 666 textes sur 7 666 traduits et contrôlés automatiquement ; revue linguistique complète faite, **sans relecture par un professeur anglophone** ; proposé dans les Paramètres, signalé « essai », jamais choisi automatiquement |
-| Néerlandais, allemand, espagnol, italien, portugais | catalogues préparés dans `traductions/`, **vides** ; langues non proposées |
+| Anglais (américain) | 7 668 textes sur 7 668 traduits et contrôlés automatiquement ; revue linguistique complète faite, **sans relecture par un professeur anglophone** ; proposé dans les Paramètres, signalé « essai », jamais choisi automatiquement |
+| Néerlandais | 7 668 textes sur 7 668 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne néerlandophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
+| Allemand, espagnol, italien, portugais | catalogues préparés dans `traductions/`, **vides** ; langues non proposées |
 
 La version 2.1.0 est en français uniquement.
 
@@ -76,19 +77,21 @@ langue ; un défi commencé garde ses textes.
 
 - **Allemand** : Si se dit **H**, et **B** désigne Si bémol. Il faut une notation allemande en plus des deux existantes.
 - **Italien, espagnol, portugais** : Do-Re-Mi, avec d'autres graphies que le français (*Re*, *Si*).
-- **Néerlandais** : lettres A à G, avec des altérations propres (*cis*, *bes*).
+- **Néerlandais** : lettres A à G par défaut, altérations écrites avec ♯ et ♭ (*cis*, *des* sont cités dans la leçon). En
+  Flandre, Do-Re-Mi est aussi courant : le réglage existe, mais les textes rédigés des leçons restent en lettres.
+- **Langues qui emploient les lettres** : « majeur » et « mineur » à côté d'une note suivent la langue (`modeName`, `Piano/Notes/notes.js`).
 - La leçon « Notation française et anglaise » (`cours-05`) doit être **adaptée**, pas traduite mot à mot.
 - Les titres traditionnels gardent leur nom d'origine, avec une traduction éventuelle.
 
 ## 6. Reste à faire
 
-1. Anglais : relecture complète par une personne qui enseigne le piano dans cette langue, puis `available: true`.
-2. Allemand : notation H / B à créer. Autres langues : une par une, avec la même relecture.
+1. Anglais et néerlandais : relecture complète par une personne qui enseigne le piano dans la langue, puis `available: true`.
+2. Allemand : notation H / B à créer ; noms communs à garder en majuscule (textes mis en minuscules dans le code). Autres langues : une par une, avec la même relecture.
 3. Manuels, voix du professeur et site : à traduire séparément.
 
 ## 7. Contrôles automatiques
 
-- `langue-anglaise-2-2` : 10 000 contenus comparés entre français et anglais (étapes, notes, nombre de choix, place de la
+- `langues-essai-2-2` : 10 000 contenus comparés entre le français et chaque langue à l'essai (étapes, notes, nombre de choix, place de la
   bonne réponse) ; aucun choix en double ; catalogue complet, mêmes balises et variables.
 - `langue-morceaux-2-2` : genre, tonalité et anciens défis enregistrés de la même façon dans les deux langues.
-- `tests/Automatisation/fenetre/langue-*.mjs` : application réelle en anglais, recherche de français restant.
+- `tests/Automatisation/fenetre/langue-*.mjs` : application réelle en anglais ou en néerlandais (`en`, `nl` en second paramètre), recherche de français restant.

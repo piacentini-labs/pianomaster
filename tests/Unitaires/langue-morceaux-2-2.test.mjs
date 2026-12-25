@@ -32,3 +32,12 @@ test('tonalité enregistrée : même nom dans la base en anglais et en français
   assert.equal(fr[0][2], 'Ré majeur');
   assert.deepEqual([en[1], fr[1]], ['Re', 'Ré']);
 });
+
+test('néerlandais : fiche et tonalité affichées dans la langue, base inchangée', () => {
+  const code = `import { shownPiece } from './src/Core/Services/shown-piece.js'; import { storedKeyName, keyName } from './src/Piano/Scales/scales.js'; import { modeName } from './src/Piano/Notes/notes.js';
+    const s = shownPiece({ title: 'Ma valse', genre: 'Classique', key_name: 'Ré majeur', source: 'import' });
+    console.log(JSON.stringify([s.title, s.genre, s.genre_id, s.key_name, storedKeyName(9, true), keyName(9, true, 'fr'), modeName(true, 'en')]));`;
+  const inLang = (lang) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, PIANOMASTER_LANG: lang, NODE_OPTIONS: '' }, encoding: 'utf8' }));
+  assert.deepEqual(inLang('nl'), ['Ma valse', 'Klassiek', 'Classique', 'D majeur', 'La mineur', 'La mineur', 'mineur']);
+  assert.deepEqual(inLang('fr').slice(3), ['Ré majeur', 'La mineur', 'La mineur', 'minor'], 'français inchangé');
+});

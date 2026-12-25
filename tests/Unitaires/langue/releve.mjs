@@ -1,4 +1,4 @@
-// Relevé des contenus générés dans la langue de PIANOMASTER_LANG (lancé par langue-anglaise-2-2.test.mjs, un processus
+// Relevé des contenus générés dans la langue de PIANOMASTER_LANG (lancé par langues-essai-2-2.test.mjs, un processus
 // par langue : la langue est fixée au chargement). Structure (indépendante de la langue) et textes affichés.
 import fs from 'node:fs';
 import { COURSES } from '../../../src/Learning/Course/registry.js';

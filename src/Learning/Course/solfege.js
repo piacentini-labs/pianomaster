@@ -177,7 +177,7 @@ function keyboardSteps(r) {
   const k = pick(r, [48, 50, 52, 53, 55, 65, 67, 69, 71, 72]);
   const best = clefFor(k) === 'treble' ? tx('La clé de sol') : tx('La clé de fa');
   out.push(quiz(tx('Quelle clé convient le mieux pour écrire la touche marquée ?'), [tx('La clé de sol'), tx('La clé de fa')], best,
-    tx`${capital(noteLabel(k, true))} est ${k > 60 ? tx('au-dessus') : tx('au-dessous')} du Do central : ${best.toLowerCase()}.`, { show: [k], keepOrder: true }));
+    tx`${capital(noteLabel(k, true))} est ${k > 60 ? tx('au-dessus') : tx('au-dessous')} du Do central : ${best[0].toLowerCase() + best.slice(1)}.`, { show: [k], keepOrder: true }));
   // portée → touche, autour du Do central, dans les deux clés (lignes supplémentaires)
   const AROUND = [[57, 'treble'], [59, 'treble'], [60, 'treble'], [62, 'treble'], [59, 'bass'], [60, 'bass'], [62, 'bass'], [64, 'bass']];
   for (const [p, clef] of shuffle(r, AROUND).slice(0, 4)) out.push(exactStep(p, tx`Jouez la note écrite en ${CLEF_NAME[clef]} (à la bonne octave).`, { staff: one(p, clef) }));

@@ -75,7 +75,7 @@ export default {
             ['clock', formatDuration(summary.totalTime), tx('Temps de pratique total')],
             ['music', `${summary.sessionCount}`, tx`Séances · ${summary.pieceCount} morceau(x) travaillé(s)`],
             ['target', perf.recent != null ? `${Math.round(perf.recent)}${PERCENT}` : '—', tx`Précision récente (${perf.recentCount} dernières séances) · historique ${perf.lifetime != null ? `${Math.round(perf.lifetime)}${PERCENT}` : '—'}`],
-            ['flame', `${summary.bestStreak} j`, tx`Meilleure série · actuelle ${summary.streak} j`],
+            ['flame', tx`${summary.bestStreak} j`, tx`Meilleure série · actuelle ${summary.streak} j`],
           ].map(([ic, v, l]) => `<div class="card stat-card"><span class="stat-ic">${icon(ic, 22)}</span><div class="stat"><span class="v">${v}</span><span class="l">${l}</span></div></div>`).join('')}
         </div>
         <div class="row" style="margin-bottom:12px"><div class="seg" data-range>${[7, 30, 90].map((r) => `<button data-r="${r}" class="${r === range ? 'on' : ''}">${tx`${r} jours`}</button>`).join('')}</div><span class="spacer"></span><span class="muted">${tx`Vitesse maximale atteinte : <strong>${Math.round((summary.maxSpeed || 0) * 100)} %</strong>`}</span></div>

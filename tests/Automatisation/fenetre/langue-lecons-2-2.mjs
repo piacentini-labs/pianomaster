@@ -1,14 +1,15 @@
-// 2.2 — anglais (à l'essai) dans l'application réelle : leçons (réponses justes et fausses), lecteur, bibliothèque et jeux, sans français restant
-// Lancement : node tests/Automatisation/fenetre/langue-lecons-2-2.mjs [dossier-captures]
+// 2.2, 2.3 — anglais ou néerlandais (à l'essai) dans l'application réelle : leçons (réponses justes et fausses), lecteur, bibliothèque et jeux, sans français restant
+// Lancement : node tests/Automatisation/fenetre/langue-lecons-2-2.mjs [dossier-captures] [en|nl]
 import path from 'node:path';
 import { launch, reporter, sleep, removeTempData, frenchFinder } from './lib-cdp.mjs';
 
 const out = process.argv[2] || null;
-const R = reporter('Leçons, lecteur et jeux en anglais');
-const cdp = await launch({ port: 9499, lang: 'en' });
+const lang = process.argv[3] || 'en';
+const R = reporter(`Leçons, lecteur et jeux : langue ${lang}`);
+const cdp = await launch({ port: lang === 'en' ? 9499 : 9519, lang });
 const ev = (e) => cdp.ev(e);
-const shot = async (name) => { if (out) await cdp.shot(path.join(out, `langue-${name}.png`)); };
-const { look, list } = frenchFinder(cdp);
+const shot = async (name) => { if (out) await cdp.shot(path.join(out, `langue-${lang}-${name}.png`)); };
+const { look, list } = frenchFinder(cdp, lang);
 
 try {
   await cdp.waitFor('window.pianomaster.pieces.length > 0', 15000);
@@ -36,7 +37,7 @@ try {
   // fiche d'un morceau, catalogue
   await ev("window.pianomaster.navigate('library')");
   await sleep(400);
-  R.check('Bibliothèque : titres et genres du catalogue en anglais', await ev("window.pianomaster.pieces.some((p) => p.genre === 'Classical' && p.genre_id === 'Classique')"));
+  R.check('Bibliothèque : titres et genres du catalogue traduits', await ev(`window.pianomaster.pieces.some((p) => p.genre === '${{ en: 'Classical', nl: 'Klassiek' }[lang]}' && p.genre_id === 'Classique')`));
   for (const g of ['detective', 'puzzle', 'oreille', 'intervalles']) {
     await ev(`window.pianomaster.navigate('games', { game: '${g}' })`);
     await look(`jeu ${g}`);

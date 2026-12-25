@@ -4,12 +4,12 @@
 // négative = silence. Les rythmes sont tirés de banques vérifiées (chaque mesure fait exactement le bon nombre de
 // temps : contrôlé par les tests), ce qui fournit des variantes pour chaque leçon.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { i18n, tx } from '../../Core/I18n/i18n.js';
 import { quiz, shuffle, pick, choicesWith } from './course.js';
 
 const tap = (pattern, bpm, prompt, extra = {}) => ({ type: 'rhythm', pattern, bpm, prompt, ...extra });
 const T = 1 / 3; // croche de triolet
-const beatsText = (b) => ({ 0.25: tx('¼ de temps'), 0.5: tx('½ temps'), 0.75: tx('¾ de temps'), 1: tx('1 temps'), 1.5: tx('1 temps ½'), 2: tx('2 temps'), 3: tx('3 temps'), 4: tx('4 temps') }[b] || tx`${b} temps`);
+const beatsText = (b) => ({ 0.25: tx('¼ de temps'), 0.5: tx('½ temps'), 0.75: tx('¾ de temps'), 1: tx('1 temps'), 1.5: tx('1 temps ½'), 2: tx('2 temps'), 3: tx('3 temps'), 4: tx('4 temps') }[b] || tx`${b.toLocaleString(i18n.locale)} temps`);
 
 /** Banques de mesures (4 temps sauf indication), par notion. */
 export const RHYTHM_BANKS = {

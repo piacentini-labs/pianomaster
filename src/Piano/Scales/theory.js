@@ -3,7 +3,7 @@
 // accords sur les degrés, renversements, noms latins et anglo-saxons.
 
 import { tx, txc } from '../../Core/I18n/i18n.js';
-import { TEXT_NOTATION } from '../Notes/notes.js';
+import { TEXT_NOTATION, modeName } from '../Notes/notes.js';
 import { scaleFingering, arpeggioFingering, FINGERING_SOURCE } from './scales.js';
 
 const LETTERS_FR = ['Do', txc('solfège', 'Ré'), 'Mi', 'Fa', 'Sol', 'La', 'Si'];
@@ -108,7 +108,7 @@ export function scaleSheet(letter, acc, type = 'major') {
     id: `${letter}${acc}-${type}`,
     tonicPc,
     name: `${spell(letter, acc, TEXT_NOTATION)} ${minor ? tx('mineur') : tx('majeur')}`,
-    nameEn: `${spell(letter, acc, 'en')} ${minor ? 'minor' : 'major'}`,
+    nameEn: `${spell(letter, acc, 'en')} ${modeName(minor, 'en')}`,
     type,
     typeLabel: SCALE_TYPES[type].label,
     notes,

@@ -7664,5 +7664,7 @@
  "The Mutopia Project, https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=676 (Mutopia-2007/02/11-676) — gravure LilyPond de Philippe Hézaine d'après : Peters ; récupéré le 12/10/2026.": "The Mutopia Project, https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=676 (Mutopia-2007/02/11-676) — LilyPond engraving by Philippe Hézaine, after: Peters; retrieved on October 12, 2026.",
  "Tonalité de Mi mineur": "Key of E minor",
  "Néo-classique": "Neoclassical",
- "Ragtime": "Ragtime"
+ "Ragtime": "Ragtime",
+ "{0} j": "{0} d",
+ "{0} Ko": "{0} KB"
 }

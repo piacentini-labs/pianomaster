@@ -1,14 +1,15 @@
-// 2.2 — anglais (à l'essai) dans l'application réelle : toutes les pages et tous les réglages, sans français restant (textes, infobulles, noms accessibles)
-// Lancement : node tests/Automatisation/fenetre/langue-pages-2-2.mjs [dossier-captures]
+// 2.2, 2.3 — anglais ou néerlandais (à l'essai) dans l'application réelle : toutes les pages et tous les réglages, sans français restant (textes, infobulles, noms accessibles)
+// Lancement : node tests/Automatisation/fenetre/langue-pages-2-2.mjs [dossier-captures] [en|nl]
 import path from 'node:path';
 import { launch, reporter, sleep, removeTempData, frenchFinder } from './lib-cdp.mjs';
 
 const out = process.argv[2] || null;
-const R = reporter('Pages en anglais');
-const cdp = await launch({ port: 9498, lang: 'en' });
+const lang = process.argv[3] || 'en';
+const R = reporter(`Pages : langue ${lang}`);
+const cdp = await launch({ port: lang === 'en' ? 9498 : 9518, lang });
 const ev = (e) => cdp.ev(e);
-const shot = async (name) => { if (out) await cdp.shot(path.join(out, `langue-${name}.png`)); };
-const { look, list } = frenchFinder(cdp);
+const shot = async (name) => { if (out) await cdp.shot(path.join(out, `langue-${lang}-${name}.png`)); };
+const { look, list } = frenchFinder(cdp, lang);
 
 try {
   await cdp.waitFor('window.pianomaster.pieces.length > 0', 15000);
@@ -16,7 +17,7 @@ try {
     await ev(`window.pianomaster.navigate('${route}')`);
     await sleep(300);
     const n = await ev("document.getElementById('view').innerText.length");
-    R.check(`Page « ${route} » affichée en anglais`, n > 40, `${n} caractères`);
+    R.check(`Page « ${route} » affichée`, n > 40, `${n} caractères`);
     await look(route);
     await shot(route);
   }

@@ -7,6 +7,7 @@
 | Point | État | Ce qu'il faut |
 |---|---|---|
 | Anglais | à l'essai, revue linguistique faite | relecture par une personne qui enseigne le piano en anglais, puis `available: true` |
+| Néerlandais | à l'essai dans la version en développement, pas dans la 2.2.0 | relecture par une personne qui enseigne le piano en néerlandais |
 | Clavier MIDI | essais simulés seulement | essai avec un vrai clavier : branchement, débranchement, vélocité, latence |
 | Linux | construction et essais dans WSL | essai sur un ordinateur, installation et version portable |
 | macOS | paquet d'essai, non annoncé | essai sur un vrai Mac ([étude](etude-macos.md)) |
@@ -15,7 +16,7 @@
 
 1. **Allemand** : créer d'abord la notation H / B (Si = H, Si bémol = B), avec ses tests ; elle touche les notes, les
    gammes, les accords, la partition et la voix. Traduire ensuite.
-2. **Espagnol, italien, portugais, néerlandais** : une langue à la fois, dans l'ordre où un relecteur est disponible.
+2. **Espagnol, italien, portugais** : une langue à la fois, dans l'ordre où un relecteur est disponible.
 3. **Manuels dans les autres langues**, après la relecture de l'interface.
 
 Une langue non relue par un professeur reste signalée « à l'essai » ; une plateforme n'est annoncée qu'une fois essayée.

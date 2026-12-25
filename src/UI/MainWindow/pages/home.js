@@ -131,7 +131,7 @@ export default {
       <div class="grid g-4 adult-only" style="margin-bottom:20px">
         ${[
           ['clock', formatDuration(summary.todaySeconds), tx('Temps aujourd\'hui')],
-          ['flame', `${summary.streak} j`, tx`Série (record ${summary.bestStreak} j)`],
+          ['flame', tx`${summary.streak} j`, tx`Série (record ${summary.bestStreak} j)`],
           ['target', summary.performance?.recent != null ? `${Math.round(summary.performance.recent)}${PERCENT}` : '—', tx('Précision récente (10 dernières séances)')],
           ['trophy', `${summary.masteredPieces}`, tx`Morceaux maîtrisés · ${doneLessons} leçon${doneLessons > 1 ? 's' : ''}`],
         ].map(([ic, v, l]) => `<div class="card stat-card"><span class="stat-ic">${icon(ic, 22)}</span><div class="stat"><span class="v">${v}</span><span class="l">${l}</span></div></div>`).join('')}

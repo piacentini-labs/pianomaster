@@ -2,7 +2,7 @@
 // Gammes, tonalités, armures et doigtés standards (uniquement lorsqu'ils sont pédagogiquement établis).
 
 import { tx } from '../../Core/I18n/i18n.js';
-import { pitchClassName, storedPitchName, TEXT_NOTATION } from '../Notes/notes.js';
+import { pitchClassName, storedPitchName, TEXT_NOTATION, modeName } from '../Notes/notes.js';
 
 export const SCALES = {
   major: { label: tx('Majeure'), intervals: [0, 2, 4, 5, 7, 9, 11] },
@@ -40,8 +40,7 @@ export function usesFlats(pc, minor = false) {
 export function keyName(pc, minor = false, lang = TEXT_NOTATION) {
   const flats = usesFlats(pc, minor);
   const name = pitchClassName(pc, { lang, flats });
-  if (lang === 'en') return `${name} ${minor ? 'minor' : 'major'}`;
-  return `${name} ${minor ? tx('mineur') : tx('majeur')}`;
+  return `${name} ${modeName(minor, lang)}`;
 }
 
 /** Nom de tonalité enregistré dans la base : toujours en solfège français (traduit à l'affichage, shown-piece.js). */

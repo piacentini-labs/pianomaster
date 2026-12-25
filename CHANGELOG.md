@@ -2,6 +2,14 @@
 
 Les versions suivent la [gestion sémantique](https://semver.org/lang/fr/).
 
+## 2.3.0 — en développement, non publiée
+
+- **Néerlandais à l'essai**, à choisir dans les Paramètres : traduction complète, sans relecture par une personne
+  néerlandophone.
+- Anglais : deux mots restés en français corrigés, dans la leçon sur la forme des morceaux (« puis ») et dans la durée des
+  séries de l'accueil et des statistiques (« j »).
+- Durées de notes : « 2,5 temps » au lieu de « 2.5 temps » en français et en néerlandais.
+
 ## 2.2.0 — 24 décembre 2026
 
 - Multilingue : tous les textes de l'interface et des 132 leçons passent par un catalogue. **Anglais à l'essai**, à

@@ -182,8 +182,8 @@ export const SYMBOLS_COURSE = [
         quiz(tx('Un rondo fait alterner…'), [tx('un refrain qui revient et des couplets différents'), tx('deux tempos'), tx('deux mains'), tx('deux nuances')], tx('un refrain qui revient et des couplets différents'), tx('Forme ABACA… : le refrain A revient entre les couplets.')),
         quiz(tx('Écoutez ces deux phrases : sont-elles identiques ?'), [tx('Identiques'), tx('Différentes')], same ? tx('Identiques') : tx('Différentes'),
           same ? tx('Les deux phrases ont les mêmes notes.') : tx('Une seule note change, la troisième : écoutez le milieu de la phrase.'), { listen: [...a, null, ...(same ? a : nearPhrase(a))], melodic: true }),
-        quiz(tx('Écoutez : quelle est la forme de ce passage ?'), Object.keys(FORMS), f1, tx`Forme ${f1} : ${FORMS[f1].join(' puis ')}. Repérez si la première phrase revient.`, { listen: formNotes(f1, a, b), melodic: true }),
-        quiz(tx('Et celui-ci ?'), Object.keys(FORMS), f2, tx`Forme ${f2} : ${FORMS[f2].join(' puis ')}.`, { listen: formNotes(f2, b, c), melodic: true }),
+        quiz(tx('Écoutez : quelle est la forme de ce passage ?'), Object.keys(FORMS), f1, tx`Forme ${f1} : ${FORMS[f1].join(` ${tx('puis')} `)}. Repérez si la première phrase revient.`, { listen: formNotes(f1, a, b), melodic: true }),
+        quiz(tx('Et celui-ci ?'), Object.keys(FORMS), f2, tx`Forme ${f2} : ${FORMS[f2].join(` ${tx('puis')} `)}.`, { listen: formNotes(f2, b, c), melodic: true }),
         { type: 'seq', notes: a, listen: a, melodic: true, show: [a[0]], prompt: tx('Rejouez de mémoire la phrase A (sa première note est marquée).') },
       ];
     },

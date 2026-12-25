@@ -5,7 +5,7 @@ import { i18n, tx, COLON } from '../../Core/I18n/i18n.js';
 import { esc, modal, toast } from './ui.js';
 
 const ok = (cond) => `<span class="chip ${cond ? 'on' : 'bad'}">${cond ? tx('OK') : tx('À vérifier')}</span>`;
-const ko = (n) => `${(n / 1024).toFixed(0)} Ko`;
+const ko = (n) => tx`${(n / 1024).toFixed(0)} Ko`;
 
 export async function diagnosticDialog(ctx) {
   const d = await ctx.api('diag:run');

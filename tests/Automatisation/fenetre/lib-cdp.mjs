@@ -148,22 +148,25 @@ export function reporter(title) {
   };
 }
 
+// néerlandais : lettres accentuées de son orthographe (één, coördinatie, 20 à 30), puis mots français qui n'y existent pas
+const DUTCH = /(?<!\p{L})[eé]én\p{L}*|\p{L}*[ëïöü]\p{L}*|(?<!\p{L})(?:vóór|dé|hé|crème)(?!\p{L})|\d à (?=\d)|Row, Row, Row Your Boat|Le Pianiste virtuose/giu;
+const FRENCH_IN_DUTCH = /[éèêàùçœôîûâ«»]|\d %| [:;!?](?= |$)|\b(?:le|une|est|et|avec|pour|dans|sur|aux?|vous|votre|vos|notes? (?:juste|jouée)s?|noire|blanche|croche|gauche|droite|deux|trois|quatre|jouer|jouez|aucune?|oui|leçons?|morceaux?|exercices|réglages?|mesures?|doigts?|semaine|jours?|défi|sans|toutes|major|minor|the|with|your|and)\b/i;
 /** Recherche de français restant quand l'application est dans une autre langue (2.2) : `look(page)` puis `list()`. */
-export function frenchFinder(cdp) {
+export function frenchFinder(cdp, lang = 'en') {
   // textes affichés par la page : contenu, infobulles, noms accessibles, champs ; une ligne par texte
   const COLLECT = `(() => { const s = new Set(); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) { const p = w.currentNode.parentElement; if (p && !['SCRIPT', 'STYLE'].includes(p.tagName)) s.add(w.currentNode.textContent.replace(/\\s+/g, ' ').trim()); }
     for (const e of document.querySelectorAll('[title],[aria-label],[placeholder],[alt]')) for (const a of ['title', 'aria-label', 'placeholder', 'alt']) if (e.getAttribute(a)) s.add(e.getAttribute(a).replace(/\\s+/g, ' ').trim());
     return [...s].filter(Boolean); })()`;
   // mots français sans équivalent anglais de même graphie, lettres accentuées et ponctuation française
-  const FRENCH = /[éèêàùçœôîûâ«»]|\d %| [:;!?](?= |$)|\b(?:le|les|des|une|est|et|avec|pour|dans|sur|du|aux?|ou|vous|votre|vos|pas|plus|notes? (?:juste|jouée)s?|noire|blanche|croche|gauche|droite|deux|trois|quatre|majeur|mineur|jouer|jouez|aucune?|oui|leçons?|morceaux?|niveau|exercices|réglages?|mesures?|doigts?|temps|semaine|jours?|défi|sans|tous|toutes)\b/i;
+  const FRENCH = lang === 'nl' ? FRENCH_IN_DUTCH : /[éèêàùçœôîûâ«»]|\d %| [:;!?](?= |$)|\b(?:le|les|des|une|est|et|avec|pour|dans|sur|du|aux?|ou|vous|votre|vos|pas|plus|notes? (?:juste|jouée)s?|noire|blanche|croche|gauche|droite|deux|trois|quatre|majeur|mineur|jouer|jouez|aucune?|oui|leçons?|morceaux?|niveau|exercices|réglages?|mesures?|doigts?|temps|semaine|jours?|défi|sans|tous|toutes)\b/i;
   // noms propres, titres d'œuvres, noms de langues et chemins de fichiers : ils restent tels quels
   const KEEP = /Français|Do-Ré-Mi|Do, Ré|Solf[eè]ge|Frère Jacques|Au clair de la lune|À la claire|Élise|Étude|Études|Fauré|Jacques|Für|Für Elise|Hézaine|Bas Wassink|[A-Z]:\\|\.mid\b|https?:|FranceMusique/;
   const left = new Map();
   return {
     async look(where) {
       await sleep(300);
-      for (const s of await cdp.ev(COLLECT)) if (FRENCH.test(s) && !KEEP.test(s) && !left.has(s)) left.set(s, where);
+      for (const s of await cdp.ev(COLLECT)) if (FRENCH.test(lang === 'nl' ? s.replace(DUTCH, 'x') : s) && !KEEP.test(s) && !left.has(s)) left.set(s, where);
     },
     list: () => [...left].map(([s, w]) => `${w} : ${s.slice(0, 150)}`),
   };

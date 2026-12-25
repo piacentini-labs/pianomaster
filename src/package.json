@@ -1,7 +1,7 @@
 {
   "name": "pianomaster",
   "productName": "PianoMaster",
-  "version": "2.2.0",
+  "version": "2.3.0-dev",
   "description": "PianoMaster — logiciel libre d'apprentissage du piano assisté par MIDI, créé et conçu par Jessy Piacentini, édité par Piacentini Labs.",
   "author": "Jessy Piacentini",
   "copyright": "© 2026 Piacentini Labs",
