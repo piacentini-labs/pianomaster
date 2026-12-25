@@ -41,3 +41,17 @@ test('néerlandais : fiche et tonalité affichées dans la langue, base inchang�
   assert.deepEqual(inLang('nl'), ['Ma valse', 'Klassiek', 'Classique', 'D majeur', 'La mineur', 'La mineur', 'mineur']);
   assert.deepEqual(inLang('fr').slice(3), ['Ré majeur', 'La mineur', 'La mineur', 'minor'], 'français inchangé');
 });
+
+test('allemand : H et B, Dur et Moll, base inchangée', () => {
+  const code = `import { shownPiece } from './src/Core/Services/shown-piece.js'; import { storedKeyName, keyName } from './src/Piano/Scales/scales.js'; import { pitchClassName, noteName } from './src/Piano/Notes/notes.js'; import { termsIn } from './src/Learning/Glossary/glossary.js'; import { sentences } from './src/Learning/Course/slides.js';
+    const s = shownPiece({ title: 'Mein Walzer', genre: 'Classique', key_name: 'Si♭ majeur', source: 'import' });
+    console.log(JSON.stringify([[s.title, s.genre, s.genre_id, s.key_name], [storedKeyName(9, true), keyName(9, true), keyName(10, false)], [11, 10, 1].map((n) => pitchClassName(n)), [10, 1, 3, 8].map((n) => pitchClassName(n, { flats: true })), noteName(71), termsIn('Das Kreuz erhöht eine Note um einen Halbton.'), sentences('Die 7. Note ist erhöht. Sie heißt Leitton.')]));`;
+  const [piece, keys, sharps, flats, h4, terms, two] = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, PIANOMASTER_LANG: 'de', NODE_OPTIONS: '' }, encoding: 'utf8' }));
+  assert.deepEqual(piece, ['Mein Walzer', 'Klassik', 'Classique', 'B-Dur']);
+  assert.deepEqual(keys, ['La mineur', 'a-Moll', 'B-Dur']);
+  assert.deepEqual(sharps, ['H', 'Ais', 'Cis']);
+  assert.deepEqual(flats, ['B', 'Des', 'Es', 'As']);
+  assert.equal(h4, 'H4');
+  assert.deepEqual(terms, ['diese', 'demi-ton']);
+  assert.deepEqual(two, ['Die 7. Note ist erhöht.', 'Sie heißt Leitton.']);
+});

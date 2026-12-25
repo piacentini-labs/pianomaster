@@ -2,7 +2,7 @@
 // correction pédagogique (correction.js).
 // Entrées acceptées : clavier MIDI, clavier d'ordinateur, souris / toucher sur le petit clavier.
 
-import { tx } from '../../../Core/I18n/i18n.js';
+import { tx, lower } from '../../../Core/I18n/i18n.js';
 import { shownCatalogEntry } from '../../../Core/Services/shown-piece.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
@@ -383,7 +383,7 @@ export default {
       $('[data-step]').innerHTML = `<div class="row" style="gap:14px"><span class="stat-ic">${icon(passed ? 'trophy' : 'refresh', 22)}</span><div class="grow"><div class="step-q">${passed ? tx('Leçon validée !') : tx('Pas encore tout à fait…')}</div>
         <div class="muted">${tx`${Math.round(score * 100)} % d'étapes réussies du premier coup, sans indice (objectif ${Math.round(current.pass * 100)} %).`}</div></div></div>
         <div class="row wrap" style="gap:6px">${Object.entries(sum).filter(([, n]) => n).map(([k, n]) => `<span class="chip ${k === 'immediate' ? 'on' : k === 'failed' ? 'bad' : k === 'skipped' ? '' : 'warn'}">${n} ${esc(OUTCOMES[k].short)}</span>`).join('')}</div>
-        ${failed.length ? `<div>${tx`<strong>À revoir :</strong>`}<ul class="muted" style="margin:6px 0">${failed.map((x) => `<li>${esc(x.st.prompt)} — ${esc(OUTCOMES[outcomeOf(x.r)].label.toLowerCase())}${x.r.errors ? ` ${tx`(${x.r.errors} erreur${x.r.errors > 1 ? 's' : ''})`}` : ''}</li>`).join('')}</ul></div>` : ''}
+        ${failed.length ? `<div>${tx`<strong>À revoir :</strong>`}<ul class="muted" style="margin:6px 0">${failed.map((x) => `<li>${esc(x.st.prompt)} — ${esc(lower(OUTCOMES[outcomeOf(x.r)].label))}${x.r.errors ? ` ${tx`(${x.r.errors} erreur${x.r.errors > 1 ? 's' : ''})`}` : ''}</li>`).join('')}</ul></div>` : ''}
         ${!passed && remediationLessons(current.id, progress).length ? `<div data-remediate>${tx`<strong>Pour consolider :</strong>`} <span class="muted">${tx`ces leçons préparent celle-ci et ne sont pas encore validées.`}</span><div class="row wrap" style="gap:6px;margin-top:6px">${remediationLessons(current.id, progress).map((pid) => `<button class="btn sm" data-prereq="${pid}">${icon('book', 13)}${esc(findLesson(pid)?.lesson.title || pid)}</button>`).join('')}</div></div>` : ''}
         <div class="row wrap"><button class="btn ${passed ? '' : 'primary'}" data-a="restart">${icon('restart', 15)}${tx`Recommencer (nouvelles questions)`}</button>
         ${current.practice.length ? `<button class="btn ${passed ? 'primary' : ''}" data-practice="0">${icon('dumbbell', 15)}${tx`Exercice pratique`}</button>` : ''}

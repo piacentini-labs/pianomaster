@@ -8,7 +8,7 @@ import { esc, toast, switchHtml } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
 import { INSTRUMENTS, FAMILIES } from '../../../MIDI/Player/synth.js';
 import { MIDI_HELP, computerKeyToPitch } from '../../../MIDI/Devices/devices.js';
-import { noteName, keyboardNotation } from '../../../Piano/Notes/notes.js';
+import { noteName, keyboardNotation, LETTER_NOTATION } from '../../../Piano/Notes/notes.js';
 import { detectChord } from '../../../Piano/Chords/chords.js';
 import { DEFAULT_SETTINGS } from '../../../Core/Configuration/defaults.js';
 
@@ -169,7 +169,7 @@ export default {
     // ——— Messages en direct ———
     const live = (e) => {
       const nameFr = noteName(e.pitch, { lang: 'fr', octaveStyle: s().general.octaveStyle });
-      const nameEn = noteName(e.pitch, { lang: 'en', octaveStyle: 'intl' });
+      const nameEn = noteName(e.pitch, { lang: LETTER_NOTATION, octaveStyle: 'intl' });
       const oct = s().general.octaveStyle === 'fr' ? Math.floor(e.pitch / 12) - 2 : Math.floor(e.pitch / 12) - 1;
       $('[data-live]').innerHTML = `<div class="big-note">${esc(nameFr)} <span class="muted" style="font-size:.5em">(${esc(nameEn)})</span></div>
         <div class="kv" style="margin-top:8px"><div><span>${tx`Octave`}</span><strong>${oct}</strong></div><div><span>${tx`Numéro MIDI`}</span><strong>${e.pitch}</strong></div>

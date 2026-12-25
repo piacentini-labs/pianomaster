@@ -1,4 +1,4 @@
-// 2.2, 2.3 — anglais puis néerlandais (à l'essai) dans l'application réelle : choix dans les paramètres, redémarrage, défi du jour,
+// 2.2, 2.3 — anglais, néerlandais puis allemand (à l'essai) dans l'application réelle : choix dans les paramètres, redémarrage, défi du jour,
 // puis retour au français.
 // Lancement : node tests/Automatisation/fenetre/langue-2-2.mjs [dossier-captures]
 import path from 'node:path';
@@ -6,7 +6,7 @@ import { launch, connect, reporter, sleep, removeTempData } from './lib-cdp.mjs'
 
 const out = process.argv[2] || null;
 const PORT = 9511;
-const R = reporter('Choix de la langue : anglais, néerlandais, français');
+const R = reporter('Choix de la langue : anglais, néerlandais, allemand, français');
 const first = await launch({ port: PORT, env: { PIANOMASTER_LANG: '' } });
 let cdp = first;
 const ev = (e) => cdp.ev(e);
@@ -42,6 +42,8 @@ try {
   R.check('Défi du jour non tenté : réécrit dans la nouvelle langue', challenge?.title && challenge.lang === 'en' && !/leçon|réussir|Découvr|Découverte/.test(JSON.stringify(challenge)), JSON.stringify(challenge).slice(0, 160));
   await choose('nl');
   R.check('Néerlandais : interface traduite, notes en lettres, morceaux traduits', await ev("document.documentElement.lang === 'nl' && window.pianomaster.settings.general.noteNames === 'en' && /Startpagina/.test(document.getElementById('nav')?.innerText || document.body.innerText) && window.pianomaster.pieces.some((p) => p.genre === 'Klassiek')"));
+  await choose('de');
+  R.check('Allemand : interface traduite, notes en lettres avec H et B, morceaux traduits', await ev("document.documentElement.lang === 'de' && /Startseite/.test(document.getElementById('nav')?.innerText || document.body.innerText) && window.pianomaster.pieces.some((p) => p.genre === 'Klassik') && window.pianomaster.pieces.some((p) => /-(Dur|Moll)/.test(p.key_name || ''))"));
   await choose('fr');
   R.check('Retour au français : interface, notes en solfège', await ev("document.documentElement.lang === 'fr' && window.pianomaster.settings.general.noteNames === 'fr' && window.pianomaster.pieces.some((p) => p.genre === 'Classique')"));
   errors.push(...cdp.consoleErrors);

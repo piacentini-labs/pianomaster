@@ -55,9 +55,12 @@ export function speechText(text = '') {
     .trim();
 }
 
+// Allemand : « die 7. Note », « z. B. C » — un point après un nombre ou une abréviation ne finit pas la phrase
+const SENTENCE_END = i18n.language === 'de' ? /(?<=[.!?…]|[.!?…]“)(?<!(?:\d|(?<!\p{L})(?:z|B|bzw|ca|Nr|d|h|Min))\.)\s+(?=[A-ZÀ-ÖØ-Ý„(0-9])/u : /(?<=[.!?…])\s+(?=[A-ZÀ-ÖØ-Ý«(0-9])/u;
+
 /** Phrases d'un texte (narration phrase par phrase : pause, reprise et surlignage précis). */
 export function sentences(text = '') {
-  return String(text).split(/(?<=[.!?…])\s+(?=[A-ZÀ-ÖØ-Ý«(0-9])/u).map((x) => x.trim()).filter(Boolean);
+  return String(text).split(SENTENCE_END).map((x) => x.trim()).filter(Boolean);
 }
 
 /** Blocs d'une explication : paragraphes, tableaux, listes. Un bloc très court qui annonce la suite (« : ») y est joint. */

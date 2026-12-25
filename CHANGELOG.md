@@ -6,6 +6,8 @@ Les versions suivent la [gestion sémantique](https://semver.org/lang/fr/).
 
 - **Néerlandais à l'essai**, à choisir dans les Paramètres : traduction complète, sans relecture par une personne
   néerlandophone.
+- **Allemand à l'essai**, à choisir dans les Paramètres : traduction complète et notation allemande (H pour Si, B pour Si♭,
+  Cis, Es, C-Dur, a-Moll), sans relecture par une personne germanophone.
 - Anglais : deux mots restés en français corrigés, dans la leçon sur la forme des morceaux (« puis ») et dans la durée des
   séries de l'accueil et des statistiques (« j »).
 - Durées de notes : « 2,5 temps » au lieu de « 2.5 temps » en français et en néerlandais.

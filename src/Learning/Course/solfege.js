@@ -11,7 +11,7 @@
 //   supplémentaires → cle-04 du clavier à la portée → cle-05 noms français et internationaux → cle-06 lire et
 //   entendre → … → cle-07 une main puis l'autre sur la grande portée → solf-11 les deux mains ensemble.
 
-import { tx, txc, COLON, ordinal } from '../../Core/I18n/i18n.js';
+import { tx, txc, COLON, ordinal, lower } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, currentNotation, FR, EN } from './course.js';
 import { chordName } from '../../Piano/Chords/chords.js';
 import { keyName } from '../../Piano/Scales/scales.js';
@@ -131,7 +131,7 @@ function staffSteps(r) {
     const [a, b] = shuffle(r, pool).slice(0, 2);
     const ans = b > a ? tx('La 2e note') : tx('La 1re note');
     out.push(quiz(tx('Laquelle de ces deux notes est la plus aiguë ?'), [tx('La 1re note'), tx('La 2e note')], ans,
-      tx`La plus haute sur la portée est la plus aiguë : ${ans.toLowerCase()}, ${where(Math.max(a, b), 'none')}.`, { staff: bare([a, b], { labels: ['1', '2'] }), keepOrder: true }));
+      tx`La plus haute sur la portée est la plus aiguë : ${lower(ans)}, ${where(Math.max(a, b), 'none')}.`, { staff: bare([a, b], { labels: ['1', '2'] }), keepOrder: true }));
   }
   // à l'oreille : la 2e note entendue s'écrit-elle plus haut ou plus bas que la 1re (écrite) ? Écart d'au moins 2 positions
   const i = Math.floor(r() * pool.length);
@@ -163,7 +163,7 @@ function sameplaceStep(r) {
 
 /** cle-04 : du clavier à la portée et retour, autour du Do central (là où les deux clés se rejoignent). */
 function keyboardSteps(r) {
-  const out = [quiz(tx('Pour écrire une note grave, jouée par la main gauche sous le Do central, on utilise plutôt…'), [tx('La clé de fa'), tx('La clé de sol')], tx('La clé de fa'),
+  const out = [quiz(tx('Pour écrire une note grave, jouée par la main gauche sous le Do central, on utilise plutôt…'), [txc('on utilise', 'La clé de fa'), txc('on utilise', 'La clé de sol')], txc('on utilise', 'La clé de fa'),
     tx('Au-dessus du Do central : clé de sol (main droite) ; au-dessous : clé de fa (main gauche).'), { keepOrder: true })];
   // touche → place, dans chaque clé
   for (const clef of shuffle(r, ['treble', 'bass'])) {

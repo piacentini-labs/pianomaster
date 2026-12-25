@@ -29,7 +29,7 @@
 //     plusieurs jours l'attestent (et chaque main doit avoir été travaillée).
 //   - rien d'enseigné encore : le défi est un défi de DÉCOUVERTE annoncé comme tel (suivre une leçon), jamais un
 //     exercice présenté comme un entraînement.
-import { tx, SEMICOLON, PERCENT } from '../../Core/I18n/i18n.js';
+import { tx, SEMICOLON, PERCENT, lower } from '../../Core/I18n/i18n.js';
 import { seedOf } from './challenges.js';
 import { exerciseStats } from './learner-profile.js';
 import { activityGate } from './pedagogy.js';
@@ -645,7 +645,7 @@ export function adaptiveWeekly({ profile: p, profileId, week, lessonTitle = (id)
   const skills = [...new Set(steps.flatMap((s) => s.skills || []))];
   return {
     engine: ENGINE_VERSION, week, tag, kind: 'weekly', title: tx('Défi de la semaine'), level: LEVEL_NAMES[p.rank - 1], skills, minutes: steps.reduce((s, x) => s + (x.minutes || 0), 0),
-    description: tx`${[tx('Une étape'), tx('Deux étapes'), tx('Trois étapes'), tx('Quatre étapes')][steps.length - 1]} à réussir d'ici dimanche, dans l'ordre que vous voulez : ${steps.map((s) => s.title.replace(/^\d+\. /, '').toLowerCase()).join(', ')}.`,
+    description: tx`${[tx('Une étape'), tx('Deux étapes'), tx('Trois étapes'), tx('Quatre étapes')][steps.length - 1]} à réussir d'ici dimanche, dans l'ordre que vous voulez : ${steps.map((s) => s.title.replace(/^\d+\. /, '')).map((x) => lower(x)).join(', ')}.`,
     steps,
   };
 }

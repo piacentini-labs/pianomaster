@@ -3,21 +3,21 @@
 // armures, relatives), déjà testé. Les noms suivent la notation choisie (solfège, internationale ou combinée).
 
 import { tx, COLON, ordinal } from '../../Core/I18n/i18n.js';
-import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, currentNotation } from './course.js';
-import { alterations, scaleSheet, MAJOR_KEYS, MINOR_KEYS } from '../../Piano/Scales/theory.js';
-import { TEXT_NOTATION, modeName } from '../../Piano/Notes/notes.js';
+import { quiz, formula, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, currentNotation } from './course.js';
+import { alterations, scaleSheet, spell, MAJOR_KEYS, MINOR_KEYS } from '../../Piano/Scales/theory.js';
+import { TEXT_NOTATION, modalName, spelledName } from '../../Piano/Notes/notes.js';
 
-const nameOf = (n) => { const { lang } = currentNotation(); return lang === 'en' ? n.en : lang === 'both' ? `${n.en}/${n.fr}` : n.fr; };
+const nameOf = (n) => { const { lang } = currentNotation(); return spelledName(n, lang); };
 const keyTitle = (sheet) => { const { lang } = currentNotation(); return lang === 'en' ? sheet.nameEn : sheet.name; };
 /** « La mineur » / « A minor » selon la notation. */
-const minorName = (n) => (currentNotation().lang === 'en' ? `${n.en} ${modeName(true, 'en')}` : tx`${nameOf(n)} mineur`);
+const minorName = (n) => modalName(nameOf(n), true, currentNotation().lang);
 const formName = (sheet, form) => {
   const word = form === 'harmonic' ? tx('harmonique') : tx('mélodique');
   return currentNotation().lang === 'en' ? `${sheet.nameEn} (${TEXT_NOTATION === 'en' ? word : form})` : `${sheet.name} ${word}`;
 };
 const ORD = [1, 2, 3, 4, 5, 6, 7].map((n) => ordinal(n, { feminine: true }));
-const SHARPS_ORDER = [tx('Fa'), tx('Do'), tx('Sol'), tx('Ré'), tx('La'), tx('Mi'), tx('Si')];
-const FLATS_ORDER = [tx('Si'), tx('Mi'), tx('La'), tx('Ré'), tx('Sol'), tx('Do'), tx('Fa')];
+const SHARPS_ORDER = TEXT_NOTATION === 'de' ? [3, 0, 4, 1, 5, 2, 6].map((l) => spell(l, 1, 'de')) : [tx('Fa'), tx('Do'), tx('Sol'), tx('Ré'), tx('La'), tx('Mi'), tx('Si')];
+const FLATS_ORDER = TEXT_NOTATION === 'de' ? [6, 2, 5, 1, 4, 0, 3].map((l) => spell(l, -1, 'de')) : [tx('Si'), tx('Mi'), tx('La'), tx('Ré'), tx('Sol'), tx('Do'), tx('Fa')];
 // tonalités utilisées : jusqu'à 4 altérations (lecture courante)
 const EASY_MAJOR = MAJOR_KEYS.map(([l, a]) => scaleSheet(l, a, 'major')).filter((s) => s.signature.count <= 4);
 const EASY_MINOR = MINOR_KEYS.map(([l, a]) => [l, a]).filter(([l, a]) => scaleSheet(l, a, 'minor').signature.count <= 4);
@@ -76,11 +76,11 @@ export const SCALES_COURSE = [
     demo: [{ label: tx('Sol majeur (avec Fa♯)'), notes: [67, 69, 71, 72, 74, 76, 78, 79].map((p, i) => [p - 12, i * 0.5, 0.5]), bpm: 80 }],
     range: [48, 84], pass: 0.7,
     steps: (r) => {
-      const out = [quiz(tx('Quelle est la formule de la gamme majeure ?'), ['T T ½ T T T ½', 'T ½ T T ½ T T', 'T T T ½ T T ½', '½ T T T ½ T T'], 'T T ½ T T T ½', tx('Les demi-tons sont entre les degrés 3–4 et 7–8.'))];
+      const out = [quiz(tx('Quelle est la formule de la gamme majeure ?'), ['T T ½ T T T ½', 'T ½ T T ½ T T', 'T T T ½ T T ½', '½ T T T ½ T T'].map(formula), formula('T T ½ T T T ½'), tx('Les demi-tons sont entre les degrés 3–4 et 7–8.'))];
       for (const s of shuffle(r, EASY_MAJOR.filter((x) => x.tonicPc !== 0)).slice(0, 4)) {
         const i = pick(r, [2, 3, 5, 6]);
         const ans = nameOf(s.notes[i]);
-        const pool = [...new Set([ans, ...s.notes.map(nameOf), nameOf({ fr: s.notes[i].fr.replace(/[♯♭]/, ''), en: s.notes[i].en.replace(/[♯♭]/, '') })])];
+        const pool = [...new Set([ans, ...s.notes.map(nameOf), nameOf(Object.fromEntries(['fr', 'en', 'de'].map((x) => [x, spell(s.notes[i].letter, 0, x)])))])];
         out.push(quiz(tx`Quelle est la ${ORD[i]} note de la gamme de ${keyTitle(s)} ?`, choicesWith(r, ans, pool), ans, `${keyTitle(s)}${COLON}${s.notes.map(nameOf).join(' – ')}.`));
       }
       // construire au clavier : une gamme guidée (notes rappelées), puis une gamme à construire seul
@@ -123,7 +123,7 @@ export const SCALES_COURSE = [
     demo: [{ label: tx('La mineur naturel'), notes: [57, 59, 60, 62, 64, 65, 67, 69].map((p, i) => [p, i * 0.5, 0.5]), bpm: 80 }],
     range: [48, 84], pass: 0.7,
     steps: (r) => {
-      const out = [quiz(tx('Formule de la gamme mineure naturelle ?'), ['T ½ T T ½ T T', 'T T ½ T T T ½', 'T ½ T T T ½ T', '½ T T ½ T T T'], 'T ½ T T ½ T T', tx('Les demi-tons sont entre 2–3 et 5–6.'))];
+      const out = [quiz(tx('Formule de la gamme mineure naturelle ?'), ['T ½ T T ½ T T', 'T T ½ T T T ½', 'T ½ T T T ½ T', '½ T T ½ T T T'].map(formula), formula('T ½ T T ½ T T'), tx('Les demi-tons sont entre 2–3 et 5–6.'))];
       for (const s of shuffle(r, EASY_MAJOR).slice(0, 4)) {
         const rel = s.relative;
         const ans = minorName(rel);

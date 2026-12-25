@@ -1,4 +1,4 @@
-// 2.2, 2.3 — anglais et néerlandais (à l'essai) : catalogue complet, et mêmes leçons, jeux, exercices, lexique et répertoire qu'en français.
+// 2.2, 2.3 — anglais, néerlandais et allemand (à l'essai) : catalogue complet, et mêmes leçons, jeux, exercices, lexique et répertoire qu'en français.
 // La langue est fixée au chargement : le relevé de chaque langue est fait dans son propre processus.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { fillText, ordinal, LANGUAGES, REFERENCE, selectableLanguages } from '../../src/Core/I18n/i18n.js';
+import { fillText, lower, ordinal, LANGUAGES, REFERENCE, selectableLanguages } from '../../src/Core/I18n/i18n.js';
 
 const TRIAL = selectableLanguages().filter((c) => c !== REFERENCE);
 const run = promisify(execFile);
@@ -59,6 +59,16 @@ test('textes néerlandais : plus de ponctuation ni de mots français, aucun mode
   assert.deepEqual(left.slice(0, 5), []);
 });
 
+test('textes allemands : plus de ponctuation ni de mots français, tonalités et altérations à l\'allemande', () => {
+  const known = /Ah! vous dirai-je, maman|Hézaine|„Solfège“|Major-7|When the Saints|Frère Jacques|Fauré|Études?|Élise|à la|crème/giu;
+  const values = Object.entries(got.de.texts).map(([k, v]) => [k, v.replace(known, 'x')]);
+  assert.deepEqual(values.filter(([, v]) => /[éèêàùçœôîû«»]| [:;](?= )|\d%|(?<!\p{L})(?:une|est|avec|pour|dans|sur|vous|votre|major|minor|the|and)(?!\p{L})/iu.test(v)).slice(0, 5), []);
+  // jamais « H♭ », « Cis♯ » : l'altération est dans le nom (B, Cis, Des)
+  assert.deepEqual(values.filter(([, v]) => /(?<!\p{L})(?:H♭|[A-H](?:is|es|s)[♯♭])/u.test(v)).slice(0, 5), []);
+  assert.deepEqual(values.filter(([, v]) => /(?<![\p{L}\d])1 (?:Schläge|Halbtöne|Kreuze|Bes|Noten)(?!\p{L})/u.test(v)).slice(0, 5), []);
+  assert.ok(values.some(([, v]) => v.includes('T T ½ T T T ½')) === false, 'formule des gammes : GT');
+});
+
 test('valeurs d\'une traduction et rangs', () => {
   assert.equal(fillText('{0} chord{0# has|s have}', [1]), '1 chord has');
   assert.equal(fillText('{0} chord{0# has|s have}', [3]), '3 chords have');
@@ -66,6 +76,8 @@ test('valeurs d\'une traduction et rangs', () => {
   assert.deepEqual([1, 2, 3, 4, 11, 21].map((n) => ordinal(n, { language: 'en' })), ['1st', '2nd', '3rd', '4th', '11th', '21st']);
   assert.deepEqual([ordinal(1), ordinal(1, { feminine: true }), ordinal(2)], ['1er', '1re', '2e']);
   assert.deepEqual([1, 2].map((n) => ordinal(n, { language: 'nl' })), ['1e', '2e']);
+  assert.deepEqual([1, 2].map((n) => ordinal(n, { language: 'de' })), ['1.', '2.']);
+  assert.deepEqual(['Halbe Note', 'Große Terz', 'Moll', 'Achtelnote', 'Die 1. Note'].map((s) => lower(s, 'de')), ['halbe Note', 'große Terz', 'Moll', 'Achtelnote', 'die 1. Note'], 'un nom allemand garde sa majuscule');
 });
 
 test('formes et clés : aucun mot français assemblé dans le code, « G » reste en majuscule', () => {

@@ -3,7 +3,7 @@
 // pédale et ornements, phrasé. Les étapes « vélocité » (jouer doucement / fort) demandent un clavier MIDI sensible à la
 // force de frappe : sans lui, elles peuvent être passées sans être comptées.
 
-import { tx, COLON } from '../../Core/I18n/i18n.js';
+import { tx, txc, COLON } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith } from './course.js';
 
 export const DYNAMICS = [
@@ -262,7 +262,7 @@ export const SYMBOLS_COURSE = [
     steps: (r) => shuffle(r, [
       quiz(tx('Dans une mélodie accompagnée, on fait en général ressortir…'), [tx('la mélodie, au-dessus de l\'accompagnement'), tx('l\'accompagnement'), tx('les deux également forts'), tx('aucune voix')], tx('la mélodie, au-dessus de l\'accompagnement'), tx('La main de la mélodie joue un peu plus fort que celle de l\'accompagnement.')),
       quiz(tx('La fin d\'une phrase se joue souvent…'), [tx('en se posant, un peu plus doucement'), tx('plus fort que le sommet'), tx('en accélérant'), tx('staccato')], tx('en se posant, un peu plus doucement'), tx('Comme une phrase parlée qui se termine.')),
-      quiz(tx('Entre deux phrases, on…'), [tx('respire (léger relâchement)'), tx('accélère'), tx('joue plus fort'), tx('ajoute des notes')], tx('respire (léger relâchement)'), tx('La respiration sépare les idées sans casser la pulsation.')),
+      quiz(tx('Entre deux phrases, on…'), [tx('respire (léger relâchement)'), tx('accélère'), txc('on', 'joue plus fort'), tx('ajoute des notes')], tx('respire (léger relâchement)'), tx('La respiration sépare les idées sans casser la pulsation.')),
       quiz(tx('Interpréter une partition, c\'est…'), [tx('la respecter et lui donner vie'), tx('changer les notes'), tx('jouer le plus vite possible'), tx('ignorer les nuances')], tx('la respecter et lui donner vie'), tx('Fidélité au texte et expression vont ensemble.')),
       quiz(tx('Le sommet d\'une phrase est souvent…'), [tx('sa note la plus haute ou la plus tendue'), tx('sa première note'), tx('un silence'), tx('sa note la plus grave')], tx('sa note la plus haute ou la plus tendue'), tx('On le prépare par un léger crescendo.')),
     ]).slice(0, 4).concat([vel(tx('Jouez Do central mezzo forte (ni trop doux, ni trop fort).'), { min: 55, max: 95 })]),

@@ -142,6 +142,7 @@ class AppContext extends Emitter {
     if (!(await confirmDialog(tx('Changer de langue'), tx`PianoMaster doit redémarrer pour s'afficher dans cette langue : ${LANGUAGES[wanted].name}. Votre progression est conservée.`, { okLabel: tx('Redémarrer') }))) return;
     // le nom des notes suit la langue s'il était resté celui de la langue quittée
     if (this.settings.general.noteNames === defaultNotation(current)) await api('settings:patch', { 'general.noteNames': defaultNotation(wanted) });
+    if (this.settings.display.keyNoteNames === 'de' && wanted !== 'de') await api('settings:patch', { 'display.keyNoteNames': 'same' });
     api('app:restart');
   }
 

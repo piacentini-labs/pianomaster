@@ -1,6 +1,6 @@
 // PianoMaster — Gammes : notes, armure, doigtés, démonstration, exercices, accords des degrés, morceaux associés.
 
-import { i18n, tx, PERCENT, COLON } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, PERCENT, COLON, lower } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
@@ -9,7 +9,7 @@ import { createGuidedPractice, TEMPO_MIN, TEMPO_MAX } from '../../Components/gui
 import { MAJOR_KEYS, MINOR_KEYS, scaleSheet, scaleMidi, inversions, scaleCoverage } from '../../../Piano/Scales/theory.js';
 import { FINGERING_SOURCE } from '../../../Piano/Scales/scales.js';
 import { computerKeyToPitch } from '../../../MIDI/Devices/devices.js';
-import { pitchClassName, keyboardNotation, textNotation } from '../../../Piano/Notes/notes.js';
+import { pitchClassName, keyboardNotation, textNotation, LETTER_NOTATION, modalName } from '../../../Piano/Notes/notes.js';
 
 const TYPES = [['major', tx('Majeures')], ['minor', tx('Mineures naturelles')], ['harmonic', tx('Mineures harmoniques')], ['melodic', tx('Mineures mélodiques')], ['chromatic', tx('Chromatique')]];
 // gamme chromatique : orthographe usuelle (dièses sauf Mi♭, La♭, Si♭), dans la notation choisie
@@ -149,10 +149,10 @@ export default {
       const blacks = midi.slice(0, 7).filter((p) => [1, 3, 6, 8, 10].includes(p % 12)).length;
       $('[data-sheet]').innerHTML = `
         <section class="card" data-main>
-          <div class="card-head"><h2>${icon('scale', 20)}${esc(sh.name)} <span class="muted" style="font-weight:400">— ${esc(sh.typeLabel.toLowerCase())}${esc(sh.nameEn === sh.name ? '' : ` · ${sh.nameEn}`)}</span></h2><span class="spacer"></span>
+          <div class="card-head"><h2>${icon('scale', 20)}${esc(sh.name)} <span class="muted" style="font-weight:400">— ${esc(lower(sh.typeLabel))}${esc(sh.nameEn === sh.name || LETTER_NOTATION === 'de' ? '' : ` · ${sh.nameEn}`)}</span></h2><span class="spacer"></span>
             ${r ? `<span class="chip on">${tx`Meilleur résultat ${Math.round(r.best)} % · ${r.count} essai${r.count > 1 ? 's' : ''}`}</span>` : `<span class="chip">${tx`Pas encore travaillée`}</span>`}</div>
           <p class="lead" style="margin-top:0">${esc(TYPE_TEXT[type] || '')} ${blacks ? tx`${esc(sh.name)} utilise <b>${blacks} touche${blacks > 1 ? 's' : ''} noire${blacks > 1 ? 's' : ''}</b>.` : tx`${esc(sh.name)} n'utilise <b>que des touches blanches</b> : idéale pour commencer.`}</p>
-          <div class="scale-notes">${sh.notes.map((n, i) => `<span>${esc(n.name)}<small>${esc(n.name === n.en ? n.fr : n.en)}${sh.fingering ? ` ${tx`· doigt ${sh.fingering.R[i]}`}` : ''}</small></span>`).join('')}<span>${esc(sh.notes[0].name)}<small>${esc(sh.notes[0].name === sh.notes[0].en ? sh.notes[0].fr : sh.notes[0].en)}${sh.fingering ? ` ${tx`· doigt ${sh.fingering.R[7]}`}` : ''}</small></span></div>
+          <div class="scale-notes">${sh.notes.map((n, i) => `<span>${esc(n.name)}<small>${esc(n.name === n[LETTER_NOTATION] ? n.fr : n[LETTER_NOTATION])}${sh.fingering ? ` ${tx`· doigt ${sh.fingering.R[i]}`}` : ''}</small></span>`).join('')}<span>${esc(sh.notes[0].name)}<small>${esc(sh.notes[0].name === sh.notes[0][LETTER_NOTATION] ? sh.notes[0].fr : sh.notes[0][LETTER_NOTATION])}${sh.fingering ? ` ${tx`· doigt ${sh.fingering.R[7]}`}` : ''}</small></span></div>
           ${sh.descending ? `<p class="muted" style="margin-bottom:0">${tx`En descendant, la mineure mélodique reprend la forme naturelle : ${sh.descending.map((n) => esc(n.name)).join(' – ')}.`}</p>` : ''}
           <p class="faint" style="font-size:.86em">${sh.fingering ? tx`Les chiffres sur les touches sont les doigts de la main droite (1 = pouce, 5 = auriculaire). ${esc(sh.fingering.source)}` : tx('Doigté non fourni pour cette gamme : aucune référence fiable n\'est intégrée au logiciel. Demandez conseil à votre professeur.')}</p>
           <div data-stage>
@@ -165,7 +165,7 @@ export default {
           <p class="muted" style="margin-top:0">${tx`Exercice complet avec les notes qui tombent, le métronome et un bilan enregistré dans vos statistiques.`}</p>${exerciseButtons(sh.tonicPc, type)}
           ${r ? `<p class="muted" style="margin-bottom:0">${tx`Dernier essai : ${Math.round(r.last.accuracy)} % le ${new Date(r.last.started_at).toLocaleDateString(i18n.locale)} (${r.last.mode === 'play' ? tx('en mesure') : tx('mode Attente')}, vitesse ${Math.round((r.last.speed || 1) * 100)} %).`}</p>` : ''}</section>
         <details class="card more"><summary>${icon('chord', 18)}${tx`Pour aller plus loin : armure, accords et morceaux de cette gamme`}</summary>
-          <div class="kv" style="margin:6px 0 12px"><div><span>${tx`Armure (altérations écrites au début de la partition)`}</span><strong>${esc(sh.signature.text)}</strong></div><div><span>${tx`${minor ? tx('Relative majeure') : tx('Relative mineure')} (mêmes touches, autre point de départ)`}</span><strong>${esc(sh.relative.name)} ${minor ? tx('majeur') : tx('mineur')}</strong></div></div>
+          <div class="kv" style="margin:6px 0 12px"><div><span>${tx`Armure (altérations écrites au début de la partition)`}</span><strong>${esc(sh.signature.text)}</strong></div><div><span>${tx`${minor ? tx('Relative majeure') : tx('Relative mineure')} (mêmes touches, autre point de départ)`}</span><strong>${esc(modalName(sh.relative.name, !minor))}</strong></div></div>
           ${sh.fingering ? `<p class="faint" style="font-size:.86em;margin-top:0">${tx`Main gauche, en montant : ${sh.fingering.L.map((f) => esc(String(f))).join(' – ')}.`}</p>` : ''}
           <h3 style="margin:14px 0 6px">${tx`Accords sur les degrés${type !== 'major' ? tx(' (mineur harmonique)') : ''}`}</h3>
           <p class="muted" style="margin-top:0">${tx`Un <b>accord</b>, ce sont plusieurs notes jouées ensemble. Sur chaque note de la gamme (chaque <b>degré</b>), on peut construire un accord avec les notes de la gamme.`}</p>

@@ -9,7 +9,7 @@
 // Après un échec : rattrapage (comprendre, s'entraîner plus lentement sans enjeu) puis nouvelle variante du défi
 // (autres notes ou autre tonalité, même compétence), qui compte de nouveau.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, lower } from '../../Core/I18n/i18n.js';
 import { chooseVariant, variantKeyOf, variantNotice } from '../Exercises/variants.js';
 
 const KEYS_BY_RANK = [[0], [0, 7, 5], [0, 7, 5, 9], [7, 5, 2, 9, 4], [2, 4, 10, 3, 9], [11, 1, 6, 3, 8]];
@@ -228,7 +228,7 @@ export function weeklyChallengeFor({ profileId, week, rank = 1, taught = null })
   const skills = [...new Set(steps.flatMap((s) => s.skills))];
   return {
     week, tag, kind: 'weekly', title: tx('Défi de la semaine'), level: LEVEL_NAMES[r - 1], skills, minutes: steps.reduce((s, x) => s + x.minutes, 0),
-    description: tx`${[tx('Une étape'), tx('Deux étapes'), tx('Trois étapes'), tx('Quatre étapes')][steps.length - 1]} à réussir d'ici dimanche, dans l'ordre que vous voulez : ${steps.map((s) => s.title.replace(/^\d+\. /, '').toLowerCase()).join(', ')}.`,
+    description: tx`${[tx('Une étape'), tx('Deux étapes'), tx('Trois étapes'), tx('Quatre étapes')][steps.length - 1]} à réussir d'ici dimanche, dans l'ordre que vous voulez : ${steps.map((s) => s.title.replace(/^\d+\. /, '')).map((x) => lower(x)).join(', ')}.`,
     steps,
   };
 }

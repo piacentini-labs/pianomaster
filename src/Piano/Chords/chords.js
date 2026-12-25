@@ -2,7 +2,7 @@
 // Reconnaissance d'accords à partir d'un ensemble de hauteurs (gabarits d'intervalles).
 
 import { tx } from '../../Core/I18n/i18n.js';
-import { pitchClassName, TEXT_NOTATION } from '../Notes/notes.js';
+import { pitchClassName, TEXT_NOTATION, LETTER_NOTATION, modalName } from '../Notes/notes.js';
 
 export const CHORD_TYPES = [
   { id: 'maj', intervals: [0, 4, 7], fr: tx('majeur'), en: '' },
@@ -53,14 +53,15 @@ export function detectChord(pitches, { lang = TEXT_NOTATION } = {}) {
     bass,
     type: best.type.id,
     name: chordName(best.root, best.type, bass, lang),
-    symbol: chordName(best.root, best.type, bass, 'en'),
+    symbol: chordName(best.root, best.type, bass, LETTER_NOTATION),
   };
 }
 
 export function chordName(root, type, bass = root, lang = TEXT_NOTATION) {
   const t = typeof type === 'string' ? CHORD_TYPES.find((c) => c.id === type) : type;
   const rootName = pitchClassName(root, { lang });
-  const suffix = lang === 'en' ? t.en : t.fr;
-  const base = lang === 'en' ? `${rootName}${suffix}` : `${rootName}${suffix ? ` ${suffix}` : ''}`;
+  const letters = lang === 'en' || lang === 'de';
+  const suffix = letters ? t.en : t.fr;
+  const base = letters ? `${rootName}${suffix}` : ['maj', 'min'].includes(t.id) ? modalName(rootName, t.id === 'min') : `${rootName}${suffix ? ` ${suffix}` : ''}`;
   return bass !== root ? `${base} / ${pitchClassName(bass, { lang })}` : base;
 }

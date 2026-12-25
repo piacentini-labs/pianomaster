@@ -2,7 +2,7 @@
 // Noms de notes, octaves, touches noires. Référence unique de la notation dans tout le logiciel :
 // numéro MIDI 60 = Do central = C4 en notation internationale (Do3 dans l'usage français traditionnel).
 
-import { tx, txc, i18n } from '../../Core/I18n/i18n.js';
+import { tx, txc, i18n, lower } from '../../Core/I18n/i18n.js';
 
 const STORED_SHARP = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
 const STORED_FLAT = ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
@@ -12,6 +12,9 @@ const SHARP_FR = STORED_SHARP.map(shownName);
 const FLAT_FR = STORED_FLAT.map(shownName);
 const SHARP_EN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const FLAT_EN = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+// allemand : H pour Si, B pour Si bémol ; Cis, Dis… Des, Es, As
+const SHARP_DE = ['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'Ais', 'H'];
+const FLAT_DE = ['C', 'Des', 'D', 'Es', 'E', 'F', 'Ges', 'G', 'As', 'A', 'B', 'H'];
 const BLACK = new Set([1, 3, 6, 8, 10]);
 
 export const PIANO_LOW = 21;
@@ -24,6 +27,7 @@ export const MIDDLE_C = 60;
  * désigner une note (leçons, statistiques, diagnostic) emploient alors le solfège.
  */
 export const NOTATIONS = [
+  ...(i18n.language === 'de' ? [['de', tx('Allemande : C, D, E… A, H')]] : []),
   ['en', tx('Internationale : C, D, E…')],
   ['fr', tx('Solfège : Do, Ré, Mi…')],
   ['both', tx('Combinée : C/Do, D/Ré…')],
@@ -38,12 +42,27 @@ export const OCTAVE_STYLES = [
 
 /**
  * Notation employée par les TEXTES quand aucune n'est choisie ou qu'elle est masquée : solfège en français, en espagnol,
- * en italien et en portugais ; lettres (C, D, E) dans les langues où l'on nomme les notes ainsi.
+ * en italien et en portugais ; lettres (C, D, E) dans les langues où l'on nomme les notes ainsi. « de » : lettres
+ * allemandes (B = Si bémol, H = Si), proposées dans l'interface en allemand seulement.
  */
-export const defaultNotation = (language) => (['en', 'nl', 'de'].includes(language) ? 'en' : 'fr');
+export const defaultNotation = (language) => (language === 'de' ? 'de' : ['en', 'nl'].includes(language) ? 'en' : 'fr');
 export const TEXT_NOTATION = defaultNotation(i18n.language);
+/** Lettres employées à côté du solfège (notation combinée, leçons sur les deux notations, symboles d'accords). */
+export const LETTER_NOTATION = TEXT_NOTATION === 'de' ? 'de' : 'en';
+/** Nom d'une note orthographiée ({ fr, en, de }) dans la notation demandée. */
+export const spelledName = (n, lang) => (lang === 'both' ? `${n[LETTER_NOTATION]}/${n.fr}` : n[lang] ?? n[TEXT_NOTATION]);
 /** « majeur » ou « mineur » à côté d'une note : mot anglais si l'on a choisi les lettres dans une langue qui emploie Do Ré Mi. */
 export const modeName = (minor, lang = TEXT_NOTATION) => (lang === 'en' && TEXT_NOTATION !== 'en' ? (minor ? 'minor' : 'major') : minor ? tx('mineur') : tx('majeur'));
+/** Tonalité ou accord : « La mineur », « A minor » ; en allemand « C-Dur », « a-Moll » (minuscule en mineur). */
+export function modalName(name, minor, lang = TEXT_NOTATION) {
+  if (TEXT_NOTATION !== 'de' || lang === 'en') return `${name} ${modeName(minor, lang)}`;
+  return `${minor ? name.toLowerCase() : name}-${modeName(minor, lang)}`;
+}
+/** Accord nommé par sa couleur : « Do majeur », « Do diminué » ; `quality` est un libellé traduit. */
+export function chordTitle(name, quality) {
+  if (TEXT_NOTATION === 'de' && [tx('Majeur'), tx('Mineur')].includes(quality)) return modalName(name, quality === tx('Mineur'));
+  return `${name} ${lower(quality)}`;
+}
 /** Notation d'un texte d'après le réglage « Nom des notes ». */
 export const textNotation = (setting) => (!setting || setting === 'none' ? TEXT_NOTATION : setting);
 
@@ -73,9 +92,11 @@ export const storedPitchName = (pc, flats = false) => (flats ? STORED_FLAT : STO
 
 export function pitchClassName(pc, { lang = TEXT_NOTATION, flats = false } = {}) {
   const i = mod12(pc);
-  if (lang === 'en' || (lang === 'none' && TEXT_NOTATION === 'en')) return (flats ? FLAT_EN : SHARP_EN)[i];
-  if (lang === 'both') return `${(flats ? FLAT_EN : SHARP_EN)[i]}/${(flats ? FLAT_FR : SHARP_FR)[i]}`;
-  return (flats ? FLAT_FR : SHARP_FR)[i]; // 'fr' et, pour les textes en français, 'none'
+  if (lang === 'none') return pitchClassName(pc, { lang: TEXT_NOTATION, flats });
+  if (lang === 'de') return (flats ? FLAT_DE : SHARP_DE)[i];
+  if (lang === 'en') return (flats ? FLAT_EN : SHARP_EN)[i];
+  if (lang === 'both') return `${pitchClassName(pc, { lang: LETTER_NOTATION, flats })}/${(flats ? FLAT_FR : SHARP_FR)[i]}`;
+  return (flats ? FLAT_FR : SHARP_FR)[i];
 }
 
 /** Numéro d'octave d'une note MIDI : 'intl' → 60 = 4 ; 'fr' → 60 = 3. */

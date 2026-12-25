@@ -1,8 +1,8 @@
 // PianoMaster — Piano › Gammes et tonalités
 // Gammes, tonalités, armures et doigtés standards (uniquement lorsqu'ils sont pédagogiquement établis).
 
-import { tx } from '../../Core/I18n/i18n.js';
-import { pitchClassName, storedPitchName, TEXT_NOTATION, modeName } from '../Notes/notes.js';
+import { tx, lower } from '../../Core/I18n/i18n.js';
+import { pitchClassName, storedPitchName, TEXT_NOTATION, modalName } from '../Notes/notes.js';
 
 export const SCALES = {
   major: { label: tx('Majeure'), intervals: [0, 2, 4, 5, 7, 9, 11] },
@@ -40,7 +40,15 @@ export function usesFlats(pc, minor = false) {
 export function keyName(pc, minor = false, lang = TEXT_NOTATION) {
   const flats = usesFlats(pc, minor);
   const name = pitchClassName(pc, { lang, flats });
-  return `${name} ${modeName(minor, lang)}`;
+  return modalName(name, minor, lang);
+}
+
+/** Gamme nommée dans un titre d'exercice : « La mineure harmonique » ; en allemand « a-Moll harmonisch ». */
+export function scaleName(pc, scale) {
+  if (TEXT_NOTATION === 'de' && ['major', 'minor', 'harmonic', 'melodic'].includes(scale)) {
+    return `${keyName(pc, scale !== 'major')}${{ harmonic: ` ${tx('harmonique')}`, melodic: ` ${tx('mélodique')}` }[scale] || ''}`;
+  }
+  return `${pitchClassName(pc)} ${lower(SCALES[scale].label)}`;
 }
 
 /** Nom de tonalité enregistré dans la base : toujours en solfège français (traduit à l'affichage, shown-piece.js). */

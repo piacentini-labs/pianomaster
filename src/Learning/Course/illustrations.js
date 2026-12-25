@@ -6,8 +6,9 @@
 // Classes : mark-root (violet, repère principal), mark-scale (bleu), mark-group (vert), mark-target (jaune, à jouer).
 // Les clés `explain` suivent l'ordre des blocs de l'explication (lessonBlocks) ; le test « cours-guide » le vérifie.
 
-import { tx, ordinal } from '../../Core/I18n/i18n.js';
+import { tx, txc, ordinal } from '../../Core/I18n/i18n.js';
 
+const TONE = txc('ton abrégé', 'T'); // « ton » en une ou deux lettres sur les touches (GT en allemand)
 const BLACK2 = [49, 51, 61, 63, 73, 75]; // groupes de deux touches noires (Do♯, Ré♯)
 const BLACK3 = [54, 56, 58, 66, 68, 70, 78, 80, 82]; // groupes de trois (Fa♯, Sol♯, La♯)
 const marks = (list, cls) => Object.fromEntries(list.map((p) => [p, cls]));
@@ -124,7 +125,7 @@ export const ILLUSTRATIONS = {
   'ry-03': { explain: [{ type: 'staff', clef: 'treble', time: [4, 4], notes: [{ pitch: 71, dur: 'q', label: '1' }, { pitch: 71, dur: 'e', label: '2' }, { pitch: 71, dur: 'e', label: tx('et') }, { pitch: 71, dur: 'q', label: '3' }, { pitch: 71, dur: 'e', label: '4' }, { pitch: 71, dur: 'e', label: tx('et') }, { bar: true }], caption: tx('Deux croches = une noire : on compte « 2 et », « 4 et ».') }] },
   'ry-05': { explain: [{ type: 'staff', clef: 'treble', time: [4, 4], notes: [{ pitch: 71, dur: 'q', label: '1' }, { rest: true, dur: 'q', label: '(2)' }, { pitch: 71, dur: 'q', label: '3' }, { rest: true, dur: 'q', label: '(4)' }, { bar: true }, { rest: true, dur: 'h', label: '(1-2)' }, { pitch: 71, dur: 'h', label: '3-4' }, { bar: true }], caption: tx('Soupirs (1 temps) et demi-pause (2 temps) : on ne joue pas, mais on compte.') }] },
   'ry-06': { explain: [{ type: 'staff', clef: 'treble', time: [3, 4], notes: [{ pitch: 71, dur: 'hd', label: '1-2-3' }, { bar: true }, { pitch: 71, dur: 'qd', label: tx('1 et') }, { pitch: 71, dur: 'e', label: '2' }, { pitch: 71, dur: 'q', label: '3' }, { bar: true }], caption: tx('Blanche pointée = 3 temps ; noire pointée (1 temps ½) suivie d\'une croche.') }] },
-  'ga-02': { explain: [{ type: 'keyboard', low: 60, high: 72, marks: { 60: 'mark-root', 62: 'mark-scale', 64: 'mark-scale', 65: 'mark-target', 67: 'mark-scale', 69: 'mark-scale', 71: 'mark-scale', 72: 'mark-target' }, texts: { 62: 'T', 64: 'T', 65: '½', 67: 'T', 69: 'T', 71: 'T', 72: '½' }, caption: tx('Sur chaque touche, l\'écart avec la note précédente : T (ton) ou ½ (demi-ton, en jaune).') }] },
+  'ga-02': { explain: [{ type: 'keyboard', low: 60, high: 72, marks: { 60: 'mark-root', 62: 'mark-scale', 64: 'mark-scale', 65: 'mark-target', 67: 'mark-scale', 69: 'mark-scale', 71: 'mark-scale', 72: 'mark-target' }, texts: { 62: TONE, 64: TONE, 65: '½', 67: TONE, 69: TONE, 71: TONE, 72: '½' }, caption: tx('Sur chaque touche, l\'écart avec la note précédente : T (ton) ou ½ (demi-ton, en jaune).') }] },
   'ga-04': { explain: [{ type: 'keyboard', low: 57, high: 69, marks: { 57: 'mark-root', 59: 'mark-target', 60: 'mark-target', 62: 'mark-scale', 64: 'mark-target', 65: 'mark-target', 67: 'mark-scale', 69: 'mark-root' }, names: [57, 59, 60, 62, 64, 65, 67, 69], caption: tx('La mineur : les mêmes touches blanches que Do majeur, en partant de La ; en jaune, les deux paires à un demi-ton (Si-Do, Mi-Fa).') }] },
   'acc-01': { explain: [{ type: 'keyboard', low: 57, high: 72, marks: { 60: 'mark-root', 62: 'mark-dim', 64: 'mark-scale', 65: 'mark-dim', 67: 'mark-scale' }, texts: { 60: '1', 64: '3', 67: '5' }, caption: tx('Une touche, on en saute une… : Do-Mi-Sol, doigts 1-3-5.') }] },
   'acc-06': { explain: [{ type: 'keyboard', low: 57, high: 72, marks: { 60: 'mark-root', 63: 'mark-target', 64: 'mark-scale', 67: 'mark-scale' }, texts: { 60: tx('Do'), 63: tx('Mi♭'), 64: tx('Mi'), 67: tx('Sol') }, caption: tx('Seule la note du milieu change : Mi (majeur) ou Mi♭ (mineur).') }] },

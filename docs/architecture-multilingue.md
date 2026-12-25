@@ -5,9 +5,10 @@
 | Langue | État |
 |---|---|
 | Français | référence, disponible |
-| Anglais (américain) | 7 668 textes sur 7 668 traduits et contrôlés automatiquement ; revue linguistique complète faite, **sans relecture par un professeur anglophone** ; proposé dans les Paramètres, signalé « essai », jamais choisi automatiquement |
-| Néerlandais | 7 668 textes sur 7 668 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne néerlandophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
-| Allemand, espagnol, italien, portugais | catalogues préparés dans `traductions/`, **vides** ; langues non proposées |
+| Anglais (américain) | 7 677 textes sur 7 677 traduits et contrôlés automatiquement ; revue linguistique complète faite, **sans relecture par un professeur anglophone** ; proposé dans les Paramètres, signalé « essai », jamais choisi automatiquement |
+| Néerlandais | 7 677 textes sur 7 677 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne néerlandophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
+| Allemand | 7 677 textes sur 7 677 traduits et contrôlés automatiquement, notation allemande, écrans vérifiés ; **sans relecture par une personne germanophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
+| Espagnol, italien, portugais | catalogues préparés dans `traductions/`, **vides** ; langues non proposées |
 
 La version 2.1.0 est en français uniquement.
 
@@ -75,7 +76,9 @@ langue ; un défi commencé garde ses textes.
 
 ## 5. Particularités musicales
 
-- **Allemand** : Si se dit **H**, et **B** désigne Si bémol. Il faut une notation allemande en plus des deux existantes.
+- **Allemand** : Si se dit **H**, et **B** désigne Si bémol ; altérations dans le nom (*Cis*, *Es*, *As*), tonalités *C-Dur* et *a-Moll*.
+  Notation `de` dans `Piano/Notes/notes.js`. Un nom commun garde sa majuscule : `lower()` ne baisse que les mots de
+  `GERMAN_LOWER` (`Core/I18n/i18n.js`) ; compléter cette liste si un nouveau libellé passe par `lower()`.
 - **Italien, espagnol, portugais** : Do-Re-Mi, avec d'autres graphies que le français (*Re*, *Si*).
 - **Néerlandais** : lettres A à G par défaut, altérations écrites avec ♯ et ♭ (*cis*, *des* sont cités dans la leçon). En
   Flandre, Do-Re-Mi est aussi courant : le réglage existe, mais les textes rédigés des leçons restent en lettres.
@@ -85,8 +88,10 @@ langue ; un défi commencé garde ses textes.
 
 ## 6. Reste à faire
 
-1. Anglais et néerlandais : relecture complète par une personne qui enseigne le piano dans la langue, puis `available: true`.
-2. Allemand : notation H / B à créer ; noms communs à garder en majuscule (textes mis en minuscules dans le code). Autres langues : une par une, avec la même relecture.
+1. Anglais, néerlandais et allemand : relecture complète par une personne qui enseigne le piano dans la langue, puis `available: true`.
+2. Espagnol, italien, portugais : une par une, avec la même relecture.
+   Écoute et accords : les réponses nomment toujours les touches noires en dièses (*Do – Ré♯ – Sol* pour Do mineur), dans
+   toutes les langues ; l'écriture exacte serait *Mi♭*. À décider avant de modifier le français.
 3. Manuels, voix du professeur et site : à traduire séparément.
 
 ## 7. Contrôles automatiques
@@ -94,4 +99,4 @@ langue ; un défi commencé garde ses textes.
 - `langues-essai-2-2` : 10 000 contenus comparés entre le français et chaque langue à l'essai (étapes, notes, nombre de choix, place de la
   bonne réponse) ; aucun choix en double ; catalogue complet, mêmes balises et variables.
 - `langue-morceaux-2-2` : genre, tonalité et anciens défis enregistrés de la même façon dans les deux langues.
-- `tests/Automatisation/fenetre/langue-*.mjs` : application réelle en anglais ou en néerlandais (`en`, `nl` en second paramètre), recherche de français restant.
+- `tests/Automatisation/fenetre/langue-*.mjs` : application réelle en anglais, en néerlandais ou en allemand (`en`, `nl`, `de` en second paramètre), recherche de français restant.

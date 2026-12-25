@@ -4,7 +4,7 @@
 // négative = silence. Les rythmes sont tirés de banques vérifiées (chaque mesure fait exactement le bon nombre de
 // temps : contrôlé par les tests), ce qui fournit des variantes pour chaque leçon.
 
-import { i18n, tx } from '../../Core/I18n/i18n.js';
+import { i18n, lower, tx, txc } from '../../Core/I18n/i18n.js';
 import { quiz, shuffle, pick, choicesWith } from './course.js';
 
 const tap = (pattern, bpm, prompt, extra = {}) => ({ type: 'rhythm', pattern, bpm, prompt, ...extra });
@@ -166,7 +166,7 @@ export const RHYTHM_COURSE = [
     steps: (r) => {
       const v = pick(r, [[tx('Blanche pointée'), 3], [tx('Noire pointée'), 1.5]]);
       return [
-        quiz(tx`Combien vaut une ${v[0].toLowerCase()} ?`, choicesWith(r, beatsText(v[1]), [beatsText(1.5), beatsText(3), beatsText(2), beatsText(4)]), beatsText(v[1]), tx('Le point ajoute la moitié de la valeur de la note.')),
+        quiz(tx`Combien vaut une ${lower(v[0])} ?`, choicesWith(r, beatsText(v[1]), [beatsText(1.5), beatsText(3), beatsText(2), beatsText(4)]), beatsText(v[1]), tx('Le point ajoute la moitié de la valeur de la note.')),
         quiz(tx('Le point placé après une note…'), [tx('ajoute la moitié de sa valeur'), tx('double sa valeur'), tx('la rend plus forte'), tx('la raccourcit')], tx('ajoute la moitié de sa valeur'), tx('Noire pointée = 1 + ½.')),
         ...shuffle(r, RHYTHM_BANKS.dotted).slice(0, 3).map((p) => tap(p, 66, tx('Tapez ce rythme pointé.'), { barBeats: 4 })),
         hearQ(r, 'dotted', 66),
@@ -241,7 +241,7 @@ export const RHYTHM_COURSE = [
     demo: [{ label: tx('Syncope : croche – noire – croche'), notes: [[67, 0, 0.45], [67, 0.5, 0.9], [67, 1.5, 0.45], [67, 2, 1.9]], bpm: 66 }],
     range: [55, 72], pass: 0.55,
     steps: (r) => [
-      quiz(tx('Un contretemps est une note jouée…'), [tx('entre deux temps, sur le « et »'), tx('sur le premier temps'), tx('très fort'), tx('très longtemps')], tx('entre deux temps, sur le « et »'), tx('Le temps est silencieux, la note vient juste après.')),
+      quiz(tx('Un contretemps est une note jouée…'), [tx('entre deux temps, sur le « et »'), tx('sur le premier temps'), txc('note jouée', 'très fort'), tx('très longtemps')], tx('entre deux temps, sur le « et »'), tx('Le temps est silencieux, la note vient juste après.')),
       quiz(tx('Une syncope…'), [tx('commence sur une partie faible et se prolonge sur le temps suivant'), tx('est un silence'), tx('est un accord'), tx('change le tempo')], tx('commence sur une partie faible et se prolonge sur le temps suivant'), tx('Rythme typique : croche – noire – croche.')),
       ...shuffle(r, RHYTHM_BANKS.syncope).slice(0, 2).map((p) => tap(p, 66, tx('Tapez cette syncope.'), { barBeats: 4 })),
       ...shuffle(r, RHYTHM_BANKS.offbeat).slice(0, 1).map((p) => tap(p, 66, tx('Contretemps : tapez uniquement sur les « et ».'), { barBeats: 4 })),

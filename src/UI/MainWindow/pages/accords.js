@@ -12,7 +12,7 @@ import { KeyboardView } from '../../Components/keyboard.js';
 import { createPlayback } from '../../Components/playback.js';
 import { createGuidedPractice } from '../../Components/guided-practice.js';
 import { computerKeyToPitch } from '../../../MIDI/Devices/devices.js';
-import { keyboardNotation, TEXT_NOTATION, textNotation } from '../../../Piano/Notes/notes.js';
+import { keyboardNotation, spelledName, TEXT_NOTATION, textNotation } from '../../../Piano/Notes/notes.js';
 import { EXPLORER_ROOTS, EXPLORER_TYPES, INVERSION_LABELS, chordTones, chordLabel, chordVoicing, inversionCount, chordRecipe, inversionText } from '../../../Piano/Chords/explorer.js';
 import { spell } from '../../../Piano/Scales/theory.js';
 
@@ -87,7 +87,7 @@ function mountExplorer(view, ctx, params) {
     const name = chordLabel(rootIdx, typeId);
     const pitches = chordVoicing(rootIdx, typeId, inversion);
     const recipe = chordRecipe(rootIdx, typeId);
-    const nameOf = (t) => (lang() === 'en' ? t.en : t.fr);
+    const nameOf = (t) => spelledName(t, lang());
     $('[data-main]').innerHTML = `
       <div class="card-head"><h2>${icon('chord', 20)}${esc(name.fr)} <span class="muted" style="font-weight:400">${tx`— symbole ${esc(name.symbol)}`}</span></h2></div>
       <div class="scale-notes" style="margin-bottom:12px">${tones.map((t) => `<span>${esc(nameOf(t))}<small>${esc(ROLE[t.degree])}</small></span>`).join('')}</div>
@@ -142,7 +142,7 @@ function mountExplorer(view, ctx, params) {
     const steps = Array.from({ length: n }, (_, k) => {
       const inv = kind === 'positions' ? k : inversion;
       const order = [...tones.slice(inv), ...tones.slice(0, inv)];
-      return { pitches: chordVoicing(rootIdx, typeId, inv), bass: kind === 'positions' || inversion ? order[0].pc : null, label: `${INVERSION_LABELS[inv]}${COLON}${order.map((t) => (lang() === 'en' ? t.en : t.fr)).join(' – ')}` };
+      return { pitches: chordVoicing(rootIdx, typeId, inv), bass: kind === 'positions' || inversion ? order[0].pc : null, label: `${INVERSION_LABELS[inv]}${COLON}${order.map((t) => spelledName(t, lang())).join(' – ')}` };
     });
     const all = steps.flatMap((x) => x.pitches);
     $('[data-stage]').classList.add('hidden');

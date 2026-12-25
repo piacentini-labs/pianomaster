@@ -8,7 +8,7 @@
 // étroite : un mot ambigu (« temps », « noire », « blanche ») n'est pas repéré automatiquement, il reste consultable
 // dans la page Lexique et par les termes qui le contiennent (« valeur des notes », « mesure »).
 
-import { tx, COLON } from '../../Core/I18n/i18n.js';
+import { txc, tx, COLON } from '../../Core/I18n/i18n.js';
 
 const kb = (low, high, marks, texts = {}, caption = '') => ({ type: 'keyboard', low, high, marks, texts, caption });
 const staff = (clef, notes, caption, extra = {}) => ({ type: 'staff', clef, notes, caption, ...extra });
@@ -36,7 +36,7 @@ export const GLOSSARY = [
     illustration: kb(60, 72, { 60: 'mark-root', 72: 'mark-root' }, { 60: tx('Do'), 72: tx('Do') }, tx('Deux Do à une octave d\'écart.')),
     demo: { notes: seq([60, 72], 1, 1.2), bpm: 60, label: tx('Do, puis le Do une octave plus haut') },
     check: { q: tx('Combien de touches (blanches et noires) dans une octave ?'), choices: ['12', '7', '8', '5'], answer: '12' } },
-  { id: 'do-central', term: tx('Do central'), domain: 'clavier', match: tx('Do central'), lesson: 'cours-01',
+  { id: 'do-central', term: tx('Do central'), domain: 'clavier', match: txc('motif', 'Do central'), lesson: 'cours-01',
     short: tx('Le Do situé au milieu du clavier ; il sert de point de repère.'),
     long: tx('On s\'assied face à lui. On l\'appelle C4 ou Do4 en notation internationale, et Do3 dans l\'usage français : c\'est la même touche.'),
     example: tx('Juste à gauche du groupe de deux touches noires du milieu du clavier.'),

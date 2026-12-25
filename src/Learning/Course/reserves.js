@@ -3,7 +3,7 @@
 // question de vérification sur la même notion, tirée de cette réserve (correction.js). Ces questions ne figurent pas
 // dans le déroulé normal des leçons. Noms de notes en solfège, avec la lettre internationale si utile.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, txc } from '../../Core/I18n/i18n.js';
 
 const q = (prompt, choices, answer, explain) => ({ type: 'choice', prompt, choices, answer, explain, reserve: true });
 
@@ -147,7 +147,7 @@ export const RESERVES = {
     q(tx('En cas de fourmillements dans les mains en jouant, on…'), [tx('s\'arrête et on relâche'), tx('continue plus fort'), tx('accélère'), tx('ignore')], tx('s\'arrête et on relâche'), tx('Et on demande conseil si cela persiste.')),
     q(tx('Une séance de 2 heures sans pause est…'), [tx('moins efficace que plusieurs séances courtes'), tx('idéale pour débuter'), tx('obligatoire'), tx('sans risque')], tx('moins efficace que plusieurs séances courtes'), tx('Régularité et pauses.')),
   ],
-  'im-01': [q(tx('Improviser, c\'est…'), [tx('inventer de la musique en jouant'), tx('lire une partition'), tx('accorder le piano'), tx('jouer une gamme imposée')], tx('inventer de la musique en jouant'), tx('On peut s\'aider d\'un cadre : une gamme, un rythme.'))],
+  'im-01': [q(tx('Improviser, c\'est…'), [tx('inventer de la musique en jouant'), tx('lire une partition'), txc('c\'est', 'accorder le piano'), tx('jouer une gamme imposée')], tx('inventer de la musique en jouant'), tx('On peut s\'aider d\'un cadre : une gamme, un rythme.'))],
   'im-02': [q(tx('Une phrase « question » se termine souvent…'), [tx('sur une note autre que la tonique'), tx('sur la tonique'), tx('par un accord parfait'), tx('par un silence de 4 mesures')], tx('sur une note autre que la tonique'), tx('Elle laisse un effet de suspension.'))],
   'im-03': [q(tx('Sur la basse Do, les notes les plus « posées » sont…'), [tx('Do Mi Sol'), tx('Ré Fa La'), tx('Si Ré Fa'), tx('Fa La Do')], tx('Do Mi Sol'), tx('Les notes de l\'accord de Do (I).'))],
   'im-04': [q(tx('Répéter un motif en changeant seulement son rythme, c\'est…'), [tx('une variation rythmique'), tx('une transposition'), tx('une inversion'), tx('une modulation')], tx('une variation rythmique'), tx('Les notes restent, le rythme change.'))],

@@ -4,15 +4,17 @@
 // Les questions sont générées à partir de modèles (graine aléatoire) : « Recommencer » propose d'autres questions.
 // Ce module est pur (aucune dépendance à l'interface) : il est testé automatiquement.
 
-import { tx, txc } from '../../Core/I18n/i18n.js';
-import { isBlack, pitchClassName, noteName, TEXT_NOTATION } from '../../Piano/Notes/notes.js';
+import { lower, tx, txc } from '../../Core/I18n/i18n.js';
+import { isBlack, pitchClassName, noteName, TEXT_NOTATION, LETTER_NOTATION } from '../../Piano/Notes/notes.js';
 
 // ——— Aides musicales ———
 export const NATURALS = [0, 2, 4, 5, 7, 9, 11];
+/** Formule d'une gamme (T = ton, ½ = demi-ton) : « T » dans la langue de l'application (GT en allemand). */
+export const formula = (s) => s.replaceAll('T', txc('ton abrégé', 'T'));
 export const FR = ['Do', txc('solfège', 'Ré'), 'Mi', 'Fa', 'Sol', 'La', 'Si']; // noms en solfège, dans toutes les langues
-export const EN = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+export const EN = ['C', 'D', 'E', 'F', 'G', 'A', LETTER_NOTATION === 'de' ? 'H' : 'B'];
 /** Noms des touches blanches dans la langue de l'interface. */
-const KEY_NAMES = TEXT_NOTATION === 'en' ? EN : FR;
+const KEY_NAMES = TEXT_NOTATION === 'fr' ? FR : EN;
 const pcOf = (p) => ((p % 12) + 12) % 12;
 
 /** Repère visuel de chaque note par rapport aux groupes de touches noires. */
@@ -342,7 +344,7 @@ export const COURSE = [
     id: 'cours-05', title: tx('Notation française et anglaise'), level: 0, minutes: 5,
     objective: tx('Passer sans effort de Do-Ré-Mi à C-D-E.'),
     explain: `<p>${tx`Les pays anglo-saxons et germaniques nomment les notes avec des lettres :`}</p>
-      <table class="table-mini"><tr><th>${tx`Français`}</th>${FR.map((n) => `<td>${n}</td>`).join('')}</tr><tr><th>${tx`Anglais`}</th>${EN.map((n) => `<td>${n}</td>`).join('')}</tr></table>
+      <table class="table-mini"><tr><th>${tx`Français`}</th>${FR.map((n) => `<td>${n}</td>`).join('')}</tr><tr><th>${txc('lettres', 'Anglais')}</th>${EN.map((n) => `<td>${n}</td>`).join('')}</tr></table>
       <p>${tx`On commence à <strong>La = A</strong> (A, B, C… dans l'ordre de l'alphabet à partir de La). Les grilles d'accords, les partitions modernes et beaucoup de logiciels utilisent ces lettres. Attention : en allemand, Si se dit H (et B désigne Si♭).`}</p>`,
     demo: [],
     range: [48, 84],
@@ -404,7 +406,7 @@ export const COURSE = [
     pass: 0.8,
     steps: (r) => {
       const out = [];
-      for (const v of shuffle(r, VALUES).slice(0, 4)) out.push(quiz(tx`Combien dure une ${v.fr.toLowerCase()} ?`, choicesWith(r, beatsText(v.beats), VALUES.map((x) => beatsText(x.beats))), beatsText(v.beats), `${v.fr} = ${beatsText(v.beats)}.`));
+      for (const v of shuffle(r, VALUES).slice(0, 4)) out.push(quiz(tx`Combien dure une ${lower(v.fr)} ?`, choicesWith(r, beatsText(v.beats), VALUES.map((x) => beatsText(x.beats))), beatsText(v.beats), `${v.fr} = ${beatsText(v.beats)}.`));
       out.push(quiz(tx('Quel silence dure autant qu\'une noire ?'), [tx('Soupir'), txc('silence', 'Pause'), tx('Demi-pause'), tx('Demi-soupir')], tx('Soupir'), tx('Soupir = 1 temps, comme la noire.')));
       out.push(quiz(tx('Combien dure une blanche pointée ?'), [tx('3 temps'), tx('2 temps'), tx('2 temps ½'), tx('4 temps')], tx('3 temps'), tx('2 temps + la moitié (1 temps) = 3 temps.')));
       out.push(quiz(tx('Combien de croches dans une blanche ?'), ['4', '2', '8', '3'], '4', tx('Une blanche = 2 temps = 4 demi-temps.')));
@@ -576,7 +578,7 @@ export const COURSE = [
     steps: () => [
       { type: 'seq', notes: [60, 62, 64, 65, 67, 69, 71, 72], prompt: tx('Gamme de Do majeur, main droite : 1 2 3, pouce sous, 1 2 3 4 5.') },
       { type: 'seq', notes: [67, 69, 71, 72, 74, 76, 78, 79], prompt: tx('Gamme de Sol majeur : n\'oubliez pas le Fa♯ !') },
-      quiz(tx('Quel est le schéma de la gamme majeure ?'), ['T T ½ T T T ½', 'T ½ T T ½ T T', 'T T T ½ T T ½', '½ T T T ½ T T'], 'T T ½ T T T ½', tx('Ton, ton, demi-ton, ton, ton, ton, demi-ton.')),
+      quiz(tx('Quel est le schéma de la gamme majeure ?'), ['T T ½ T T T ½', 'T ½ T T ½ T T', 'T T T ½ T T ½', '½ T T T ½ T T'].map(formula), formula('T T ½ T T T ½'), tx('Ton, ton, demi-ton, ton, ton, ton, demi-ton.')),
       quiz(tx('Quelle altération contient la gamme de Ré majeur ?'), [tx('Fa♯ et Do♯'), tx('Si♭'), tx('Fa♯ seulement'), tx('Aucune')], tx('Fa♯ et Do♯'), tx('Ré Mi Fa♯ Sol La Si Do♯ Ré : deux dièses.')),
       { type: 'seq', notes: [60, 64, 67, 72], prompt: tx('Arpège de Do majeur : Do Mi Sol Do (1 2 3 5).') },
     ],

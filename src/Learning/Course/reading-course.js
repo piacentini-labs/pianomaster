@@ -2,7 +2,7 @@
 // Questions générées sur la portée (graine) : chaque réponse se calcule à partir des hauteurs affichées. Les exercices
 // pratiques utilisent le générateur vérifié (lecture, lecture à vue, coordination, mélodie accompagnée, agilité).
 
-import { tx, txc, COLON } from '../../Core/I18n/i18n.js';
+import { tx, txc, COLON, lower } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, rhythmStaff, rhythmOnsets } from './course.js';
 import { staffPosition } from '../../Piano/Notation/staff.js';
 import { RHYTHM_BANKS } from './rhythm-course.js';
@@ -52,7 +52,7 @@ export const READING_COURSE = [
         const b = TREBLE[TREBLE.indexOf(a) + d - 1];
         const n = stepsBetween(a, b, 'treble');
         const choices = [2, 3, 4, 5].map((x) => INTERVAL[x]);
-        out.push(quiz(tx('Quel intervalle sépare ces deux notes ?'), choices, INTERVAL[n], tx`${noteLabel(a)} → ${noteLabel(b)} : ${n} noms de notes, une ${INTERVAL[n].toLowerCase()}.`, { staff: { clef: 'treble', notes: [{ pitch: a, dur: 'h' }, { pitch: b, dur: 'h' }] }, keepOrder: true }));
+        out.push(quiz(tx('Quel intervalle sépare ces deux notes ?'), choices, INTERVAL[n], tx`${noteLabel(a)} → ${noteLabel(b)} : ${n} noms de notes, une ${lower(INTERVAL[n])}.`, { staff: { clef: 'treble', notes: [{ pitch: a, dur: 'h' }, { pitch: b, dur: 'h' }] }, keepOrder: true }));
       }
       out.push(quiz(tx('Deux notes sur deux lignes voisines forment…'), [tx('une tierce'), tx('une seconde'), tx('une quinte'), tx('une octave')], tx('une tierce'), tx('Ligne → ligne suivante : on saute un interligne, donc une tierce.')));
       // au clavier : lire la première note, puis trouver la seconde par l'intervalle
@@ -108,7 +108,7 @@ export const READING_COURSE = [
       // jouer un motif lu d'un coup d'œil (gamme ou arpège)
       const kind = pick(r, [tx('Gamme montante'), tx('Arpège')]);
       const notes = kinds[kind](pick(r, [0, 2, 4]));
-      out.push({ type: 'seq', notes, prompt: tx`Repérez le motif (${kind.toLowerCase()}), puis jouez-le sans vous arrêter.`, staff: { clef: 'treble', notes: notes.map((pitch) => ({ pitch, dur: 'q' })) } });
+      out.push({ type: 'seq', notes, prompt: tx`Repérez le motif (${lower(kind)}), puis jouez-le sans vous arrêter.`, staff: { clef: 'treble', notes: notes.map((pitch) => ({ pitch, dur: 'q' })) } });
       return out;
     },
     practice: [{ title: tx('Arpège de Do majeur'), spec: { type: 'arpeggio', key: 0, hands: 'R', bpm: 60 }, goal: 85 }],

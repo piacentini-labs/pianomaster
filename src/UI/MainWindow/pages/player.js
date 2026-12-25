@@ -3,7 +3,7 @@
 // plage de notes réglable, panneaux masquables, boucle intelligente et boucle A–B, répétition, retour intelligent,
 // métronome, décompte, enregistrement audio / vidéo, coach (tempo adaptatif, analyse des erreurs) et bilan.
 
-import { i18n, tx, txc, PERCENT, COLON } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, txc, PERCENT, COLON, lower } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { motionAllowed } from '../../Themes/themes.js';
 import { esc, el, modal, toast, ring, levelBadge, promptDialog } from '../../Components/ui.js';
@@ -649,8 +649,8 @@ export default {
           <div class="col" style="gap:6px;flex:1"><strong style="font-size:1.1em;color:var(--text)">${esc(headline)}</strong>
             <span class="chip ${ex.passed ? 'on' : 'bad'}" style="align-self:flex-start">${partWord} ${ex.partIndex + 1} / ${ex.total}${COLON}${ex.passed ? tx('réussie') : tx('non réussie')}</span>
             ${ex.reasons?.length ? `<span class="muted">${esc(ex.reasons.join(' · '))}</span>` : ''}</div></div>
-        ${states.length && !placement ? `<div class="row wrap" style="gap:6px" data-exam-parts>${states.map((x) => `<span class="chip ${x.state === 'passed' ? 'on' : x.state === 'failed' ? 'bad' : ''}">${esc(tx`Épreuve ${x.index + 1} : ${x.label.toLowerCase()}`)}${x.best != null ? ` ${tx`(meilleur ${Math.round(x.best)} %)`}` : ''}</span>`).join('')}</div>` : ''}
-        ${ex.finished && placement ? `<p style="margin:0">${tx`${ex.outcome.validated.length ? `${tx`Niveaux ouverts par l'évaluation : ${esc(ex.outcome.validated.map(levelTitle).join(', '))} (chacun reste à confirmer par ses autres épreuves).`} ` : ''}${ex.outcome.failedSkill ? tx`Compétence à consolider : ${esc(ex.outcome.failedSkill.toLowerCase())}.` : tx('Toutes les étapes sont réussies.')} C'est un conseil, pas un verdict : vous choisissez où commencer, et vous pourrez refaire l'évaluation quand vous voulez.`}</p>` : ''}
+        ${states.length && !placement ? `<div class="row wrap" style="gap:6px" data-exam-parts>${states.map((x) => `<span class="chip ${x.state === 'passed' ? 'on' : x.state === 'failed' ? 'bad' : ''}">${esc(tx`Épreuve ${x.index + 1} : ${lower(x.label)}`)}${x.best != null ? ` ${tx`(meilleur ${Math.round(x.best)} %)`}` : ''}</span>`).join('')}</div>` : ''}
+        ${ex.finished && placement ? `<p style="margin:0">${tx`${ex.outcome.validated.length ? `${tx`Niveaux ouverts par l'évaluation : ${esc(ex.outcome.validated.map(levelTitle).join(', '))} (chacun reste à confirmer par ses autres épreuves).`} ` : ''}${ex.outcome.failedSkill ? tx`Compétence à consolider : ${esc(lower(ex.outcome.failedSkill))}.` : tx('Toutes les étapes sont réussies.')} C'est un conseil, pas un verdict : vous choisissez où commencer, et vous pourrez refaire l'évaluation quand vous voulez.`}</p>` : ''}
         ${!ex.finished && placement ? `<p class="muted" style="margin:0">${tx`Vous pouvez enchaîner avec l'étape suivante ou faire une pause : l'évaluation reprendra où vous l'avez laissée (page Niveaux).`}</p>` : ''}
         ${ex.finished && !placement && !ex.runPassed ? `<p style="margin:0">${tx`Les épreuves réussies sont conservées. ${remaining.length ? tx`Il reste à réussir : ${esc(remaining.map((x) => x.skill || x.title).join(', '))}. Le prochain passage ne proposera que ${remaining.length > 1 ? tx('ces épreuves') : tx('cette épreuve')}.` : ''} Le bilan propose des exercices pour la préparer.`}</p>` : ''}
         ${!ex.finished && !ex.passed && !placement ? `<p class="muted" style="margin:0">${tx`L'examen continue : les épreuves restantes sont évaluées pour établir un bilan complet.`}</p>` : ''}
@@ -1005,7 +1005,7 @@ export default {
       const cfg = ctx.settings.learning;
       const fade = cfg.fadeNames && st.progress ? nameFadeLevel(st.progress.progress) : 0;
       panel.innerHTML = `
-        <div><h3>${tx`Consigne`}</h3><p style="margin:0;line-height:1.5">${esc(mode.help)}${st.mode !== 'listen' ? ` ${tx`Vous jouez : <strong>${esc(HANDS.find((h) => h.id === st.hands)?.label.toLowerCase() || '')}</strong>${cfg.playOtherHands && st.hands !== 'both' ? tx(', l\'ordinateur joue le reste') : ''}.`}` : ''}</p></div>
+        <div><h3>${tx`Consigne`}</h3><p style="margin:0;line-height:1.5">${esc(mode.help)}${st.mode !== 'listen' ? ` ${tx`Vous jouez : <strong>${esc(lower(HANDS.find((h) => h.id === st.hands)?.label || ''))}</strong>${cfg.playOtherHands && st.hands !== 'both' ? tx(', l\'ordinateur joue le reste') : ''}.`}` : ''}</p></div>
         <div class="row wrap" style="gap:6px"><span class="chip ${devs.length ? 'on' : ''}">${icon('usb', 13)}${devs.length ? esc(devs.map((d) => d.name).join(', ')) : tx('Aucun clavier MIDI')}</span><span class="chip"><i class="legend-key user">${tx`</i>vos notes`}</span><span class="chip"><i class="legend-key auto">${tx`</i>jouées par le logiciel`}</span></div>
         ${st.fingerAdapt ? `<div class="card flat" style="padding:12px"><strong style="display:flex;align-items:center;gap:6px">${icon('hand', 14)}${tx`Doigté adapté</strong>`}<p class="muted" style="margin:6px 0 8px;font-size:.88em">${esc(st.fingerAdapt.message)}</p>
           <div class="row wrap">${st.fingerAdapt.simplified ? `<button class="btn sm" data-a="simplified">${icon('wand', 13)}${tx`Version simplifiée`}</button>` : ''}<button class="btn sm ghost" data-a="fingersettings">${icon('settings', 13)}${tx`Doigts utilisables`}</button></div></div>` : ''}

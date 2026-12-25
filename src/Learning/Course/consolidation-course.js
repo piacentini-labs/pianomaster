@@ -5,6 +5,7 @@
 // (CROSS_PREREQS du registre). Aucune notion nouvelle : seulement ce qui a été enseigné dans les modules A à K.
 
 import { tx } from '../../Core/I18n/i18n.js';
+import { pitchClassName } from '../../Piano/Notes/notes.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel } from './course.js';
 
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
@@ -42,7 +43,7 @@ export const CONSOLIDATION_COURSE = [
       const flat = pick(r, [62, 64, 67, 69, 71]);
       return [
         exactStep(sharp + 1, tx`Jouez ${noteLabel(sharp + 1, true)} (${noteLabel(sharp, true)} dièse).`),
-        exactStep(flat - 1, tx`Jouez ${pitchLabel(flat)}♭ (au-dessus du Do central) : un demi-ton sous ${pitchLabel(flat)}.`),
+        exactStep(flat - 1, tx`Jouez ${pitchClassName(flat - 1, { flats: true })} (au-dessus du Do central) : un demi-ton sous ${pitchLabel(flat)}.`),
         exactStep(66, tx`Jouez la note un ton au-dessus de ${noteLabel(64, true)}.`),
         exactStep(60, tx`Jouez la note un demi-ton au-dessous de ${noteLabel(61, true)}.`),
         quiz(tx('Mi♯ correspond à quelle touche ?'), [tx('Fa'), tx('Mi'), tx('Fa♯'), tx('Une touche noire')], tx('Fa'), tx('Entre Mi et Fa, il n\'y a pas de touche noire : Mi monté d\'un demi-ton tombe sur Fa.')),

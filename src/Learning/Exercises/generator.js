@@ -3,8 +3,7 @@
 // Chaque exercice est décrit par une « spécification » sérialisable : il peut être régénéré à l'identique.
 
 import { tx } from '../../Core/I18n/i18n.js';
-import { scalePitches, scaleFingering, triadPitches, arpeggioFingering, keyName, keySignatureFor, SCALES } from '../../Piano/Scales/scales.js';
-import { pitchClassName } from '../../Piano/Notes/notes.js';
+import { scalePitches, scaleFingering, triadPitches, arpeggioFingering, keyName, keySignatureFor, SCALES, scaleName } from '../../Piano/Scales/scales.js';
 import { SIGHT_RULES, barViolations, melodyViolations, rhythmCells, rhythmViolations } from './music-rules.js';
 
 export const EXERCISE_TYPES = [
@@ -630,7 +629,7 @@ export function exerciseTitle(spec) {
   if (s.title) return s.title;
   const type = EXERCISE_TYPES.find((t) => t.id === s.type)?.label || tx('Exercice');
   const hands = { R: tx('main droite'), L: tx('main gauche'), both: tx('deux mains') }[s.hands];
-  const key = s.type === 'scale' ? `${pitchClassName(s.key)} ${SCALES[s.scale].label.toLowerCase()}` : keyName(s.key, s.minor);
+  const key = s.type === 'scale' ? scaleName(s.key, s.scale) : keyName(s.key, s.minor);
   const prog = ['progression', 'accompanied'].includes(s.type) ? ` ${PROGRESSIONS[s.prog].label}` : '';
   return `${type}${prog} — ${key}${s.octaves > 1 && ['scale', 'arpeggio'].includes(s.type) ? ` ${tx`(${s.octaves} octaves)`}` : ''}, ${hands}`;
 }

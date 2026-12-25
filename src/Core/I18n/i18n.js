@@ -95,6 +95,13 @@ export function ordinal(n, { feminine = false, language = code } = {}) {
   if (language === 'de') return `${n}.`;
   return `${n}${language === 'it' ? '' : '.'}${feminine ? 'ª' : 'º'}`;
 }
+/**
+ * Libellé repris au milieu d'une phrase : minuscules partout, sauf en allemand où les noms gardent leur majuscule
+ * (« Gamme Majeure » → « gamme majeure », mais « Viertelnote » reste « Viertelnote »). Seuls y sont mis en minuscule
+ * l'article ou l'adjectif placé en tête.
+ */
+const GERMAN_LOWER = new Set(['Aufsteigende', 'Absteigende', 'Steigt', 'Fällt', 'Große', 'Großer', 'Kleine', 'Kleiner', 'Reine', 'Nicht', 'Bestanden', 'Geschafft', 'Läuft', 'Erneut', 'Noch', 'Zuletzt', 'Übersprungen', 'Hinzugefügt', 'Ganze', 'Halbe', 'Punktierte', 'Natürliches', 'Harmonisches', 'Melodisches', 'Vermindert', 'Übermäßig', 'Chromatisch', 'Linke', 'Rechte', 'Beide', 'Die', 'Der', 'Das', 'Den', 'Eine', 'Ein', 'Nach', 'Mit', 'Auf', 'In', 'Zu']);
+export const lower = (s, language = code) => (language !== 'de' ? String(s).toLowerCase() : String(s).replace(/^\p{L}+/u, (w) => (GERMAN_LOWER.has(w) ? w.toLowerCase() : w)));
 /** Texte sans mot (« {0} : {1} », « 1-2-3 ») : rien à traduire, seulement la ponctuation à adapter. */
 const punctuation = (s) => s.replace(/ ([:;!?])(?= |$|<)/g, '$1').replace(/ %/g, PERCENT).replace(/« ?([^«»]*?) ?»/g, (all, x) => quoted(x));
 

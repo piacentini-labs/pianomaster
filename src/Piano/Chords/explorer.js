@@ -3,8 +3,8 @@
 // l'accord se construit (en demi-tons, avec le nom de chaque intervalle) et ses renversements.
 // Orthographe exacte : chaque note de l'accord prend la lettre de son degré (Do majeur 7 = Do – Mi – Sol – Si♭, jamais La♯).
 
-import { tx } from '../../Core/I18n/i18n.js';
-import { TEXT_NOTATION } from '../Notes/notes.js';
+import { tx, lower } from '../../Core/I18n/i18n.js';
+import { TEXT_NOTATION, LETTER_NOTATION, chordTitle } from '../Notes/notes.js';
 import { spell } from '../Scales/theory.js';
 
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
@@ -35,7 +35,7 @@ export const INVERSION_LABELS = [tx('État fondamental'), tx('1er renversement')
 
 const typeOf = (id) => EXPLORER_TYPES.find((t) => t.id === id) || EXPLORER_TYPES[0];
 
-/** Notes orthographiées d'un accord : [{ pc, letter, acc, fr, en, interval, degree }]. */
+/** Notes orthographiées d'un accord : [{ pc, letter, acc, fr, en, de, interval, degree }]. */
 export function chordTones(rootIdx, typeId) {
   const [letter, acc] = EXPLORER_ROOTS[rootIdx] || EXPLORER_ROOTS[0];
   const rootPc = (LETTER_PC[letter] + acc + 12) % 12;
@@ -44,7 +44,7 @@ export function chordTones(rootIdx, typeId) {
     const l = (letter + t.degrees[i] - 1) % 7;
     const pc = (rootPc + iv) % 12;
     const a = ((pc - LETTER_PC[l] + 18) % 12) - 6;
-    return { pc, letter: l, acc: a, fr: spell(l, a, 'fr'), en: spell(l, a, 'en'), name: spell(l, a, TEXT_NOTATION), interval: iv, degree: t.degrees[i] };
+    return { pc, letter: l, acc: a, fr: spell(l, a, 'fr'), en: spell(l, a, 'en'), de: spell(l, a, 'de'), name: spell(l, a, TEXT_NOTATION), interval: iv, degree: t.degrees[i] };
   });
 }
 
@@ -52,7 +52,7 @@ export function chordTones(rootIdx, typeId) {
 export function chordLabel(rootIdx, typeId) {
   const [letter, acc] = EXPLORER_ROOTS[rootIdx] || EXPLORER_ROOTS[0];
   const t = typeOf(typeId);
-  return { fr: `${spell(letter, acc, TEXT_NOTATION)} ${t.label.toLowerCase()}`, symbol: `${spell(letter, acc, 'en')}${t.symbol}` };
+  return { fr: chordTitle(spell(letter, acc, TEXT_NOTATION), t.label), symbol: `${spell(letter, acc, LETTER_NOTATION)}${t.symbol}` };
 }
 
 /**
@@ -81,7 +81,7 @@ export function chordRecipe(rootIdx, typeId) {
     const gap = tones[i].interval - tones[i - 1].interval;
     steps.push(tx`Comptez ${gap} demi-ton${gap > 1 ? 's' : ''} de plus vers la droite : ${tones[i].name}, ${DEGREE_ROLE[tones[i].degree]} (${INTERVAL_NAMES[tones[i].interval]} au-dessus de ${tones[0].name}).`);
   }
-  return { steps, mood: tx`Un accord ${t.label.toLowerCase()} sonne ${t.mood}` };
+  return { steps, mood: tx`Un accord ${lower(t.label)} sonne ${t.mood}` };
 }
 
 /** Explication d'un renversement : quelle note est à la basse, pourquoi le son change un peu. */

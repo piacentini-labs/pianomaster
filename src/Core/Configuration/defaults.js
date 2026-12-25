@@ -64,11 +64,11 @@ export const DEFAULT_SETTINGS = {
 
 export const CHOICES = {
   'general.language': ['auto', ...Object.keys(LANGUAGES).filter((c) => LANGUAGES[c].available || LANGUAGES[c].trial)], // voir langues.js
-  'general.noteNames': ['fr', 'en', 'both', 'none'],
+  'general.noteNames': ['fr', 'en', 'de', 'both', 'none'],
   'general.octaveStyle': ['fr', 'intl'],
   'interface.density': ['comfortable', 'compact'],
   'display.keyLabels': ['none', 'c', 'all', 'every'],
-  'display.keyNoteNames': ['same', 'fr', 'en', 'both', 'none'],
+  'display.keyNoteNames': ['same', 'fr', 'en', 'de', 'both', 'none'],
   'display.noteColors': ['hands', 'pitch'],
   'display.notePalette': ['vive', 'douce'],
   'display.holdEffect': ['flame', 'glow', 'pulse', 'particles', 'wave'],

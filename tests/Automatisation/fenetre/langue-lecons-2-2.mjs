@@ -1,12 +1,12 @@
-// 2.2, 2.3 — anglais ou néerlandais (à l'essai) dans l'application réelle : leçons (réponses justes et fausses), lecteur, bibliothèque et jeux, sans français restant
-// Lancement : node tests/Automatisation/fenetre/langue-lecons-2-2.mjs [dossier-captures] [en|nl]
+// 2.2, 2.3 — anglais, néerlandais ou allemand (à l'essai) dans l'application réelle : leçons (réponses justes et fausses), lecteur, bibliothèque et jeux, sans français restant
+// Lancement : node tests/Automatisation/fenetre/langue-lecons-2-2.mjs [dossier-captures] [en|nl|de]
 import path from 'node:path';
 import { launch, reporter, sleep, removeTempData, frenchFinder } from './lib-cdp.mjs';
 
 const out = process.argv[2] || null;
 const lang = process.argv[3] || 'en';
 const R = reporter(`Leçons, lecteur et jeux : langue ${lang}`);
-const cdp = await launch({ port: lang === 'en' ? 9499 : 9519, lang });
+const cdp = await launch({ port: { en: 9499, nl: 9519, de: 9529 }[lang], lang });
 const ev = (e) => cdp.ev(e);
 const shot = async (name) => { if (out) await cdp.shot(path.join(out, `langue-${lang}-${name}.png`)); };
 const { look, list } = frenchFinder(cdp, lang);
@@ -37,7 +37,7 @@ try {
   // fiche d'un morceau, catalogue
   await ev("window.pianomaster.navigate('library')");
   await sleep(400);
-  R.check('Bibliothèque : titres et genres du catalogue traduits', await ev(`window.pianomaster.pieces.some((p) => p.genre === '${{ en: 'Classical', nl: 'Klassiek' }[lang]}' && p.genre_id === 'Classique')`));
+  R.check('Bibliothèque : titres et genres du catalogue traduits', await ev(`window.pianomaster.pieces.some((p) => p.genre === '${{ en: 'Classical', nl: 'Klassiek', de: 'Klassik' }[lang]}' && p.genre_id === 'Classique')`));
   for (const g of ['detective', 'puzzle', 'oreille', 'intervalles']) {
     await ev(`window.pianomaster.navigate('games', { game: '${g}' })`);
     await look(`jeu ${g}`);

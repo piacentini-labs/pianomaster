@@ -6,7 +6,7 @@
 // Nomenclature affinée selon le contenu réellement disponible : six niveaux. « Intermédiaire avancé », « Expert » et
 // « Professionnel » sont réservés pour la suite : aucun niveau vide n'est créé.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, lower } from '../../Core/I18n/i18n.js';
 import { PATH } from './path.js';
 
 /** Épreuve : exercice généré (graine fixe), mode imposé, précision minimale, vitesse minimale, mains imposées. */
@@ -229,7 +229,7 @@ export function partSpecForAttempt(spec, attempt = 0) {
 export function placementPlan(targetId) {
   const target = levelById(targetId);
   if (!target) throw new Error(tx('Niveau inconnu.'));
-  return LEVELS.filter((l) => l.rank < target.rank).map((l) => ({ levelId: l.id, ...l.exam[0], title: tx`Positionnement — ${l.title} : ${l.exam[0].skill.toLowerCase()}` }));
+  return LEVELS.filter((l) => l.rank < target.rank).map((l) => ({ levelId: l.id, ...l.exam[0], title: tx`Positionnement — ${l.title} : ${lower(l.exam[0].skill)}` }));
 }
 
 /** Niveau de départ recommandé après un test de positionnement (résultats dans l'ordre du plan). */

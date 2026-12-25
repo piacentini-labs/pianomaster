@@ -1,6 +1,6 @@
 // PianoMaster — Bibliothèque : recherche instantanée, filtres, tri, collections, favoris, doublons, fiche morceau
 
-import { i18n, tx } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, lower } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, el, levelBadge, coverStyle, initials, modal, confirmDialog, promptDialog, toast, debounce, friendlyError } from '../../Components/ui.js';
 import { formatDuration, noteName } from '../../../Piano/Notes/notes.js';
@@ -207,7 +207,7 @@ export default {
       const head = (k, l) => {
         const on = state.sort === k;
         const arrow = on ? (state.sortDir === 'desc' ? ' ▼' : ' ▲') : '';
-        return `<button data-sorthead="${k}" class="${on ? 'on' : ''}" aria-sort="${on ? (state.sortDir === 'desc' ? 'descending' : 'ascending') : 'none'}" title="${esc(on ? tx`${sortLabel(k, state.sortDir)} — cliquer pour inverser` : tx`Trier par ${SORTS[k].label.toLowerCase()}`)}">${l}${arrow}</button>`;
+        return `<button data-sorthead="${k}" class="${on ? 'on' : ''}" aria-sort="${on ? (state.sortDir === 'desc' ? 'descending' : 'ascending') : 'none'}" title="${esc(on ? tx`${sortLabel(k, state.sortDir)} — cliquer pour inverser` : tx`Trier par ${lower(SORTS[k].label)}`)}">${l}${arrow}</button>`;
       };
       listEl.innerHTML = `<div class="table"><div class="thead"><span></span>${head('title', tx('Titre'))}${head('composer', tx('Compositeur'))}${head('level', tx('Niveau'))}${head('duration', tx('Durée'))}${head('tempo', tx('Tempo'))}${head('progress', tx('Progression'))}<span></span></div>
         <div class="vlist" style="height:${list.length * ROW_H}px"></div></div>`;

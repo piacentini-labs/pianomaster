@@ -4,11 +4,11 @@
 import { tx } from '../../Core/I18n/i18n.js';
 import { esc, modal } from './ui.js';
 import { COMPUTER_LAYOUT, computerKeyToPitch, keyLabels } from '../../MIDI/Devices/devices.js';
-import { noteName, namesShown } from '../../Piano/Notes/notes.js';
+import { noteName, namesShown, TEXT_NOTATION } from '../../Piano/Notes/notes.js';
 
 /** HTML du schéma pour une octave donnée (rangée noire décalée d'une demi-touche, comme sur un piano). */
 export function computerKeysHtml({ octave, labelOf, settings }) {
-  const lang = namesShown(settings.general.noteNames) ? settings.general.noteNames : 'fr';
+  const lang = namesShown(settings.general.noteNames) ? settings.general.noteNames : TEXT_NOTATION;
   const nn = (p) => noteName(p, { lang, octaveStyle: settings.general.octaveStyle });
   const key = (code, black) => {
     if (!code) return '<span class="ck-key ck-gap"></span>';

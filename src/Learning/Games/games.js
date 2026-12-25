@@ -10,7 +10,8 @@
 // explicite après une erreur dans une suite de notes (`seqRule`) : reprendre à la note fausse, recommencer toute la
 // suite, ou fin de partie (Simon).
 
-import { tx, txc, ordinal } from '../../Core/I18n/i18n.js';
+import { tx, txc, ordinal, lower } from '../../Core/I18n/i18n.js';
+import { chordTitle } from '../../Piano/Notes/notes.js';
 import { rng, noteLabel, pitchLabel, shuffle, pick, choicesWith, LANDMARKS } from '../Course/course.js';
 import { scaleFingering } from '../../Piano/Scales/scales.js';
 import { RHYTHM_BANKS } from '../Course/rhythm-course.js';
@@ -97,7 +98,7 @@ export const GAMES = [
       if (level >= 4) {
         const q = pick(r, level === 4 ? [tx('Majeur'), tx('Mineur')] : Object.keys(CHORDS));
         const notes = CHORDS[q].map((x) => root + x);
-        return { type: 'chord', notes, anyOctave: true, prompt: tx`Jouez l'accord de ${pitchLabel(root % 12)} ${q.toLowerCase()} (notes : à vous de les trouver).`, explain: notes.map((p) => pitchLabel(p % 12)).join(' – ') };
+        return { type: 'chord', notes, anyOctave: true, prompt: tx`Jouez l'accord de ${chordTitle(pitchLabel(root % 12), q)} (notes : à vous de les trouver).`, explain: notes.map((p) => pitchLabel(p % 12)).join(' – ') };
       }
       const pool = level <= 2 ? [tx('Majeur'), tx('Mineur')] : Object.keys(CHORDS);
       const q = pick(r, pool);
@@ -217,7 +218,7 @@ export const GAMES = [
       const pool = level <= 2 ? [tx('Majeure'), tx('Mineure naturelle')] : Object.keys(types);
       const t = pick(r, pool);
       const root = pick(r, [55, 57, 60, 62]);
-      return quiz(tx('Quelle gamme entendez-vous ?'), pool, t, tx`Gamme ${t.toLowerCase()}.`, { listen: types[t].map((x) => root + x), melodic: true });
+      return quiz(tx('Quelle gamme entendez-vous ?'), pool, t, tx`Gamme ${lower(t)}.`, { listen: types[t].map((x) => root + x), melodic: true });
     },
   },
   {

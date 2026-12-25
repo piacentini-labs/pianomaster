@@ -1,6 +1,6 @@
 // PianoMaster — Accueil : reprise, objectifs du jour, coach, récents et favoris
 
-import { i18n, tx, PERCENT } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, PERCENT, lower } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, ring, levelBadge, coverStyle, initials, barChart } from '../../Components/ui.js';
 import { recommendations } from '../../../AI/coach.js';
@@ -120,7 +120,7 @@ export default {
         <div class="card-head"><h2>${icon('path', 20)}${tx`Mon parcours`}</h2><span class="spacer"></span><button class="btn sm ghost" data-go="levels">${tx`Niveaux et examens`}</button></div>
         <div class="journey">
           <div class="j-cell"><h4>${tx`Étape actuelle`}</h4><p><strong>${esc(announced.current?.title || tx('Tous les niveaux validés'))}</strong>${currentLevel ? ` <span class="faint">— ${esc(currentLevel.goal)}</span>` : ''}</p>
-            ${currentStatus ? `<div class="part-states">${currentStatus.parts.map((p) => `<span class="chip state-${p.state}" title="${esc(p.title)}">${esc(tx`Épreuve ${p.index + 1} : ${p.label.toLowerCase()}`)}</span>`).join('')}</div>` : ''}</div>
+            ${currentStatus ? `<div class="part-states">${currentStatus.parts.map((p) => `<span class="chip state-${p.state}" title="${esc(p.title)}">${esc(tx`Épreuve ${p.index + 1} : ${lower(p.label)}`)}</span>`).join('')}</div>` : ''}</div>
           <div class="j-cell"><h4>${tx`Déjà validé`}</h4><p>${tx`${doneLessons} leçon${doneLessons > 1 ? 's' : ''} · ${levelsData.status.validatedCount} niveau${levelsData.status.validatedCount > 1 ? 'x' : ''}${notions ? ` ${tx`· ${(notions.introduced || []).length} notion${(notions.introduced || []).length > 1 ? 's' : ''} apprise${(notions.introduced || []).length > 1 ? 's' : ''}`}` : ''}`}</p>
             ${notions ? `<p class="faint" style="font-size:.86em;margin-top:4px">${tx`Mains : droite ${notions.hands.R ? '✓' : '—'} · gauche ${notions.hands.L ? '✓' : '—'} · deux mains ${notions.hands.both ? '✓' : tx('pas encore apprises')}`}</p>` : ''}</div>
           <div class="j-cell"><h4>${tx`Prochaine étape`}</h4><p>${programItems[0] ? `<a href="#" data-journey-next>${esc(programItems[0].title)}</a>` : currentStatus && currentStatus.nextPart != null ? esc(tx`Épreuve ${currentStatus.nextPart + 1} : ${currentStatus.parts[currentStatus.nextPart].skill}`) : '—'}</p>

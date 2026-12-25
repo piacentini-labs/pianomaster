@@ -6,6 +6,7 @@
 // notion (correction.js).
 
 import { tx, txc, ordinal } from '../../Core/I18n/i18n.js';
+import { modalName } from '../../Piano/Notes/notes.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel } from './course.js';
 import { scaleFingering } from '../../Piano/Scales/scales.js';
 import { ELISE_FINGERING } from '../../MIDI/Library/demo-pieces.js';
@@ -82,13 +83,13 @@ export const FINGERING_COURSE = [
         const f = pick(r, [2, 3, 4, 5]);
         const p = positionPitch(root, f, 'R', minor);
         const pool = [...new Set([0, 1, 2, 3, 4].map((i) => (minor ? MINOR : MAJOR)[i]).map((o) => pitchLabel((root + o) % 12)).concat(pitchLabel((p + 1) % 12)))];
-        out.push(quiz(tx`Position de ${pitchLabel(root % 12)}${minor ? tx(' mineur') : ''}, main droite (pouce sur ${noteLabel(root, true)}) : quelle note joue le doigt ${f} ?`,
+        out.push(quiz(tx`Position de ${minor ? modalName(pitchLabel(root % 12), true) : pitchLabel(root % 12)}, main droite (pouce sur ${noteLabel(root, true)}) : quelle note joue le doigt ${f} ?`,
           choicesWith(r, pitchLabel(p % 12), pool), pitchLabel(p % 12), tx`Le doigt ${f} joue la ${['', tx('tonique'), tx('deuxième'), tx('troisième'), tx('quatrième'), tx('cinquième')][f]} note de la position : ${noteLabel(p, true)}.`));
       }
       out.push(quiz(tx('En position de Ré majeur, quel doigt de la main droite est sur une touche noire ?'), ['3', '2', '4', '5'], '3', tx('Ré Mi Fa♯ Sol La : Fa♯, sous le 3, est une touche noire.')));
       out.push(quiz(tx('En position de Fa majeur, quel doigt de la main droite est sur une touche noire ?'), ['4', '3', '2', '5'], '4', tx('Fa Sol La Si♭ Do : Si♭, sous le 4, est une touche noire.')));
       const [root, minor] = pick(r, positions);
-      out.push(exactStep(positionPitch(root, 3, 'R', minor), tx`Position de ${pitchLabel(root % 12)}${minor ? tx(' mineur') : ''}, main droite : jouez la note du doigt 3.`));
+      out.push(exactStep(positionPitch(root, 3, 'R', minor), tx`Position de ${minor ? modalName(pitchLabel(root % 12), true) : pitchLabel(root % 12)}, main droite : jouez la note du doigt 3.`));
       return out;
     },
     practice: [{ title: tx('Cinq doigts en Sol majeur, main droite'), spec: { type: 'fiveFinger', key: 7, hands: 'R', bpm: 60 }, goal: 85 }, { title: tx('Cinq doigts en La mineur, main droite'), spec: { type: 'fiveFinger', key: 9, minor: true, hands: 'R', bpm: 60 }, goal: 85 }],

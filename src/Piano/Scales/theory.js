@@ -3,7 +3,7 @@
 // accords sur les degrés, renversements, noms latins et anglo-saxons.
 
 import { tx, txc } from '../../Core/I18n/i18n.js';
-import { TEXT_NOTATION, modeName } from '../Notes/notes.js';
+import { TEXT_NOTATION, modalName, modeName } from '../Notes/notes.js';
 import { scaleFingering, arpeggioFingering, FINGERING_SOURCE } from './scales.js';
 
 const LETTERS_FR = ['Do', txc('solfège', 'Ré'), 'Mi', 'Fa', 'Sol', 'La', 'Si'];
@@ -26,11 +26,20 @@ export const SCALE_TYPES = {
   melodic: { label: tx('Mineure mélodique (ascendante)'), steps: [0, 2, 3, 5, 7, 9, 11] },
 };
 
+/** Allemand : Cis, Fisis, Des, Es, As, B (Si bémol), H (Si). */
+function spellGerman(letter, acc) {
+  const l = 'CDEFGAH'[letter];
+  if (acc >= 0) return l + 'is'.repeat(acc);
+  if (l === 'H') return acc === -1 ? 'B' : 'Heses';
+  return l + (l === 'E' || l === 'A' ? 's' : 'es') + 'es'.repeat(-acc - 1);
+}
+
 export function spell(letter, acc, lang = 'fr') {
+  if (lang === 'de') return spellGerman(letter, acc);
   return `${(lang === 'en' ? LETTERS_EN : LETTERS_FR)[letter]}${ACC[acc] ?? ''}`;
 }
 
-/** Notes orthographiées d'une gamme heptatonique : [{ letter, acc, pc, fr, en }]. */
+/** Notes orthographiées d'une gamme heptatonique : [{ letter, acc, pc, fr, en, de }]. */
 export function spelledScale(letter, acc, type = 'major') {
   const tonicPc = (LETTER_PC[letter] + acc + 12) % 12;
   return SCALE_TYPES[type].steps.map((st, i) => {
@@ -39,7 +48,7 @@ export function spelledScale(letter, acc, type = 'major') {
     let a = pc - LETTER_PC[l];
     if (a > 6) a -= 12;
     if (a < -6) a += 12;
-    return { letter: l, acc: a, pc, fr: spell(l, a, 'fr'), en: spell(l, a, 'en'), name: spell(l, a, TEXT_NOTATION) };
+    return { letter: l, acc: a, pc, fr: spell(l, a, 'fr'), en: spell(l, a, 'en'), de: spell(l, a, 'de'), name: spell(l, a, TEXT_NOTATION) };
   });
 }
 
@@ -72,7 +81,7 @@ export function degreeChords(letter, acc, type = 'major') {
     if (q === 'min' || q === 'dim') roman = roman.toLowerCase();
     if (q === 'dim') roman += '°';
     if (q === 'aug') roman += '+';
-    return { degree: i + 1, roman, quality: q, notes: [root, third, fifth], fr: `${root.name} ${QUALITY_FR[q]}`, en: `${root.en}${q === 'min' ? 'm' : q === 'dim' ? 'dim' : q === 'aug' ? 'aug' : ''}` };
+    return { degree: i + 1, roman, quality: q, notes: [root, third, fifth], fr: ['maj', 'min'].includes(q) ? modalName(root.name, q === 'min') : `${root.name} ${QUALITY_FR[q]}`, en: `${root.en}${q === 'min' ? 'm' : q === 'dim' ? 'dim' : q === 'aug' ? 'aug' : ''}` };
   });
 }
 
@@ -107,7 +116,7 @@ export function scaleSheet(letter, acc, type = 'major') {
   return {
     id: `${letter}${acc}-${type}`,
     tonicPc,
-    name: `${spell(letter, acc, TEXT_NOTATION)} ${minor ? tx('mineur') : tx('majeur')}`,
+    name: modalName(spell(letter, acc, TEXT_NOTATION), minor),
     nameEn: `${spell(letter, acc, 'en')} ${modeName(minor, 'en')}`,
     type,
     typeLabel: SCALE_TYPES[type].label,

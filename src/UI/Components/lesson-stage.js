@@ -16,7 +16,7 @@ import { sentences } from '../../Learning/Course/slides.js';
 import { linkTerms, termsIn, termReminder, termById } from '../../Learning/Glossary/glossary.js';
 import { showTermCard, renderIllustration, recordTermCheck } from './term-card.js';
 import { pageOf } from '../../Learning/Course/registry.js';
-import { noteName, keyboardNotation, TEXT_NOTATION, textNotation } from '../../Piano/Notes/notes.js';
+import { noteName, keyboardNotation, LETTER_NOTATION, TEXT_NOTATION, textNotation } from '../../Piano/Notes/notes.js';
 
 const KIND_ICON = { intro: 'info', explain: 'book', demo: 'volume', mistakes: 'alert', practice: 'target', recap: 'check' };
 const POS_KEY = 'pm.cours.position';
@@ -101,7 +101,7 @@ export function createLessonStage(host, ctx, o) {
     const out = { ...(spec.texts || {}) };
     for (const p of spec.names || []) out[p] ??= noteName(p, { lang, octave: false });
     for (const p of spec.octaveNames || []) out[p] ??= noteName(p, { lang, octave: true, octaveStyle: s().general.octaveStyle });
-    for (const p of spec.bilingual || []) out[p] ??= `${noteName(p, { lang: 'fr', octave: false })}/${noteName(p, { lang: 'en', octave: false })}`;
+    for (const p of spec.bilingual || []) out[p] ??= `${noteName(p, { lang: 'fr', octave: false })}/${noteName(p, { lang: LETTER_NOTATION, octave: false })}`;
     return out;
   }
 
