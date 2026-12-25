@@ -9,7 +9,8 @@
 | Néerlandais | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne néerlandophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
 | Allemand | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, notation allemande, écrans vérifiés ; **sans relecture par une personne germanophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
 | Espagnol | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne hispanophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
-| Italien, portugais | catalogues préparés dans `traductions/`, **vides** ; langues non proposées |
+| Italien | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne italophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
+| Portugais | catalogue préparé dans `traductions/`, **vide** ; langue non proposée |
 
 La version 2.1.0 est en français uniquement.
 
@@ -83,6 +84,8 @@ langue ; un défi commencé garde ses textes.
 - **Italien, espagnol, portugais** : Do-Re-Mi, avec d'autres graphies que le français (*Re*, *Si*).
 - **Espagnol** : tutoiement, espagnol d'Espagne. Ordinaux *1.er*, *2.º*, et *1.ª* devant *inversión* ; « Jouer » se dit *tocar*
   (un instrument) ou *jugar* (un jeu) : contextes `jeux::` et `défi::` dans le catalogue.
+- **Italien** : tutoiement, guillemets «collés». Ordinaux *1º* et *1ª* ; *taglio addizionale* est masculin. L'article s'élide
+  devant une valeur qui commence par une voyelle à l'oral (*l'8%*, *all'11%*) : fonction `elide` de `i18n.js`.
 - **Néerlandais** : lettres A à G par défaut, altérations écrites avec ♯ et ♭ (*cis*, *des* sont cités dans la leçon). En
   Flandre, Do-Re-Mi est aussi courant : le réglage existe, mais les textes rédigés des leçons restent en lettres.
 - **Langues qui emploient les lettres** : « majeur » et « mineur » à côté d'une note suivent la langue (`modeName`, `Piano/Notes/notes.js`).
@@ -91,8 +94,8 @@ langue ; un défi commencé garde ses textes.
 
 ## 6. Reste à faire
 
-1. Anglais, néerlandais, allemand et espagnol : relecture complète par une personne qui enseigne le piano dans la langue, puis `available: true`.
-2. Italien, portugais : une par une, avec la même relecture.
+1. Anglais, néerlandais, allemand, espagnol et italien : relecture complète par une personne qui enseigne le piano dans la langue, puis `available: true`.
+2. Portugais : avec la même relecture.
    Écoute et accords : les réponses nomment toujours les touches noires en dièses (*Do – Ré♯ – Sol* pour Do mineur), dans
    toutes les langues ; l'écriture exacte serait *Mi♭*. À décider avant de modifier le français.
 3. Manuels, voix du professeur et site : à traduire séparément.
@@ -102,4 +105,4 @@ langue ; un défi commencé garde ses textes.
 - `langues-essai-2-2` : 10 000 contenus comparés entre le français et chaque langue à l'essai (étapes, notes, nombre de choix, place de la
   bonne réponse) ; aucun choix en double ; catalogue complet, mêmes balises et variables.
 - `langue-morceaux-2-2` : genre, tonalité et anciens défis enregistrés de la même façon dans les deux langues.
-- `tests/Automatisation/fenetre/langue-*.mjs` : application réelle en anglais, en néerlandais, en allemand ou en espagnol (`en`, `nl`, `de`, `es` en second paramètre), recherche de français restant.
+- `tests/Automatisation/fenetre/langue-*.mjs` : application réelle en anglais, en néerlandais, en allemand, en espagnol ou en italien (`en`, `nl`, `de`, `es`, `it` en second paramètre), recherche de français restant.

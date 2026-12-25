@@ -10,13 +10,14 @@
 | Néerlandais | à l'essai dans la version en développement, pas dans la 2.2.0 | relecture par une personne qui enseigne le piano en néerlandais |
 | Allemand | à l'essai dans la version en développement, pas dans la 2.2.0 | relecture par une personne qui enseigne le piano en allemand |
 | Espagnol | à l'essai dans la version en développement, pas dans la 2.2.0 | relecture par une personne qui enseigne le piano en espagnol |
+| Italien | à l'essai dans la version en développement, pas dans la 2.2.0 | relecture par une personne qui enseigne le piano en italien |
 | Clavier MIDI | essais simulés seulement | essai avec un vrai clavier : branchement, débranchement, vélocité, latence |
 | Linux | construction et essais dans WSL | essai sur un ordinateur, installation et version portable |
 | macOS | paquet d'essai, non annoncé | essai sur un vrai Mac ([étude](etude-macos.md)) |
 
 ## 2. Langues suivantes
 
-1. **Italien, portugais** : une langue à la fois, dans l'ordre où un relecteur est disponible.
+1. **Portugais** : dernière langue prévue, avec la même relecture.
 2. **Manuels dans les autres langues**, après la relecture de l'interface.
 
 Une langue non relue par un professeur reste signalée « à l'essai » ; une plateforme n'est annoncée qu'une fois essayée.

@@ -57,7 +57,7 @@ export function speechText(text = '') {
 
 // Allemand : « die 7. Note », « z. B. C » — un point après un nombre ou une abréviation ne finit pas la phrase
 // Espagnol : une phrase peut commencer par « ¿ » ou « ¡ » ; « J. S. Bach » n'est pas coupé
-const SENTENCE_END = i18n.language === 'es' ? /(?<=[.!?…])(?<!(?<!\p{L})[JS]\.)\s+(?=[A-ZÀ-ÖØ-Ý«¿¡(0-9])/u : i18n.language === 'de' ? /(?<=[.!?…]|[.!?…]“)(?<!(?:\d|(?<!\p{L})(?:z|B|bzw|ca|Nr|d|h|Min))\.)\s+(?=[A-ZÀ-ÖØ-Ý„(0-9])/u : /(?<=[.!?…])\s+(?=[A-ZÀ-ÖØ-Ý«(0-9])/u;
+const SENTENCE_END = i18n.language === 'it' ? /(?<=[.!?…])(?<!(?<!\p{L})(?:[JSKW]|es|n|op|pag|cfr)\.)\s+(?=[A-ZÀ-ÖØ-Ý«(0-9])/u : i18n.language === 'es' ? /(?<=[.!?…])(?<!(?<!\p{L})[JS]\.)\s+(?=[A-ZÀ-ÖØ-Ý«¿¡(0-9])/u : i18n.language === 'de' ? /(?<=[.!?…]|[.!?…]“)(?<!(?:\d|(?<!\p{L})(?:z|B|bzw|ca|Nr|d|h|Min))\.)\s+(?=[A-ZÀ-ÖØ-Ý„(0-9])/u : /(?<=[.!?…])\s+(?=[A-ZÀ-ÖØ-Ý«(0-9])/u;
 
 /** Phrases d'un texte (narration phrase par phrase : pause, reprise et surlignage précis). */
 export function sentences(text = '') {

@@ -10,6 +10,8 @@ Les versions suivent la [gestion sémantique](https://semver.org/lang/fr/).
   Cis, Es, C-Dur, a-Moll), sans relecture par une personne germanophone.
 - **Espagnol à l'essai**, à choisir dans les Paramètres : traduction complète (Do, Re, Mi), sans relecture par une personne
   hispanophone.
+- **Italien à l'essai**, à choisir dans les Paramètres : traduction complète (Do, Re, Mi), sans relecture par une personne
+  italophone.
 - Bilan 6 des leçons : les réponses « tierce » et « quinte » restaient en français dans toutes les autres langues.
 - Anglais : deux mots restés en français corrigés, dans la leçon sur la forme des morceaux (« puis ») et dans la durée des
   séries de l'accueil et des statistiques (« j »).

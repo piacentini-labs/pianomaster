@@ -1,4 +1,4 @@
-// 2.2, 2.3 — anglais, néerlandais, allemand et espagnol (à l'essai) : catalogue complet, et mêmes leçons, jeux, exercices, lexique et répertoire qu'en français.
+// 2.2, 2.3 — anglais, néerlandais, allemand, espagnol et italien (à l'essai) : catalogue complet, et mêmes leçons, jeux, exercices, lexique et répertoire qu'en français.
 // La langue est fixée au chargement : le relevé de chaque langue est fait dans son propre processus.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { fillText, lower, ordinal, LANGUAGES, REFERENCE, selectableLanguages } from '../../src/Core/I18n/i18n.js';
+import { fillText, elide, lower, ordinal, LANGUAGES, REFERENCE, selectableLanguages } from '../../src/Core/I18n/i18n.js';
 
 const TRIAL = selectableLanguages().filter((c) => c !== REFERENCE);
 const run = promisify(execFile);
@@ -78,6 +78,18 @@ test('textes espagnols : ponctuation espagnole, ni mots français ni usted, rép
   assert.deepEqual(values.filter(([, v]) => /\d\.º (?:línea|nota|inversión)|\d\.ª (?:espacio|dedo|tiempo)|[13]\.º (?:espacio|dedo|tiempo)/u.test(v)).slice(0, 5), [], 'rangs accordés');
 });
 
+test('textes italiens : ponctuation italienne, ni mots français, articles et élisions justes, réponses au bon genre et au bon nombre', () => {
+  const known = /Ah! vous dirai-je, maman|Hézaine|When the Saints|Frère Jacques|Fauré|À la claire fontaine/giu;
+  const values = Object.entries(got.it.texts).map(([k, v]) => [k, v.replace(known, 'x').replace(/<[^>]+>/g, '')]);
+  const none = (re, why) => assert.deepEqual(values.filter(([, v]) => re.test(v)).slice(0, 5), [], why);
+  none(/[çœôîûâêë]| [:;](?= |$)|\p{L} [!?](?= |$)|\d %|« | »|(?<!\p{L})(?:est|avec|pour|dans|sur|vous|votre|quinte (?:juste|au)|tierce|Ré|major|minor|the|and)(?!\p{L})/iu, 'français ou ponctuation');
+  none(/(?<!\p{L})(?:perchè|poichè|finchè|nè|qual'è|pò)(?!\p{L})/iu, 'accents');
+  none(/(?<!\p{L})(?:il|al|del|dal|nel|sul) (?:8|11)(?!\d|\/)/iu, 'élision devant 8 et 11');
+  none(/(?<!\p{L})(?:un|il) (?:altra|ottava|armatura|abilità|spartito|strumento|studio|schermo|accordo(?<=il accordo)|esercizio(?<=il esercizio))(?!\p{L})/iu, 'articles');
+  none(/(?<![\p{L}\d.,/–-])1 (?:tempi|semitoni|bemolli|note|battute|lezioni)(?!\p{L})/u, 'singulier');
+  none(/\dº (?:linea|nota|volta|battuta)|\dª (?:spazio|dito|tempo|rivolto|taglio)|(?<!\p{L})(?:la|una|alla|della|sulla|nella) \dº/u, 'rangs accordés');
+});
+
 test('valeurs d\'une traduction et rangs', () => {
   assert.equal(fillText('{0} chord{0# has|s have}', [1]), '1 chord has');
   assert.equal(fillText('{0} chord{0# has|s have}', [3]), '3 chords have');
@@ -88,6 +100,10 @@ test('valeurs d\'une traduction et rangs', () => {
   assert.deepEqual([1, 2].map((n) => ordinal(n, { language: 'de' })), ['1.', '2.']);
   assert.deepEqual([1, 2, 3, 4, 11, 13].map((n) => ordinal(n, { language: 'es' })), ['1.er', '2.º', '3.er', '4.º', '11.º', '13.º']);
   assert.equal(ordinal(3, { feminine: true, language: 'es' }), '3.ª');
+  assert.deepEqual([ordinal(1, { language: 'it' }), ordinal(1, { feminine: true, language: 'it' })], ['1º', '1ª']);
+  const it = (text, ...v) => fillText(elide(text, v), v);
+  assert.deepEqual([it('al {0}%', 80), it('al {0}%', 90), it('sul {0} del brano', '8%'), it('Il {0}%', 11), it('con il {0}%', 1), it('il {0}', '1/3/2026'), it('il {0}', '8/12/2026'), it('il {0}º tempo', 1), it('{0} brani', 8)],
+    ["all'80%", 'al 90%', "sull'8% del brano", "L'11%", "con l'1%", 'il 1/3/2026', "l'8/12/2026", 'il 1º tempo', '8 brani']);
   assert.deepEqual(['Halbe Note', 'Große Terz', 'Moll', 'Achtelnote', 'Die 1. Note'].map((s) => lower(s, 'de')), ['halbe Note', 'große Terz', 'Moll', 'Achtelnote', 'die 1. Note'], 'un nom allemand garde sa majuscule');
 });
 

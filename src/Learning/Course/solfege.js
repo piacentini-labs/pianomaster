@@ -11,7 +11,7 @@
 //   supplémentaires → cle-04 du clavier à la portée → cle-05 noms français et internationaux → cle-06 lire et
 //   entendre → … → cle-07 une main puis l'autre sur la grande portée → solf-11 les deux mains ensemble.
 
-import { tx, txc, COLON, ordinal, lower } from '../../Core/I18n/i18n.js';
+import { tx, txc, COLON, ordinal, lower, i18n } from '../../Core/I18n/i18n.js';
 import { quiz, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, currentNotation, FR, EN } from './course.js';
 import { chordName } from '../../Piano/Chords/chords.js';
 import { keyName } from '../../Piano/Scales/scales.js';
@@ -38,6 +38,7 @@ const nameOf = (p) => pitchLabel(((p % 12) + 12) % 12);
 const where = (pitch, clef) => {
   const pos = staffPosition(pitch, clef);
   const n = positionName(pos);
+  if (i18n.language === 'it' && (pos < 0 || pos > 8) && pos % 2 === 0) return `sul ${n}`; // « taglio addizionale » est masculin
   return (pos < 0 || pos > 8) && pos % 2 !== 0 ? n : `${pos % 2 === 0 ? tx('sur la') : tx('dans le')} ${n}`;
 };
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);

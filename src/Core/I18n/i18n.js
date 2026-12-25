@@ -119,6 +119,12 @@ export function fillText(text, values) {
   });
 }
 
+/** Italien : l'article s'élide devant un nombre qui se lit avec une voyelle (« l'8% », « all'11% », « dell'1% »), pas devant « 1/3 » (primo). */
+export const elide = (text, values) => text.replace(/(?<!\p{L})(il|al|del|dal|nel|sul) ((?:<[^>]+>)?\{(\d+)\})(?![ºª])/giu, (all, article, rest, i) => {
+  if (!/^(?:8\d{0,2}(?!\d)|11(?!\d)|1(?:%|$))/.test(String(values[Number(i)]))) return all;
+  return `${/^il$/i.test(article) ? (article[0] === 'I' ? "L'" : "l'") : `${article}l'`}${rest}`;
+});
+
 // l'espace qui précède « : » ou « ; » en français n'existe pas dans les autres langues
 const around = (source, text) => (/^[:;!?]/.test(text) ? '' : /^\s*/.exec(source)[0]) + text + (source.trim() ? /\s*$/.exec(source)[0] : '');
 const LETTERS = /\p{L}/u;
@@ -137,7 +143,7 @@ export function tx(source, ...values) {
   let key = keys.get(source);
   if (key === undefined) { key = source.reduce((a, s, i) => a + (i ? `{${i - 1}}` : '') + s, ''); keys.set(source, key); }
   const found = texts[textKey(key)];
-  return found ? around(key, fillText(found, values)) : String.raw({ raw: LETTERS.test(key) ? source : source.map(punctuation) }, ...values);
+  return found ? around(key, fillText(code === 'it' ? elide(found, values) : found, values)) : String.raw({ raw: LETTERS.test(key) ? source : source.map(punctuation) }, ...values);
 }
 /** Mot à plusieurs sens (« majeur » : doigt ou mode) : le sens fait partie de la clé, jamais du texte affiché. */
 export const txc = (sense, source) => texts?.[`${sense}::${textKey(source)}`] || source;
