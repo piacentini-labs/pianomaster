@@ -113,7 +113,7 @@ export const CONSOLIDATION_COURSE = [
       seq([55, 57, 59, 60, 62, 64, 66, 67], tx('Jouez la gamme de Sol majeur en montant (n\'oubliez pas le Fa♯).')),
       exactStep(64, tx`Jouez la tierce au-dessus de ${noteLabel(60, true)}.`),
       exactStep(67, tx`Jouez la quinte au-dessus de ${noteLabel(60, true)}.`),
-      listenQ(tx('Écoutez : ces deux notes forment-elles une tierce ou une quinte ?'), ...(() => { const q = pick(r, ['tierce', 'quinte']); return [['tierce', 'quinte'], q, q === 'tierce' ? tx('Do puis Mi : trois notes, une tierce.') : tx('Do puis Sol : cinq notes, une quinte (son plus « vide »).'), q === 'tierce' ? [60, 64] : [60, 67]]; })()),
+      listenQ(tx('Écoutez : ces deux notes forment-elles une tierce ou une quinte ?'), ...(() => { const q = pick(r, ['tierce', 'quinte']); return [[tx('tierce'), tx('quinte')], q === 'tierce' ? tx('tierce') : tx('quinte'), q === 'tierce' ? tx('Do puis Mi : trois notes, une tierce.') : tx('Do puis Sol : cinq notes, une quinte (son plus « vide »).'), q === 'tierce' ? [60, 64] : [60, 67]]; })()),
     ],
     practice: [],
   },

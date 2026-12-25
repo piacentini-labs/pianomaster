@@ -1,6 +1,6 @@
 // PianoMaster — Accueil : reprise, objectifs du jour, coach, récents et favoris
 
-import { i18n, tx, PERCENT, lower } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, txc, PERCENT, lower } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, ring, levelBadge, coverStyle, initials, barChart } from '../../Components/ui.js';
 import { recommendations } from '../../../AI/coach.js';
@@ -106,7 +106,7 @@ export default {
           <div class="card-head"><h2>${icon('target', 20)}${challenge.special ? tx('Défi spécial') : tx('Défi du jour')}</h2><span class="spacer"></span>${challenge.completed ? `<span class="chip on">${tx`✓ Réussi aujourd'hui`}</span>` : challenge.attempts ? `<span class="chip warn">${tx`${challenge.attempts} essai${challenge.attempts > 1 ? 's' : ''} · meilleur ${Math.round(challenge.best ?? 0)} %`}</span>` : `<span class="chip warn">${tx`À relever`}</span>`}</div>
           <p style="margin:0 0 4px"><strong>${esc(challenge.title)}</strong>${challenge.minutes ? ` <span class="faint">${tx`· ≈ ${challenge.minutes} min`}</span>` : ''}${challenge.categoryLabel ? ` <span class="chip" style="font-size:.78em">${esc(challenge.categoryLabel)}</span>` : ''}</p><p class="muted" style="margin:0 0 6px">${esc(challenge.description || '')}</p>
           ${challenge.why ? `<p class="faint" style="margin:0 0 10px;font-size:.9em" data-challenge-why>${icon('info', 13)} ${tx`Pourquoi ce défi : ${esc(challenge.why)}`}</p>` : ''}
-          <div class="row wrap"><button class="btn ${challenge.completed ? '' : 'primary'}" data-challenge>${icon('play', 16)}${challenge.completed ? tx('Rejouer') : challenge.attempts ? tx('Réessayer') : tx('Relever le défi')}</button><button class="btn ghost" data-go="challenges">${icon('target', 15)}${tx`Tous les défis${!challenge.completed && challenge.attempts ? tx(' et rattrapage') : ''}`}</button></div>
+          <div class="row wrap"><button class="btn ${challenge.completed ? '' : 'primary'}" data-challenge>${icon('play', 16)}${challenge.completed ? txc('défi', 'Rejouer') : challenge.attempts ? tx('Réessayer') : tx('Relever le défi')}</button><button class="btn ghost" data-go="challenges">${icon('target', 15)}${tx`Tous les défis${!challenge.completed && challenge.attempts ? tx(' et rattrapage') : ''}`}</button></div>
         </div>` : ''}
         ${week ? `<div class="card challenge-card ${week.completed ? 'done' : ''}">
           <div class="card-head"><h2>${icon('layers', 20)}${tx`Défi de la semaine`}</h2><span class="spacer"></span><span class="chip ${week.completed ? 'on' : ''}">${tx`${weekDone} / ${week.steps.length} étapes`}</span></div>

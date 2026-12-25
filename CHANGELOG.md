@@ -8,6 +8,9 @@ Les versions suivent la [gestion sémantique](https://semver.org/lang/fr/).
   néerlandophone.
 - **Allemand à l'essai**, à choisir dans les Paramètres : traduction complète et notation allemande (H pour Si, B pour Si♭,
   Cis, Es, C-Dur, a-Moll), sans relecture par une personne germanophone.
+- **Espagnol à l'essai**, à choisir dans les Paramètres : traduction complète (Do, Re, Mi), sans relecture par une personne
+  hispanophone.
+- Bilan 6 des leçons : les réponses « tierce » et « quinte » restaient en français dans toutes les autres langues.
 - Anglais : deux mots restés en français corrigés, dans la leçon sur la forme des morceaux (« puis ») et dans la durée des
   séries de l'accueil et des statistiques (« j »).
 - Durées de notes : « 2,5 temps » au lieu de « 2.5 temps » en français et en néerlandais.

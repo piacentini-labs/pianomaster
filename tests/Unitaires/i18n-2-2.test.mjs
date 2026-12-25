@@ -15,8 +15,8 @@ const fr = read('fr');
 test('langues : disponibles et à l\'essai ; les langues en préparation ne sont pas proposées', () => {
   assert.deepEqual(availableLanguages(), ['fr']);
   assert.deepEqual(Object.keys(LANGUAGES), ['fr', 'en', 'nl', 'de', 'es', 'it', 'pt']);
-  assert.deepEqual(CHOICES['general.language'], ['auto', 'fr', 'en', 'nl', 'de']);
-  assert.deepEqual(selectableLanguages(), ['fr', 'en', 'nl', 'de']);
+  assert.deepEqual(CHOICES['general.language'], ['auto', 'fr', 'en', 'nl', 'de', 'es']);
+  assert.deepEqual(selectableLanguages(), ['fr', 'en', 'nl', 'de', 'es']);
   for (const code of selectableLanguages()) assert.ok(fs.existsSync(path.join(DIR, code, 'interface.json')), code);
 });
 
@@ -32,11 +32,12 @@ test('réglage de langue : ancien fichier accepté, valeur inconnue refusée, no
   assert.equal(DEFAULT_SETTINGS.general.language, 'auto');
   const old = validateSettings({ general: { noteNames: 'en' } });
   assert.deepEqual([old.general.noteNames, old.general.language], ['en', 'auto']);
-  assert.equal(validateSettings({ general: { language: 'es' } }).general.language, 'auto');
+  assert.equal(validateSettings({ general: { language: 'it' } }).general.language, 'auto');
   assert.equal(resolveLanguage('auto', 'en-US', ['fr'], selectableLanguages()), 'fr', 'jamais choisi automatiquement');
   assert.equal(resolveLanguage('auto', 'nl-BE', ['fr'], selectableLanguages()), 'fr', 'jamais choisi automatiquement');
   assert.equal(resolveLanguage('auto', 'de-AT', ['fr'], selectableLanguages()), 'fr', 'jamais choisi automatiquement');
-  for (const code of ['en', 'nl', 'de']) assert.equal(resolveLanguage(code, 'fr-FR', ['fr'], selectableLanguages()), code);
+  assert.equal(resolveLanguage('auto', 'es-MX', ['fr'], selectableLanguages()), 'fr', 'jamais choisi automatiquement');
+  for (const code of ['en', 'nl', 'de', 'es']) assert.equal(resolveLanguage(code, 'fr-FR', ['fr'], selectableLanguages()), code);
 });
 
 test('traduction : variables, pluriels et repli sur le français', () => {

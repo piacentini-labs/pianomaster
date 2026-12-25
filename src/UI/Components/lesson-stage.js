@@ -6,7 +6,7 @@
 // sous-titres de la phrase lue ; en lecture automatique, il enchaîne les étapes et joue les démonstrations, puis
 // s'arrête à l'exercice. La position dans la leçon est mémorisée sur ce poste, par profil : on reprend où on s'était arrêté.
 
-import { tx } from '../../Core/I18n/i18n.js';
+import { tx, txc } from '../../Core/I18n/i18n.js';
 import { icon } from '../Icons/icons.js';
 import { esc, toast } from './ui.js';
 import { KeyboardView } from './keyboard.js';
@@ -70,7 +70,7 @@ export function createLessonStage(host, ctx, o) {
         <label class="ls-auto" title="${tx`Le professeur lit chaque étape, joue les démonstrations et passe à la suivante, jusqu'à l'exercice`}"><input type="checkbox" data-ls-auto ${auto() ? 'checked' : ''}> ${tx`Lecture continue`}</label>
       </div>
       <span class="spacer"></span>
-      <div class="seg" data-ls-views aria-label="${tx`Présentation`}"><button data-view="split">${tx`Cours`}</button><button data-view="immersive">${tx`Illustration`}</button></div>
+      <div class="seg" data-ls-views aria-label="${tx`Présentation`}"><button data-view="split">${txc('une leçon', 'Cours')}</button><button data-view="immersive">${tx`Illustration`}</button></div>
       <button class="btn primary" data-ls="next">${tx`Suivant`}${icon('chevronRight', 15)}</button>
     </div>
   </div>`;

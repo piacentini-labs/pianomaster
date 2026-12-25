@@ -6,9 +6,10 @@
 // Classes : mark-root (violet, repère principal), mark-scale (bleu), mark-group (vert), mark-target (jaune, à jouer).
 // Les clés `explain` suivent l'ordre des blocs de l'explication (lessonBlocks) ; le test « cours-guide » le vérifie.
 
-import { tx, txc, ordinal } from '../../Core/I18n/i18n.js';
+import { i18n, tx, txc, ordinal } from '../../Core/I18n/i18n.js';
 
 const TONE = txc('ton abrégé', 'T'); // « ton » en une ou deux lettres sur les touches (GT en allemand)
+const INVERSION = { feminine: ['es', 'pt'].includes(i18n.language) }; // « inversión » est féminin
 const BLACK2 = [49, 51, 61, 63, 73, 75]; // groupes de deux touches noires (Do♯, Ré♯)
 const BLACK3 = [54, 56, 58, 66, 68, 70, 78, 80, 82]; // groupes de trois (Fa♯, Sol♯, La♯)
 const marks = (list, cls) => Object.fromEntries(list.map((p) => [p, cls]));
@@ -106,7 +107,7 @@ export const ILLUSTRATIONS = {
   'cours-15': {
     explain: [
       { type: 'keyboard', low: 59, high: 74, marks: { 64: 'mark-scale', 67: 'mark-scale', 72: 'mark-root' }, names: [64, 67, 72], caption: tx('Mi-Sol-Do : les mêmes notes que Do-Mi-Sol, dans un autre ordre.') },
-      { type: 'staff', clef: 'treble', notes: [{ pitches: [60, 64, 67], dur: 'w', label: tx('fond.') }, { pitches: [64, 67, 72], dur: 'w', label: ordinal(1) }, { pitches: [67, 72, 76], dur: 'w', label: ordinal(2) }], caption: tx('État fondamental, 1er renversement, 2e renversement : la note du bas change à chaque fois.') },
+      { type: 'staff', clef: 'treble', notes: [{ pitches: [60, 64, 67], dur: 'w', label: tx('fond.') }, { pitches: [64, 67, 72], dur: 'w', label: ordinal(1, INVERSION) }, { pitches: [67, 72, 76], dur: 'w', label: ordinal(2, INVERSION) }], caption: tx('État fondamental, 1er renversement, 2e renversement : la note du bas change à chaque fois.') },
       { type: 'keyboard', low: 57, high: 72, marks: { 60: 'mark-root', 64: 'mark-dim', 67: 'mark-dim', 65: 'mark-target', 69: 'mark-target' }, texts: { 60: tx('Do'), 64: tx('Mi'), 65: tx('Fa'), 67: tx('Sol'), 69: tx('La') }, caption: tx('De Do-Mi-Sol à Do-Fa-La : Do reste, Mi monte à Fa, Sol monte à La.') },
     ],
   },

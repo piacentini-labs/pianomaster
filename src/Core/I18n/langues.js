@@ -9,7 +9,7 @@ export const LANGUAGES = Object.freeze({
   en: { name: 'English', locale: 'en-US', available: false, trial: true },
   nl: { name: 'Nederlands', locale: 'nl-BE', available: false, trial: true },
   de: { name: 'Deutsch', locale: 'de-DE', available: false, trial: true },
-  es: { name: 'Español', locale: 'es-ES', available: false },
+  es: { name: 'Español', locale: 'es-ES', available: false, trial: true },
   it: { name: 'Italiano', locale: 'it-IT', available: false },
   pt: { name: 'Português', locale: 'pt-PT', available: false },
 });

@@ -55,3 +55,16 @@ test('allemand : H et B, Dur et Moll, base inchangée', () => {
   assert.deepEqual(terms, ['diese', 'demi-ton']);
   assert.deepEqual(two, ['Die 7. Note ist erhöht.', 'Sie heißt Leitton.']);
 });
+
+test('espagnol : Do Re Mi, tonalités, lexique, phrases commençant par « ¿ », base inchangée', () => {
+  const code = `import { shownPiece } from './src/Core/Services/shown-piece.js'; import { storedKeyName, keyName } from './src/Piano/Scales/scales.js'; import { noteName, TEXT_NOTATION } from './src/Piano/Notes/notes.js'; import { termsIn } from './src/Learning/Glossary/glossary.js'; import { sentences } from './src/Learning/Course/slides.js'; import { positionName } from './src/Piano/Notation/staff.js';
+    const s = shownPiece({ title: 'Mi vals', genre: 'Classique', key_name: 'Si♭ majeur', source: 'import' });
+    console.log(JSON.stringify([[s.title, s.genre, s.genre_id, s.key_name], [storedKeyName(2, true), keyName(2, true)], TEXT_NOTATION, noteName(62, { octave: false }), termsIn('El sostenido sube la nota un semitono.'), sentences('La 7.ª nota sube. ¿Por qué? ¡Escucha! Es de J. S. Bach.'), [1, 3, 5, 4].map(positionName)]));`;
+  const [piece, keys, notation, re, terms, parts, places] = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, PIANOMASTER_LANG: 'es', NODE_OPTIONS: '' }, encoding: 'utf8' }));
+  assert.deepEqual(piece, ['Mi vals', 'Clásica', 'Classique', 'Si♭ mayor']);
+  assert.deepEqual(keys, ['Ré mineur', 'Re menor']);
+  assert.deepEqual([notation, re], ['fr', 'Re']);
+  assert.deepEqual(terms, ['diese', 'demi-ton']);
+  assert.deepEqual(parts, ['La 7.ª nota sube.', '¿Por qué?', '¡Escucha!', 'Es de J. S. Bach.']);
+  assert.deepEqual(places, ['1.er espacio', '2.º espacio', '3.er espacio', '3.ª línea']);
+});

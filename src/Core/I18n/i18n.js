@@ -93,6 +93,7 @@ export function ordinal(n, { feminine = false, language = code } = {}) {
   if (language === 'en') return `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'}`;
   if (language === 'nl') return `${n}e`;
   if (language === 'de') return `${n}.`;
+  if (language === 'es' && !feminine && [1, 3].includes(n % 10) && ![11, 13].includes(n % 100)) return `${n}.er`; // devant un nom : « 3.er espacio »
   return `${n}${language === 'it' ? '' : '.'}${feminine ? 'ª' : 'º'}`;
 }
 /**

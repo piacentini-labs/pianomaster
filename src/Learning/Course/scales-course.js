@@ -2,7 +2,7 @@
 // Toutes les réponses viennent de Piano/Scales/theory.js (gammes orthographiées : Fa♯ et non Sol♭ en Ré majeur,
 // armures, relatives), déjà testé. Les noms suivent la notation choisie (solfège, internationale ou combinée).
 
-import { tx, COLON, ordinal } from '../../Core/I18n/i18n.js';
+import { tx, txc, COLON, ordinal } from '../../Core/I18n/i18n.js';
 import { quiz, formula, exactStep, shuffle, pick, choicesWith, noteLabel, pitchLabel, currentNotation } from './course.js';
 import { alterations, scaleSheet, spell, MAJOR_KEYS, MINOR_KEYS } from '../../Piano/Scales/theory.js';
 import { TEXT_NOTATION, modalName, spelledName } from '../../Piano/Notes/notes.js';
@@ -167,7 +167,7 @@ export const SCALES_COURSE = [
     range: [48, 84], pass: 0.7,
     steps: (r) => {
       const out = [quiz(tx('En mineur mélodique, en montant, on hausse…'), [tx('la 6e et la 7e'), tx('seulement la 7e'), tx('la 3e'), tx('aucune note')], tx('la 6e et la 7e'), tx('En descendant, on revient à la mineure naturelle.')),
-        quiz(tx('En descendant, la mineure mélodique (usage traditionnel) est…'), [tx('la mineure naturelle'), tx('la mineure harmonique'), tx('la majeure'), tx('chromatique')], tx('la mineure naturelle'), tx('Les notes haussées redescendent.'))];
+        quiz(tx('En descendant, la mineure mélodique (usage traditionnel) est…'), [tx('la mineure naturelle'), tx('la mineure harmonique'), tx('la majeure'), txc('gamme', 'chromatique')], tx('la mineure naturelle'), tx('Les notes haussées redescendent.'))];
       for (const [l, a] of shuffle(r, EASY_MINOR).slice(0, 3)) {
         const s = scaleSheet(l, a, 'melodic');
         const ans = pair(s.notes[5], s.notes[6]);

@@ -153,6 +153,8 @@ const DUTCH = /(?<!\p{L})[eé]én\p{L}*|\p{L}*[ëïöü]\p{L}*|(?<!\p{L})(?:vó�
 const FRENCH_IN_DUTCH = /[éèêàùçœôîûâ«»]|\d %| [:;!?](?= |$)|\b(?:le|une|est|et|avec|pour|dans|sur|aux?|vous|votre|vos|notes? (?:juste|jouée)s?|noire|blanche|croche|gauche|droite|deux|trois|quatre|jouer|jouez|aucune?|oui|leçons?|morceaux?|exercices|réglages?|mesures?|doigts?|semaine|jours?|défi|sans|toutes|major|minor|the|with|your|and)\b/i;
 // allemand : pas de lettre accentuée hors titres d’œuvres et noms ; l’espace devant % y est normal
 const FRENCH_IN_GERMAN = /[éèêàùçœôîûâ«»]| [:;!?](?= |$)|(?<!\p{L})(?:les?|une|est|et|avec|pour|dans|sur|du (?:morceau|jour)|aux?|vous|votre|vos|notes? (?:juste|jouée)s?|noire|blanche|croche|gauche|droite|deux|trois|quatre|majeur|mineur|jouer|jouez|aucune?|oui|leçons?|morceaux?|exercices|réglages?|mesures?|doigts?|semaine|jours?|défi|sans|toutes|major|minor|the|with|your|and)(?!\p{L})/iu;
+// espagnol : é, ú, ñ et guillemets sont les siens ; les autres lettres accentuées et la ponctuation française ne le sont pas
+const FRENCH_IN_SPANISH = /[èêàùçœôîûâë]|« | »| [:;!?](?= |$)|(?<!\p{L})(?:les|des|est|et|avec|pour|dans|sur|du|aux?|ou|vous|votre|vos|pas|noire|blanche|croche|gauche|droite|deux|trois|quatre|majeur|mineur|jouer|jouez|aucune?|oui|leçons?|morceaux?|niveau|exercices|réglages?|mesures?|doigts?|temps|semaine|jours?|défi|sans|tous|toutes|quinte|tierce|major|minor|the|with|your|and)(?!\p{L})/iu;
 /** Recherche de français restant quand l'application est dans une autre langue (2.2) : `look(page)` puis `list()`. */
 export function frenchFinder(cdp, lang = 'en') {
   // textes affichés par la page : contenu, infobulles, noms accessibles, champs ; une ligne par texte
@@ -161,9 +163,9 @@ export function frenchFinder(cdp, lang = 'en') {
     for (const e of document.querySelectorAll('[title],[aria-label],[placeholder],[alt]')) for (const a of ['title', 'aria-label', 'placeholder', 'alt']) if (e.getAttribute(a)) s.add(e.getAttribute(a).replace(/\\s+/g, ' ').trim());
     return [...s].filter(Boolean); })()`;
   // mots français sans équivalent anglais de même graphie, lettres accentuées et ponctuation française
-  const FRENCH = lang === 'nl' ? FRENCH_IN_DUTCH : lang === 'de' ? FRENCH_IN_GERMAN : /[éèêàùçœôîûâ«»]|\d %| [:;!?](?= |$)|\b(?:le|les|des|une|est|et|avec|pour|dans|sur|du|aux?|ou|vous|votre|vos|pas|plus|notes? (?:juste|jouée)s?|noire|blanche|croche|gauche|droite|deux|trois|quatre|majeur|mineur|jouer|jouez|aucune?|oui|leçons?|morceaux?|niveau|exercices|réglages?|mesures?|doigts?|temps|semaine|jours?|défi|sans|tous|toutes)\b/i;
+  const FRENCH = lang === 'nl' ? FRENCH_IN_DUTCH : lang === 'de' ? FRENCH_IN_GERMAN : lang === 'es' ? FRENCH_IN_SPANISH : /[éèêàùçœôîûâ«»]|\d %| [:;!?](?= |$)|\b(?:le|les|des|une|est|et|avec|pour|dans|sur|du|aux?|ou|vous|votre|vos|pas|plus|notes? (?:juste|jouée)s?|noire|blanche|croche|gauche|droite|deux|trois|quatre|majeur|mineur|jouer|jouez|aucune?|oui|leçons?|morceaux?|niveau|exercices|réglages?|mesures?|doigts?|temps|semaine|jours?|défi|sans|tous|toutes)\b/i;
   // noms propres, titres d'œuvres, noms de langues et chemins de fichiers : ils restent tels quels
-  const KEEP = /Français|Row Your Boat|Do-Ré-Mi|Do, Ré|Solf[eè]ge|Frère Jacques|Au clair de la lune|À la claire|Élise|Étude|Études|Fauré|Jacques|Für|Für Elise|Hézaine|Bas Wassink|[A-Z]:\\|\.mid\b|https?:|FranceMusique/;
+  const KEEP = /Français|vous dirai-je, maman|· [A-G][♯♭]? (?:major|minor)$|Row Your Boat|Do-Ré-Mi|Do, Ré|Solf[eè]ge|Frère Jacques|Au clair de la lune|À la claire|Élise|Étude|Études|Fauré|Jacques|Für|Für Elise|Hézaine|Bas Wassink|[A-Z]:\\|\.mid\b|https?:|FranceMusique/;
   const left = new Map();
   return {
     async look(where) {

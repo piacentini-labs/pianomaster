@@ -2,7 +2,7 @@
 // Chaque défi affiche son objectif, sa durée estimée, les compétences mobilisées, le niveau, la leçon qui l'enseigne,
 // les tentatives et le meilleur résultat. Les résultats viennent des séances réellement enregistrées.
 
-import { i18n, tx, PERCENT } from '../../../Core/I18n/i18n.js';
+import { i18n, tx, txc, PERCENT } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc } from '../../Components/ui.js';
 import { allLessons } from '../../../Learning/Progression/path.js';
@@ -63,7 +63,7 @@ export default {
           ${day.replaced ? `<p class="faint" style="margin:6px 0 0" data-replaced>${icon('refresh', 13)} ${tx`Le défi prévu par une version précédente (« ${esc(day.replaced.title)} ») a été remplacé : ${esc(day.replaced.reason)}.`}</p>` : ''}
           ${meta(day, lessonProgress)}
           ${day.completed ? `<p class="faint" style="margin:0 0 10px">${tx`Réussi${day.result != null ? ` ${tx`avec ${Math.round(day.result)} %`}` : ''}. Un nouveau défi vous attend demain ; vous pouvez rejouer celui-ci (la récompense n'est accordée qu'une fois).`}</p>` : ''}
-          <button class="btn ${day.completed ? '' : 'primary'}" data-play-day>${icon('play', 16)}${day.completed ? tx('Rejouer') : day.attempts ? tx('Réessayer') : tx('Relever le défi')}</button>
+          <button class="btn ${day.completed ? '' : 'primary'}" data-play-day>${icon('play', 16)}${day.completed ? txc('défi', 'Rejouer') : day.attempts ? tx('Réessayer') : tx('Relever le défi')}</button>
           ${remediation.length ? `<div class="remed"><h4>${icon('refresh', 15)}${tx`Rattrapage proposé`}</h4>
             ${remediation.map((r, i) => `<div class="remed-step"><span class="remed-n">${i + 1}</span><div class="grow"><strong>${esc(r.title)}</strong><br><small class="muted">${esc(r.why)}</small></div><button class="btn sm ${r.counts ? 'primary' : ''}" data-remed="${i}">${icon(r.counts ? 'target' : 'play', 14)}${r.counts ? tx('Tenter') : tx('Commencer')}</button></div>`).join('')}</div>` : ''}
         </div>
@@ -81,7 +81,7 @@ export default {
             return `<div class="remed-step ${d ? 'ok' : ''}" data-week-step="${esc(s.id)}"><span class="remed-n">${d ? '✓' : i + 1}</span><div class="grow"><strong>${esc(s.title.replace(/^\d+\. /, ''))}</strong>${s.kind === 'lesson' ? ` <span class="chip on" style="font-size:.75em">${tx`Découverte`}</span>` : ''}<br>
               <small class="muted">${tx`${objective} · ≈ ${s.minutes} min · ${esc((s.skills || []).join(', '))}${d ? ` ${tx`· réussi avec ${Math.round(d.accuracy)} %`}` : ''}${s.kind !== 'lesson' && lt && lessonProgress[s.learn]?.completed ? ` ${tx`· notion apprise dans « ${esc(lt)} »`}` : ''}</small>${s.why ? `<br><small class="faint">${esc(s.why)}</small>` : ''}`}
               ${s.replaced ? `<br><small class="faint replaced-note" data-replaced-step>${icon('refresh', 12)} ${tx`Remplace « ${esc(s.replaced.title)} » : ${esc(s.replaced.reason)}.</small>`}` : ''}</div>
-              <button class="btn sm ${d ? '' : 'primary'}" data-step="${i}">${icon('play', 14)}${d ? tx('Rejouer') : tx('Jouer')}</button></div>`;
+              <button class="btn sm ${d ? '' : 'primary'}" data-step="${i}">${icon('play', 14)}${d ? txc('défi', 'Rejouer') : txc('défi', 'Jouer')}</button></div>`;
           }).join('')}
         </div>
       </div>

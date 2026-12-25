@@ -11,7 +11,7 @@
 // Mode entraînement : longueur de série, « réviser mes acquis » / « découvrir le niveau suivant », notes ciblées,
 // même série rejouable, questions manquées rejouables.
 
-import { tx } from '../../../Core/I18n/i18n.js';
+import { tx, txc } from '../../../Core/I18n/i18n.js';
 import { icon } from '../../Icons/icons.js';
 import { esc, toast } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
@@ -74,7 +74,7 @@ export default {
             <p class="muted" style="margin:6px 0">${esc(g.text)}</p>
             <div class="row wrap" style="gap:6px;margin-bottom:8px"><span class="chip">${esc(g.skill)}</span><span class="chip ${top > 1 ? 'on' : ''}">${tx`Niveau ${top} / 5 ouvert`}</span>${last ? `<span class="chip">${tx`meilleur : ${last.score} / ${last.total} (niv. ${last.level})`}</span>` : ''}</div>
             <div class="row wrap" style="gap:6px"><label class="sr-only" for="lv-${g.id}">${tx`Niveau de ${esc(g.title)}`}</label><select class="select sm" id="lv-${g.id}" data-level="${g.id}" style="width:120px">${[1, 2, 3, 4, 5].map((l) => `<option value="${l}" ${l === top ? 'selected' : ''} ${l > top ? 'disabled' : ''}>${tx`Niveau ${l}${l > top ? ' 🔒' : ''}`}</option>`).join('')}</select>
-            <span class="spacer"></span><button class="btn sm ghost" data-train="${g.id}" title="${tx`Entraînement : nouvelles séries, longueur et notions au choix`}">${icon('refresh', 14)}${tx`Entraînement`}</button><button class="btn primary sm" data-play="${g.id}">${icon('play', 14)}${tx`Jouer`}</button></div>
+            <span class="spacer"></span><button class="btn sm ghost" data-train="${g.id}" title="${tx`Entraînement : nouvelles séries, longueur et notions au choix`}">${icon('refresh', 14)}${tx`Entraînement`}</button><button class="btn primary sm" data-play="${g.id}">${icon('play', 14)}${txc('jeux', 'Jouer')}</button></div>
             <div data-trainbox="${g.id}"></div></div>`;
         }).join('')}</div></div>`;
       // 2.1 : parties interrompues (fermeture, changement de page) : reprise à la manche suivante, mêmes questions

@@ -1,4 +1,4 @@
-// 2.2, 2.3 — anglais, néerlandais et allemand (à l'essai) : catalogue complet, et mêmes leçons, jeux, exercices, lexique et répertoire qu'en français.
+// 2.2, 2.3 — anglais, néerlandais, allemand et espagnol (à l'essai) : catalogue complet, et mêmes leçons, jeux, exercices, lexique et répertoire qu'en français.
 // La langue est fixée au chargement : le relevé de chaque langue est fait dans son propre processus.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -69,6 +69,15 @@ test('textes allemands : plus de ponctuation ni de mots français, tonalités et
   assert.ok(values.some(([, v]) => v.includes('T T ½ T T T ½')) === false, 'formule des gammes : GT');
 });
 
+test('textes espagnols : ponctuation espagnole, ni mots français ni usted, réponses au bon genre et au bon nombre', () => {
+  const known = /Ah! vous dirai-je, maman|Hézaine|When the Saints|Frère Jacques|Fauré|À la claire fontaine/giu;
+  const values = Object.entries(got.es.texts).map(([k, v]) => [k, v.replace(known, 'x')]);
+  assert.deepEqual(values.filter(([, v]) => /[èêàùçœôîû]| [:;](?= |$)|\p{L} [!?](?= |$)|\d%|« | »|(?<!\p{L})(?:est|avec|pour|dans|sur|vous|votre|quinte|tierce|Ré|major|minor|the|and|usted|ustedes)(?!\p{L})/iu.test(v)).slice(0, 5), []);
+  assert.deepEqual(values.filter(([, v]) => /\p{L}\?(?!\p{L})/u.test(v) && !v.includes('¿')).slice(0, 5), [], 'question sans « ¿ »');
+  assert.deepEqual(values.filter(([, v]) => /(?<![\p{L}\d.,/])1 (?:tiempos|semitonos|sostenidos|bemoles|notas)(?!\p{L})/u.test(v)).slice(0, 5), []);
+  assert.deepEqual(values.filter(([, v]) => /\d\.º (?:línea|nota|inversión)|\d\.ª (?:espacio|dedo|tiempo)|[13]\.º (?:espacio|dedo|tiempo)/u.test(v)).slice(0, 5), [], 'rangs accordés');
+});
+
 test('valeurs d\'une traduction et rangs', () => {
   assert.equal(fillText('{0} chord{0# has|s have}', [1]), '1 chord has');
   assert.equal(fillText('{0} chord{0# has|s have}', [3]), '3 chords have');
@@ -77,6 +86,8 @@ test('valeurs d\'une traduction et rangs', () => {
   assert.deepEqual([ordinal(1), ordinal(1, { feminine: true }), ordinal(2)], ['1er', '1re', '2e']);
   assert.deepEqual([1, 2].map((n) => ordinal(n, { language: 'nl' })), ['1e', '2e']);
   assert.deepEqual([1, 2].map((n) => ordinal(n, { language: 'de' })), ['1.', '2.']);
+  assert.deepEqual([1, 2, 3, 4, 11, 13].map((n) => ordinal(n, { language: 'es' })), ['1.er', '2.º', '3.er', '4.º', '11.º', '13.º']);
+  assert.equal(ordinal(3, { feminine: true, language: 'es' }), '3.ª');
   assert.deepEqual(['Halbe Note', 'Große Terz', 'Moll', 'Achtelnote', 'Die 1. Note'].map((s) => lower(s, 'de')), ['halbe Note', 'große Terz', 'Moll', 'Achtelnote', 'die 1. Note'], 'un nom allemand garde sa majuscule');
 });
 
