@@ -16,6 +16,8 @@ Les versions suivent la [gestion sémantique](https://semver.org/lang/fr/).
   Lá, Si), sans relecture par une personne lusophone.
 - Accords : les notes sont écrites avec leur orthographe exacte dans les leçons d'écoute, les jeux et les messages après une
   erreur, dans toutes les langues. Do mineur se lit Do – Mi♭ – Sol, et non plus Do – Ré♯ – Sol.
+- Accord reconnu pendant le jeu, dans le lecteur et la page des appareils : Si♭ majeur au lieu de La♯ majeur. L'écriture
+  suit l'armure du morceau ou de l'exercice ; les notes affichées à côté du nom sont écrites de la même façon.
 - Bilan 6 des leçons : les réponses « tierce » et « quinte » restaient en français dans toutes les autres langues.
 - Anglais : deux mots restés en français corrigés, dans la leçon sur la forme des morceaux (« puis ») et dans la durée des
   séries de l'accueil et des statistiques (« j »).

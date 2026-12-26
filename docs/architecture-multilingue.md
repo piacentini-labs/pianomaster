@@ -105,6 +105,7 @@ langue ; un défi commencé garde ses textes.
 - `langues-essai-2-2` : 10 000 contenus comparés entre le français et chaque langue à l'essai (étapes, notes, nombre de choix, place de la
   bonne réponse) ; aucun choix en double ; catalogue complet, mêmes balises et variables.
 - `accords-ecriture-2-3` : notes des accords écrites en tierces (*Do – Mi♭ – Sol* pour Do mineur, *C – Es – G* en allemand) dans
-  les leçons d'écoute, le défi des accords et les messages après une erreur.
+  les leçons d'écoute, le défi des accords et les messages après une erreur ; nom de l'accord reconnu pendant le jeu
+  (*Si♭ majeur*), selon l'armure du morceau. Application réelle : `tests/Automatisation/fenetre/accords-2-3.mjs`.
 - `langue-morceaux-2-2` : genre, tonalité et anciens défis enregistrés de la même façon dans les deux langues.
 - `tests/Automatisation/fenetre/langue-*.mjs` : application réelle en anglais, en néerlandais, en allemand, en espagnol, en italien ou en portugais (`en`, `nl`, `de`, `es`, `it`, `pt` en second paramètre), recherche de français restant.

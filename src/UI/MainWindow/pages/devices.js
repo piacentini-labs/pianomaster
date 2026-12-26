@@ -9,7 +9,7 @@ import { KeyboardView } from '../../Components/keyboard.js';
 import { INSTRUMENTS, FAMILIES } from '../../../MIDI/Player/synth.js';
 import { MIDI_HELP, computerKeyToPitch } from '../../../MIDI/Devices/devices.js';
 import { noteName, keyboardNotation, LETTER_NOTATION } from '../../../Piano/Notes/notes.js';
-import { detectChord } from '../../../Piano/Chords/chords.js';
+import { detectChord, chordPitchNames } from '../../../Piano/Chords/chords.js';
 import { DEFAULT_SETTINGS } from '../../../Core/Configuration/defaults.js';
 
 const ago = (t) => {
@@ -178,8 +178,10 @@ export default {
     };
     const updateHeld = () => {
       const held = [...kb.pressed.keys()].sort((a, b) => a - b);
-      $('[data-held]').textContent = tx`Notes tenues : ${held.length}${held.length ? ` (${held.map((p) => nn(p)).join(', ')})` : ''}`;
       const c = held.length >= 3 ? detectChord(held, { lang: s().general.noteNames }) : null;
+      // mêmes noms que dans l'accord reconnu : Si♭ majeur = Si♭, Ré, Fa
+      const names = c ? chordPitchNames(c, held, { lang: s().general.noteNames, octaveStyle: s().general.octaveStyle }) : held.map((p) => nn(p));
+      $('[data-held]').textContent = tx`Notes tenues : ${held.length}${held.length ? ` (${names.join(', ')})` : ''}`;
       $('[data-chord]').textContent = tx`Accord : ${c ? c.name : '—'}`;
     };
     const renderLog = () => {

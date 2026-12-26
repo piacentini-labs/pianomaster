@@ -20,7 +20,7 @@ import { SheetView } from '../../../Piano/Visualisation/sheet.js';
 import { buildScore, validateScore } from '../../../MIDI/Score/score-model.js';
 import { readMusicXml } from '../../../MIDI/Parser/musicxml.js';
 import { noteName, formatDuration, namesShown, NOTATIONS } from '../../../Piano/Notes/notes.js';
-import { detectChord } from '../../../Piano/Chords/chords.js';
+import { detectChord, chordPitchNames } from '../../../Piano/Chords/chords.js';
 import { Evaluator, ERROR_TYPES } from '../../../Learning/Evaluation/evaluator.js';
 import { generateExercise } from '../../../Learning/Exercises/generator.js';
 import { adaptFingering, adaptationMessage, simplifiedSpec } from '../../../Learning/Exercises/finger-adapt.js';
@@ -199,6 +199,8 @@ export default {
     page.player = player;
     page.stage = stage;
     let evaluator = null;
+    // armure en vigueur (celle de l'exercice s'il ne vient pas d'un fichier) : un accord de la tonalité s'écrit comme sur la partition
+    const signatureAt = (time) => (st.song?.keySignatures || []).filter((k) => (k.time ?? 0) <= time + 0.01).at(-1)?.sf ?? st.exercise?.keySignature?.sf ?? 0;
     const nn = (p) => noteName(p, { lang: ctx.settings.general.noteNames, octaveStyle: ctx.settings.general.octaveStyle });
 
     const applyStageOptions = () => {
@@ -1059,10 +1061,10 @@ export default {
           panel.querySelector('[data-nextsub]').textContent = tx`Touche${step.pitches.size > 1 ? 's' : ''} mise${step.pitches.size > 1 ? 's' : ''} en évidence sur le clavier${fingers.length ? ` ${tx`· doigt${fingers.length > 1 ? 's' : ''} ${fingers.join(', ')}`}` : ''} · mesure ${step.measure}`;
         } else if (step) {
           const pitches = [...step.pitches].sort((a, b) => a - b);
-          const chord = pitches.length >= 3 ? detectChord(pitches, { lang: ctx.settings.general.noteNames }) : null;
+          const chord = pitches.length >= 3 ? detectChord(pitches, { lang: ctx.settings.general.noteNames, sf: signatureAt(step.time) }) : null;
           next.textContent = chord ? chord.name : pitches.map(nn).join(' + ');
           const fingers = step.notes.filter((n) => n.finger).map((n) => tx`${nn(n.pitch)} : doigt ${n.finger}`);
-          panel.querySelector('[data-nextsub]').textContent = chord ? tx`Accord attendu : ${pitches.map(nn).join(' + ')}` : fingers.length ? fingers.join(', ') : tx`Mesure ${step.measure} · ${step.notes[0].hand === 'L' ? tx('main gauche') : tx('main droite')}`;
+          panel.querySelector('[data-nextsub]').textContent = chord ? tx`Accord attendu : ${chordPitchNames(chord, pitches, { lang: ctx.settings.general.noteNames, octaveStyle: ctx.settings.general.octaveStyle }).join(' + ')}` : fingers.length ? fingers.join(', ') : tx`Mesure ${step.measure} · ${step.notes[0].hand === 'L' ? tx('main gauche') : tx('main droite')}`;
         } else {
           next.textContent = '✓';
           panel.querySelector('[data-nextsub]').textContent = tx('Toutes les notes ont été jouées.');
@@ -1638,7 +1640,7 @@ export default {
         }
       }
       const chordSrc = step && step.pitches.size >= 3 && step.time - t < 0.3 ? [...step.pitches] : chordPitches;
-      const c = chordSrc.length >= 3 ? detectChord(chordSrc, { lang: ctx.settings.general.noteNames }) : null;
+      const c = chordSrc.length >= 3 ? detectChord(chordSrc, { lang: ctx.settings.general.noteNames, sf: signatureAt(t) }) : null;
       st.chord = c ? c.name : null;
       const pedal = st.song.pedals.some((p) => p.time <= t && p.end > t);
       stage.loop = player.loop;
