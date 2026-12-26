@@ -6,10 +6,10 @@ import { tx, txc, i18n, lower } from '../../Core/I18n/i18n.js';
 
 const STORED_SHARP = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
 const STORED_FLAT = ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
-// noms affichés : « Re » en anglais, en espagnol, en italien… ; les noms enregistrés restent ceux du français
-const shownName = (n) => n.replace('Ré', txc('solfège', 'Ré'));
-const SHARP_FR = STORED_SHARP.map(shownName);
-const FLAT_FR = STORED_FLAT.map(shownName);
+/** Nom affiché : « Re » en anglais, en espagnol, en italien…, « Dó, Fá, Lá » en portugais ; les noms enregistrés restent ceux du français. */
+export const solfege = (name) => (i18n.language === 'pt' ? name.replace(/^(?:Do|Fa|La)/, (n) => ({ Do: 'Dó', Fa: 'Fá', La: 'Lá' })[n]) : name.replace('Ré', txc('solfège', 'Ré')));
+const SHARP_FR = STORED_SHARP.map(solfege);
+const FLAT_FR = STORED_FLAT.map(solfege);
 const SHARP_EN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const FLAT_EN = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 // allemand : H pour Si, B pour Si bémol ; Cis, Dis… Des, Es, As

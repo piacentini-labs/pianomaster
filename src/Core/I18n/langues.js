@@ -11,7 +11,7 @@ export const LANGUAGES = Object.freeze({
   de: { name: 'Deutsch', locale: 'de-DE', available: false, trial: true },
   es: { name: 'Español', locale: 'es-ES', available: false, trial: true },
   it: { name: 'Italiano', locale: 'it-IT', available: false, trial: true },
-  pt: { name: 'Português', locale: 'pt-PT', available: false },
+  pt: { name: 'Português', locale: 'pt-PT', available: false, trial: true },
 });
 export const availableLanguages = () => Object.keys(LANGUAGES).filter((c) => LANGUAGES[c].available);
 /** Langues que l'on peut choisir : disponibles, plus celles à l'essai. */

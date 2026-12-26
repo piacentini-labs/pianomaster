@@ -157,6 +157,8 @@ const FRENCH_IN_GERMAN = /[éèêàùçœôîûâ«»]| [:;!?](?= |$)|(?<!\p{L})
 const FRENCH_IN_SPANISH = /[èêàùçœôîûâë]|« | »| [:;!?](?= |$)|(?<!\p{L})(?:les|des|est|et|avec|pour|dans|sur|du|aux?|ou|vous|votre|vos|pas|noire|blanche|croche|gauche|droite|deux|trois|quatre|majeur|mineur|jouer|jouez|aucune?|oui|leçons?|morceaux?|niveau|exercices|réglages?|mesures?|doigts?|temps|semaine|jours?|défi|sans|tous|toutes|quinte|tierce|major|minor|the|with|your|and)(?!\p{L})/iu;
 // italien : à, è, é, ì, ò, ù et guillemets sont les siens
 const FRENCH_IN_ITALIAN = /[çœôîûâêë]|« | »| [:;!?](?= |$)|(?<!\p{L})(?:les|des|est|et|avec|pour|dans|sur|du|aux?|ou|vous|votre|vos|pas|noire|blanche|croche|gauche|droite|deux|trois|quatre|majeur|mineur|jouer|jouez|aucune?|oui|leçons?|morceaux?|niveau|exercices|réglages?|mesures?|doigts?|temps|semaine|jours?|défi|sans|tous|toutes|tierce|major|minor|the|with|your|and)(?!\p{L})/iu;
+// portugais : á, â, ã, à, ç, é, ê, í, ó, ô, õ, ú et guillemets sont les siens ; « a », « e », « nos » aussi
+const FRENCH_IN_PORTUGUESE = /[œîûëèù]|« | »| [:;!?](?= |$)|\d %|(?<!\p{L})(?:le|les|des|une|est|et|avec|pour|dans|sur|du|aux?|ou(?= vous)|vous|votre|vos|pas|noire|blanche|croche|gauche|droite|deux|trois|quatre|majeur|mineur|jouer|jouez|aucune?|oui|leçons?|morceaux?|niveau|exercices|réglages?|mesures?|doigts?|temps|semaine|jours?|défi|sans|tous|toutes|tierce|major|minor|the|with|your|and)(?!\p{L})/iu;
 /** Recherche de français restant quand l'application est dans une autre langue (2.2) : `look(page)` puis `list()`. */
 export function frenchFinder(cdp, lang = 'en') {
   // textes affichés par la page : contenu, infobulles, noms accessibles, champs ; une ligne par texte
@@ -165,9 +167,9 @@ export function frenchFinder(cdp, lang = 'en') {
     for (const e of document.querySelectorAll('[title],[aria-label],[placeholder],[alt]')) for (const a of ['title', 'aria-label', 'placeholder', 'alt']) if (e.getAttribute(a)) s.add(e.getAttribute(a).replace(/\\s+/g, ' ').trim());
     return [...s].filter(Boolean); })()`;
   // mots français sans équivalent anglais de même graphie, lettres accentuées et ponctuation française
-  const FRENCH = lang === 'nl' ? FRENCH_IN_DUTCH : lang === 'de' ? FRENCH_IN_GERMAN : lang === 'es' ? FRENCH_IN_SPANISH : lang === 'it' ? FRENCH_IN_ITALIAN : /[éèêàùçœôîûâ«»]|\d %| [:;!?](?= |$)|\b(?:le|les|des|une|est|et|avec|pour|dans|sur|du|aux?|ou|vous|votre|vos|pas|plus|notes? (?:juste|jouée)s?|noire|blanche|croche|gauche|droite|deux|trois|quatre|majeur|mineur|jouer|jouez|aucune?|oui|leçons?|morceaux?|niveau|exercices|réglages?|mesures?|doigts?|temps|semaine|jours?|défi|sans|tous|toutes)\b/i;
+  const FRENCH = lang === 'nl' ? FRENCH_IN_DUTCH : lang === 'de' ? FRENCH_IN_GERMAN : lang === 'es' ? FRENCH_IN_SPANISH : lang === 'it' ? FRENCH_IN_ITALIAN : lang === 'pt' ? FRENCH_IN_PORTUGUESE : /[éèêàùçœôîûâ«»]|\d %| [:;!?](?= |$)|\b(?:le|les|des|une|est|et|avec|pour|dans|sur|du|aux?|ou|vous|votre|vos|pas|plus|notes? (?:juste|jouée)s?|noire|blanche|croche|gauche|droite|deux|trois|quatre|majeur|mineur|jouer|jouez|aucune?|oui|leçons?|morceaux?|niveau|exercices|réglages?|mesures?|doigts?|temps|semaine|jours?|défi|sans|tous|toutes)\b/i;
   // noms propres, titres d'œuvres, noms de langues et chemins de fichiers : ils restent tels quels
-  const KEEP = /Français|vous dirai-je, maman|· [A-G][♯♭]? (?:major|minor)$|Row Your Boat|Do-Ré-Mi|Do, Ré|Solf[eè]ge|Frère Jacques|Au clair de la lune|À la claire|Élise|Étude|Études|Fauré|Jacques|Für|Für Elise|Hézaine|Bas Wassink|[A-Z]:\\|\.mid\b|https?:|FranceMusique/;
+  const KEEP = /Français|Português|vous dirai-je, maman|· [A-G][♯♭]? (?:major|minor)$|Row Your Boat|Do-Ré-Mi|Do, Ré|Solf[eè]ge|Frère Jacques|Au clair de la lune|À la claire|Élise|Étude|Études|Fauré|Jacques|Für|Für Elise|Hézaine|Bas Wassink|[A-Z]:\\|\.mid\b|https?:|FranceMusique/;
   const left = new Map();
   return {
     async look(where) {

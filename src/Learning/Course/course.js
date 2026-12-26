@@ -5,13 +5,13 @@
 // Ce module est pur (aucune dépendance à l'interface) : il est testé automatiquement.
 
 import { lower, tx, txc } from '../../Core/I18n/i18n.js';
-import { isBlack, pitchClassName, noteName, TEXT_NOTATION, LETTER_NOTATION } from '../../Piano/Notes/notes.js';
+import { isBlack, pitchClassName, noteName, TEXT_NOTATION, LETTER_NOTATION, solfege } from '../../Piano/Notes/notes.js';
 
 // ——— Aides musicales ———
 export const NATURALS = [0, 2, 4, 5, 7, 9, 11];
 /** Formule d'une gamme (T = ton, ½ = demi-ton) : « T » dans la langue de l'application (GT en allemand). */
 export const formula = (s) => s.replaceAll('T', txc('ton abrégé', 'T'));
-export const FR = ['Do', txc('solfège', 'Ré'), 'Mi', 'Fa', 'Sol', 'La', 'Si']; // noms en solfège, dans toutes les langues
+export const FR = ['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'].map(solfege); // noms en solfège, dans toutes les langues
 export const EN = ['C', 'D', 'E', 'F', 'G', 'A', LETTER_NOTATION === 'de' ? 'H' : 'B'];
 /** Noms des touches blanches dans la langue de l'interface. */
 const KEY_NAMES = TEXT_NOTATION === 'fr' ? FR : EN;

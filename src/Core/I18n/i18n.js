@@ -125,6 +125,27 @@ export const elide = (text, values) => text.replace(/(?<!\p{L})(il|al|del|dal|ne
   return `${/^il$/i.test(article) ? (article[0] === 'I' ? "L'" : "l'") : `${article}l'`}${rest}`;
 });
 
+/**
+ * Portugais : la préposition se contracte avec l'article ou le démonstratif qui ouvre la valeur insérée
+ * (« de {0} » + « o acorde de Sol » → « do acorde de Sol » ; « em » → « no », « a » → « ao, à », « por » → « pelo »).
+ */
+const CONTRACTED = { de: ['do', 'da', 'dos', 'das'], em: ['no', 'na', 'nos', 'nas'], a: ['ao', 'à', 'aos', 'às'], por: ['pelo', 'pela', 'pelos', 'pelas'] };
+export const contract = (text, values) => {
+  const out = [...values];
+  const result = text.replace(/(?<!\p{L})(de|em|a|por) ((?:<[^>]+>)?\{(\d+)\})/giu, (all, word, rest, i) => {
+    const value = String(values[Number(i)]);
+    const kind = word.toLowerCase();
+    const article = /^(o|os|as|a(?! (?:um|uma|dois|duas|três|quatro|seis)(?!\p{L}))) /u.exec(value);
+    const demonstrative = /^est[ea]s? /.test(value) && { de: 'd', em: 'n' }[kind];
+    // la même valeur reprise ailleurs dans la phrase garde son article : pas de contraction
+    if ((!article && !demonstrative) || text.split(`{${i}}`).length > 2) return all;
+    out[Number(i)] = article ? value.slice(article[0].length) : value;
+    const form = article ? CONTRACTED[kind][['o', 'a', 'os', 'as'].indexOf(article[1])] : demonstrative;
+    return `${word[0] === word[0].toLowerCase() ? form : form[0].toUpperCase() + form.slice(1)}${article ? ' ' : ''}${rest}`;
+  });
+  return [result, out];
+};
+
 // l'espace qui précède « : » ou « ; » en français n'existe pas dans les autres langues
 const around = (source, text) => (/^[:;!?]/.test(text) ? '' : /^\s*/.exec(source)[0]) + text + (source.trim() ? /\s*$/.exec(source)[0] : '');
 const LETTERS = /\p{L}/u;
@@ -143,7 +164,7 @@ export function tx(source, ...values) {
   let key = keys.get(source);
   if (key === undefined) { key = source.reduce((a, s, i) => a + (i ? `{${i - 1}}` : '') + s, ''); keys.set(source, key); }
   const found = texts[textKey(key)];
-  return found ? around(key, fillText(code === 'it' ? elide(found, values) : found, values)) : String.raw({ raw: LETTERS.test(key) ? source : source.map(punctuation) }, ...values);
+  return found ? around(key, code === 'pt' ? fillText(...contract(found, values)) : fillText(code === 'it' ? elide(found, values) : found, values)) : String.raw({ raw: LETTERS.test(key) ? source : source.map(punctuation) }, ...values);
 }
 /** Mot à plusieurs sens (« majeur » : doigt ou mode) : le sens fait partie de la clé, jamais du texte affiché. */
 export const txc = (sense, source) => texts?.[`${sense}::${textKey(source)}`] || source;

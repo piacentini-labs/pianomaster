@@ -1,4 +1,4 @@
-// 2.2, 2.3 — anglais, néerlandais, allemand, espagnol puis italien (à l'essai) dans l'application réelle : choix dans les paramètres, redémarrage, défi du jour,
+// 2.2, 2.3 — anglais, néerlandais, allemand, espagnol, italien puis portugais (à l'essai) dans l'application réelle : choix dans les paramètres, redémarrage, défi du jour,
 // puis retour au français.
 // Lancement : node tests/Automatisation/fenetre/langue-2-2.mjs [dossier-captures]
 import path from 'node:path';
@@ -6,7 +6,7 @@ import { launch, connect, reporter, sleep, removeTempData } from './lib-cdp.mjs'
 
 const out = process.argv[2] || null;
 const PORT = 9511;
-const R = reporter('Choix de la langue : anglais, néerlandais, allemand, espagnol, italien, français');
+const R = reporter('Choix de la langue : anglais, néerlandais, allemand, espagnol, italien, portugais, français');
 const first = await launch({ port: PORT, env: { PIANOMASTER_LANG: '' } });
 let cdp = first;
 const ev = (e) => cdp.ev(e);
@@ -48,6 +48,8 @@ try {
   R.check('Espagnol : interface traduite, notes Do Re Mi, morceaux traduits', await ev("document.documentElement.lang === 'es' && window.pianomaster.settings.general.noteNames === 'fr' && /Inicio/.test(document.getElementById('nav')?.innerText || document.body.innerText) && window.pianomaster.pieces.some((p) => p.genre === 'Clásica') && window.pianomaster.pieces.some((p) => / (mayor|menor)$/.test(p.key_name || ''))"));
   await choose('it');
   R.check('Italien : interface traduite, notes Do Re Mi, morceaux traduits', await ev("document.documentElement.lang === 'it' && window.pianomaster.settings.general.noteNames === 'fr' && /Percorso/.test(document.getElementById('nav')?.innerText || document.body.innerText) && window.pianomaster.pieces.some((p) => p.genre === 'Classica') && window.pianomaster.pieces.some((p) => / (maggiore|minore)$/.test(p.key_name || ''))"));
+  await choose('pt');
+  R.check('Portugais : interface traduite, notes Dó Ré Mi, morceaux traduits', await ev("document.documentElement.lang === 'pt' && window.pianomaster.settings.general.noteNames === 'fr' && /Percurso/.test(document.getElementById('nav')?.innerText || document.body.innerText) && window.pianomaster.pieces.some((p) => p.genre === 'Clássica') && window.pianomaster.pieces.some((p) => / (maior|menor)$/.test(p.key_name || ''))"));
   await choose('fr');
   R.check('Retour au français : interface, notes en solfège', await ev("document.documentElement.lang === 'fr' && window.pianomaster.settings.general.noteNames === 'fr' && window.pianomaster.pieces.some((p) => p.genre === 'Classique')"));
   errors.push(...cdp.consoleErrors);

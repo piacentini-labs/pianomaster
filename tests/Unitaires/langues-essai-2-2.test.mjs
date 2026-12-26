@@ -1,4 +1,4 @@
-// 2.2, 2.3 — anglais, néerlandais, allemand, espagnol et italien (à l'essai) : catalogue complet, et mêmes leçons, jeux, exercices, lexique et répertoire qu'en français.
+// 2.2, 2.3 — anglais, néerlandais, allemand, espagnol, italien et portugais (à l'essai) : catalogue complet, et mêmes leçons, jeux, exercices, lexique et répertoire qu'en français.
 // La langue est fixée au chargement : le relevé de chaque langue est fait dans son propre processus.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { fillText, elide, lower, ordinal, LANGUAGES, REFERENCE, selectableLanguages } from '../../src/Core/I18n/i18n.js';
+import { fillText, elide, contract, lower, ordinal, LANGUAGES, REFERENCE, selectableLanguages } from '../../src/Core/I18n/i18n.js';
 
 const TRIAL = selectableLanguages().filter((c) => c !== REFERENCE);
 const run = promisify(execFile);
@@ -90,6 +90,18 @@ test('textes italiens : ponctuation italienne, ni mots français, articles et é
   none(/\dº (?:linea|nota|volta|battuta)|\dª (?:spazio|dito|tempo|rivolto|taglio)|(?<!\p{L})(?:la|una|alla|della|sulla|nella) \dº/u, 'rangs accordés');
 });
 
+test('textes portugais : orthographe du Portugal, ni mots français, contractions et accords justes, tutoiement', () => {
+  const known = /Ah! vous dirai-je, maman|Hézaine|When the Saints|Frère Jacques|Fauré|À la claire fontaine|La Candeur|L'Arabesque|La Petite Réunion|Progrès|Tendre fleur|Parabéns a você/giu;
+  const values = Object.entries(got.pt.texts).map(([k, v]) => [k, v.replace(known, 'x').replace(/<[^>]+>/g, '')]);
+  const none = (re, why) => assert.deepEqual(values.filter(([, v]) => re.test(v)).slice(0, 5), [], why);
+  none(/[œîûë]| [:;](?= |$)|\p{L} [!?](?= |$)|\d %|« | »|(?<!\p{L})(?:est|avec|pour|dans|sur|vous|votre|quinte|tierce|major|minor|the|and)(?!\p{L})/iu, 'français ou ponctuation');
+  none(/(?<!\p{L})(?:você|vocês|tela|mouse|salvar|usuário|semitom|semitons|metrônomo|tônica|harmônic[ao]s?|gênero)(?!\p{L})/iu, 'formes du Brésil');
+  none(/(?<!\p{L})(?:Do|Fa|La)[♯♭]|(?<!\p{L})(?:Do|Fa|La)(?= –|,)/u, 'Dó, Fá, Lá');
+  none(/(?<!\p{L})(?:em (?:o|a|os|as|este|esta)|de (?:este|esta|estes|estas)|por (?:o|a|os|as)|a (?:o|os|as)) /u, 'contractions');
+  none(/(?<![\p{L}\d.,/–-]|(?:,| e) )1 (?:tempos|meios-tons|bemóis|sustenidos|notas|compassos|lições)(?!\p{L})/u, 'singulier');
+  none(/\d\.º (?:linha|nota|vez|oitava|inversão)|\d\.ª (?:espaço|dedo|tempo|compasso|grau)/u, 'rangs accordés');
+});
+
 test('valeurs d\'une traduction et rangs', () => {
   assert.equal(fillText('{0} chord{0# has|s have}', [1]), '1 chord has');
   assert.equal(fillText('{0} chord{0# has|s have}', [3]), '3 chords have');
@@ -100,6 +112,10 @@ test('valeurs d\'une traduction et rangs', () => {
   assert.deepEqual([1, 2].map((n) => ordinal(n, { language: 'de' })), ['1.', '2.']);
   assert.deepEqual([1, 2, 3, 4, 11, 13].map((n) => ordinal(n, { language: 'es' })), ['1.er', '2.º', '3.er', '4.º', '11.º', '13.º']);
   assert.equal(ordinal(3, { feminine: true, language: 'es' }), '3.ª');
+  assert.deepEqual([ordinal(1, { language: 'pt' }), ordinal(3, { feminine: true, language: 'pt' })], ['1.º', '3.ª']);
+  const pt = (text, ...v) => fillText(...contract(text, v));
+  assert.deepEqual([pt('a nota de {0}', 'o acorde de Sol'), pt('Em {0}, para', 'a pauta de baixo'), pt('volta a {0}', 'a primeira nota'), pt('por <b>{0}</b>', 'os polegares'), pt('em {0}', 'este compasso'), pt('em {0}', 'as duas mãos'), pt('de {0} a {1}', 'Dó', 'Fá'), pt('de {0}', 'a duas mãos'), pt('de {0}: {0}', 'o Dó'), pt('{0} de {1}', 3, 8)],
+    ['a nota do acorde de Sol', 'Na pauta de baixo, para', 'volta à primeira nota', 'pelos <b>polegares</b>', 'neste compasso', 'nas duas mãos', 'de Dó a Fá', 'de a duas mãos', 'de o Dó: o Dó', '3 de 8']);
   assert.deepEqual([ordinal(1, { language: 'it' }), ordinal(1, { feminine: true, language: 'it' })], ['1º', '1ª']);
   const it = (text, ...v) => fillText(elide(text, v), v);
   assert.deepEqual([it('al {0}%', 80), it('al {0}%', 90), it('sul {0} del brano', '8%'), it('Il {0}%', 11), it('con il {0}%', 1), it('il {0}', '1/3/2026'), it('il {0}', '8/12/2026'), it('il {0}º tempo', 1), it('{0} brani', 8)],

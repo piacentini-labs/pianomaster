@@ -81,3 +81,19 @@ test('italien : Do Re Mi, tonalités, lexique, abréviations, « taglio addizion
   assert.deepEqual(parts, ['La 7ª nota sale.', 'Perché?', 'Ascolta!', 'È di J. S. Bach.', 'Vedi op. 100 n. 2.']);
   assert.deepEqual(places, ['1º spazio', '2º spazio', '3º spazio', '3ª linea', '1º taglio addizionale sotto']);
 });
+
+test('portugais : Dó Ré Mi Fá Sol Lá Si, tonalités, lexique, abréviations, base inchangée', () => {
+  const code = `import { shownPiece } from './src/Core/Services/shown-piece.js'; import { storedKeyName, keyName } from './src/Piano/Scales/scales.js'; import { noteName, TEXT_NOTATION } from './src/Piano/Notes/notes.js'; import { FR } from './src/Learning/Course/course.js'; import { termsIn } from './src/Learning/Glossary/glossary.js'; import { sentences } from './src/Learning/Course/slides.js'; import { positionName } from './src/Piano/Notation/staff.js';
+    const s = shownPiece({ title: 'A minha valsa', genre: 'Classique', key_name: 'La♭ majeur', source: 'import' });
+    console.log(JSON.stringify([[s.title, s.genre, s.genre_id, s.key_name], [storedKeyName(9, true), keyName(9, true)], TEXT_NOTATION, [60, 62, 65, 66, 69].map((p) => noteName(p, { octave: false })), FR, noteName(60, { lang: 'both' }), termsIn('O sustenido sobe a nota meio-tom.'), sentences('A 7.ª nota sobe. Porquê? Ouve! É de J. S. Bach. Vê op. 100 n.º 2.'), [1, 3, 5, 4, -2].map(positionName)]));`;
+  const [piece, keys, notation, names, seven, both, terms, parts, places] = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, PIANOMASTER_LANG: 'pt', NODE_OPTIONS: '' }, encoding: 'utf8' }));
+  assert.deepEqual(piece, ['A minha valsa', 'Clássica', 'Classique', 'Lá♭ maior']);
+  assert.deepEqual(keys, ['La mineur', 'Lá menor']);
+  assert.equal(notation, 'fr');
+  assert.deepEqual(names, ['Dó', 'Ré', 'Fá', 'Fá♯', 'Lá']);
+  assert.deepEqual(seven, ['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si']);
+  assert.equal(both, 'C/Dó4');
+  assert.deepEqual(terms, ['diese', 'demi-ton']);
+  assert.deepEqual(parts, ['A 7.ª nota sobe.', 'Porquê?', 'Ouve!', 'É de J. S. Bach.', 'Vê op. 100 n.º 2.']);
+  assert.deepEqual(places, ['1.º espaço', '2.º espaço', '3.º espaço', '3.ª linha', '1.ª linha suplementar abaixo']);
+});

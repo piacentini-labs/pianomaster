@@ -2,11 +2,11 @@
 // Orthographe exacte des gammes (chaque lettre une seule fois : Fa♯ majeur contient Mi♯, pas Fa), armures,
 // accords sur les degrés, renversements, noms latins et anglo-saxons.
 
-import { tx, txc } from '../../Core/I18n/i18n.js';
-import { TEXT_NOTATION, modalName, modeName } from '../Notes/notes.js';
+import { tx } from '../../Core/I18n/i18n.js';
+import { TEXT_NOTATION, modalName, modeName, solfege } from '../Notes/notes.js';
 import { scaleFingering, arpeggioFingering, FINGERING_SOURCE } from './scales.js';
 
-const LETTERS_FR = ['Do', txc('solfège', 'Ré'), 'Mi', 'Fa', 'Sol', 'La', 'Si'];
+const LETTERS_FR = ['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'].map(solfege);
 const LETTERS_EN = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
 const ACC = { '-2': '𝄫', '-1': '♭', 0: '', 1: '♯', 2: '𝄪' };

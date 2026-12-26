@@ -10,7 +10,7 @@
 | Allemand | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, notation allemande, écrans vérifiés ; **sans relecture par une personne germanophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
 | Espagnol | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne hispanophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
 | Italien | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne italophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
-| Portugais | catalogue préparé dans `traductions/`, **vide** ; langue non proposée |
+| Portugais (Portugal) | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne lusophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
 
 La version 2.1.0 est en français uniquement.
 
@@ -81,11 +81,14 @@ langue ; un défi commencé garde ses textes.
 - **Allemand** : Si se dit **H**, et **B** désigne Si bémol ; altérations dans le nom (*Cis*, *Es*, *As*), tonalités *C-Dur* et *a-Moll*.
   Notation `de` dans `Piano/Notes/notes.js`. Un nom commun garde sa majuscule : `lower()` ne baisse que les mots de
   `GERMAN_LOWER` (`Core/I18n/i18n.js`) ; compléter cette liste si un nouveau libellé passe par `lower()`.
-- **Italien, espagnol, portugais** : Do-Re-Mi, avec d'autres graphies que le français (*Re*, *Si*).
+- **Italien, espagnol, portugais** : Do-Re-Mi, avec d'autres graphies que le français (*Re*, *Si* ; *Dó*, *Fá*, *Lá* en portugais) : fonction `solfege` de `Piano/Notes/notes.js`.
 - **Espagnol** : tutoiement, espagnol d'Espagne. Ordinaux *1.er*, *2.º*, et *1.ª* devant *inversión* ; « Jouer » se dit *tocar*
   (un instrument) ou *jugar* (un jeu) : contextes `jeux::` et `défi::` dans le catalogue.
 - **Italien** : tutoiement, guillemets «collés». Ordinaux *1º* et *1ª* ; *taglio addizionale* est masculin. L'article s'élide
   devant une valeur qui commence par une voyelle à l'oral (*l'8%*, *all'11%*) : fonction `elide` de `i18n.js`.
+- **Portugais** : portugais du Portugal, orthographe de 1990, tutoiement, guillemets «collés». Ordinaux *1.º* et *1.ª*. La
+  préposition se contracte avec l'article qui ouvre une valeur insérée (*de* + *o acorde* → *do acorde*) : fonction `contract`
+  de `i18n.js`. « Jouer » se dit *tocar* (un instrument) ou *jogar* (un jeu).
 - **Néerlandais** : lettres A à G par défaut, altérations écrites avec ♯ et ♭ (*cis*, *des* sont cités dans la leçon). En
   Flandre, Do-Re-Mi est aussi courant : le réglage existe, mais les textes rédigés des leçons restent en lettres.
 - **Langues qui emploient les lettres** : « majeur » et « mineur » à côté d'une note suivent la langue (`modeName`, `Piano/Notes/notes.js`).
@@ -94,9 +97,8 @@ langue ; un défi commencé garde ses textes.
 
 ## 6. Reste à faire
 
-1. Anglais, néerlandais, allemand, espagnol et italien : relecture complète par une personne qui enseigne le piano dans la langue, puis `available: true`.
-2. Portugais : avec la même relecture.
-   Écoute et accords : les réponses nomment toujours les touches noires en dièses (*Do – Ré♯ – Sol* pour Do mineur), dans
+1. Les six langues à l'essai : relecture complète par une personne qui enseigne le piano dans la langue, puis `available: true`.
+2. Écoute et accords : les réponses nomment toujours les touches noires en dièses (*Do – Ré♯ – Sol* pour Do mineur), dans
    toutes les langues ; l'écriture exacte serait *Mi♭*. À décider avant de modifier le français.
 3. Manuels, voix du professeur et site : à traduire séparément.
 
@@ -105,4 +107,4 @@ langue ; un défi commencé garde ses textes.
 - `langues-essai-2-2` : 10 000 contenus comparés entre le français et chaque langue à l'essai (étapes, notes, nombre de choix, place de la
   bonne réponse) ; aucun choix en double ; catalogue complet, mêmes balises et variables.
 - `langue-morceaux-2-2` : genre, tonalité et anciens défis enregistrés de la même façon dans les deux langues.
-- `tests/Automatisation/fenetre/langue-*.mjs` : application réelle en anglais, en néerlandais, en allemand, en espagnol ou en italien (`en`, `nl`, `de`, `es`, `it` en second paramètre), recherche de français restant.
+- `tests/Automatisation/fenetre/langue-*.mjs` : application réelle en anglais, en néerlandais, en allemand, en espagnol, en italien ou en portugais (`en`, `nl`, `de`, `es`, `it`, `pt` en second paramètre), recherche de français restant.

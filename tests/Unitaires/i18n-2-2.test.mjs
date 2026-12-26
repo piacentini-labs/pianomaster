@@ -12,11 +12,11 @@ const DIR = 'src/Resources/Langues';
 const read = (code) => JSON.parse(fs.readFileSync(path.join(DIR, code, 'interface.json'), 'utf8'));
 const fr = read('fr');
 
-test('langues : disponibles et à l\'essai ; les langues en préparation ne sont pas proposées', () => {
+test('langues : disponibles et à l\'essai ; aucune langue à l\'essai n\'est annoncée comme disponible', () => {
   assert.deepEqual(availableLanguages(), ['fr']);
   assert.deepEqual(Object.keys(LANGUAGES), ['fr', 'en', 'nl', 'de', 'es', 'it', 'pt']);
-  assert.deepEqual(CHOICES['general.language'], ['auto', 'fr', 'en', 'nl', 'de', 'es', 'it']);
-  assert.deepEqual(selectableLanguages(), ['fr', 'en', 'nl', 'de', 'es', 'it']);
+  assert.deepEqual(CHOICES['general.language'], ['auto', 'fr', 'en', 'nl', 'de', 'es', 'it', 'pt']);
+  assert.deepEqual(selectableLanguages(), ['fr', 'en', 'nl', 'de', 'es', 'it', 'pt']);
   for (const code of selectableLanguages()) assert.ok(fs.existsSync(path.join(DIR, code, 'interface.json')), code);
 });
 
@@ -32,13 +32,14 @@ test('réglage de langue : ancien fichier accepté, valeur inconnue refusée, no
   assert.equal(DEFAULT_SETTINGS.general.language, 'auto');
   const old = validateSettings({ general: { noteNames: 'en' } });
   assert.deepEqual([old.general.noteNames, old.general.language], ['en', 'auto']);
-  assert.equal(validateSettings({ general: { language: 'pt' } }).general.language, 'auto');
+  assert.equal(validateSettings({ general: { language: 'ja' } }).general.language, 'auto');
   assert.equal(resolveLanguage('auto', 'en-US', ['fr'], selectableLanguages()), 'fr', 'jamais choisi automatiquement');
   assert.equal(resolveLanguage('auto', 'nl-BE', ['fr'], selectableLanguages()), 'fr', 'jamais choisi automatiquement');
   assert.equal(resolveLanguage('auto', 'de-AT', ['fr'], selectableLanguages()), 'fr', 'jamais choisi automatiquement');
   assert.equal(resolveLanguage('auto', 'es-MX', ['fr'], selectableLanguages()), 'fr', 'jamais choisi automatiquement');
   assert.equal(resolveLanguage('auto', 'it-IT', ['fr'], selectableLanguages()), 'fr', 'jamais choisi automatiquement');
-  for (const code of ['en', 'nl', 'de', 'es', 'it']) assert.equal(resolveLanguage(code, 'fr-FR', ['fr'], selectableLanguages()), code);
+  assert.equal(resolveLanguage('auto', 'pt-PT', ['fr'], selectableLanguages()), 'fr', 'jamais choisi automatiquement');
+  for (const code of ['en', 'nl', 'de', 'es', 'it', 'pt']) assert.equal(resolveLanguage(code, 'fr-FR', ['fr'], selectableLanguages()), code);
 });
 
 test('traduction : variables, pluriels et repli sur le français', () => {
