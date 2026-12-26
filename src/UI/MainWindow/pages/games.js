@@ -17,7 +17,7 @@ import { esc, toast } from '../../Components/ui.js';
 import { KeyboardView } from '../../Components/keyboard.js';
 import { staffSvg } from '../../Components/staff.js';
 import { GAMES, gameById, gameRounds, roundPoints, unlockedLevel, bestResults, trainingLevel } from '../../../Learning/Games/games.js';
-import { checkNote, checkSeq, checkChord, checkRhythm, checkFree, rhythmOnsets, pitchLabel } from '../../../Learning/Course/course.js';
+import { checkNote, checkSeq, checkChord, checkRhythm, checkFree, rhythmOnsets, pitchLabel, chordNoteNames, chordNoteNamer } from '../../../Learning/Course/course.js';
 import { computerKeyToPitch } from '../../../MIDI/Devices/devices.js';
 import { noteName, keyboardNotation } from '../../../Piano/Notes/notes.js';
 import { childRounds } from '../../../Core/Configuration/child-mode.js';
@@ -320,7 +320,7 @@ export default {
 
     /** Termine une phrase par un seul point (les messages de correction en ont parfois déjà un). */
     const sentence = (t) => { const x = String(t || '').trim().replace(/\.+$/, ''); return x ? `${x}.` : ''; };
-    const expectedOf = (st) => (st.type === 'choice' ? st.answer : st.type === 'note' ? (st.pitch != null ? nn(st.pitch) : pitchLabel(st.pc)) : st.type === 'chord' ? st.notes.map((p) => pitchLabel(p % 12)).join('-') : st.type === 'seq' ? st.notes.map((p) => (st.anyOctave ? pitchLabel(p % 12) : nn(p))).join(' ') : null);
+    const expectedOf = (st) => (st.type === 'choice' ? st.answer : st.type === 'note' ? (st.pitch != null ? nn(st.pitch) : pitchLabel(st.pc)) : st.type === 'chord' ? chordNoteNames(st.notes, '-') : st.type === 'seq' ? st.notes.map((p) => (st.anyOctave ? pitchLabel(p % 12) : nn(p))).join(' ') : null);
     const pcOf = (p) => ((p % 12) + 12) % 12;
 
     /** Mauvaise réponse : rien n'avance tout seul. La règle et les actions possibles sont affichées. */
@@ -524,7 +524,7 @@ export default {
         if (held.size >= st.notes.length) {
           const r = checkChord(st, held);
           if (r.ok) { for (const p of held) kb.press(p, 'hit'); return right(`${r.message} ${st.explain || ''}`); }
-          return wrong(r.message, { given: [...held].map((p) => pitchLabel(pcOf(p))).join('-') });
+          return wrong(r.message, { given: [...held].map((p) => chordNoteNamer(st.notes)(p)).join('-') });
         }
       }
       return null;

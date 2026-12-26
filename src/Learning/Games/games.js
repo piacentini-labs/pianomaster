@@ -12,7 +12,7 @@
 
 import { tx, txc, ordinal, lower } from '../../Core/I18n/i18n.js';
 import { chordTitle } from '../../Piano/Notes/notes.js';
-import { rng, noteLabel, pitchLabel, shuffle, pick, choicesWith, LANDMARKS } from '../Course/course.js';
+import { rng, noteLabel, pitchLabel, shuffle, pick, choicesWith, LANDMARKS, chordNoteNames } from '../Course/course.js';
 import { scaleFingering } from '../../Piano/Scales/scales.js';
 import { RHYTHM_BANKS } from '../Course/rhythm-course.js';
 import { RESERVES } from '../Course/reserves.js';
@@ -98,12 +98,12 @@ export const GAMES = [
       if (level >= 4) {
         const q = pick(r, level === 4 ? [tx('Majeur'), tx('Mineur')] : Object.keys(CHORDS));
         const notes = CHORDS[q].map((x) => root + x);
-        return { type: 'chord', notes, anyOctave: true, prompt: tx`Jouez l'accord de ${chordTitle(pitchLabel(root % 12), q)} (notes : à vous de les trouver).`, explain: notes.map((p) => pitchLabel(p % 12)).join(' – ') };
+        return { type: 'chord', notes, anyOctave: true, prompt: tx`Jouez l'accord de ${chordTitle(pitchLabel(root % 12), q)} (notes : à vous de les trouver).`, explain: chordNoteNames(notes) };
       }
       const pool = level <= 2 ? [tx('Majeur'), tx('Mineur')] : Object.keys(CHORDS);
       const q = pick(r, pool);
       const notes = CHORDS[q].map((x) => root + x);
-      return quiz(tx('Quelle est la couleur de cet accord ?'), pool, q, notes.map((p) => pitchLabel(p % 12)).join(' – '), { listen: notes, melodic: level === 1 && r() < 0.5 });
+      return quiz(tx('Quelle est la couleur de cet accord ?'), pool, q, chordNoteNames(notes), { listen: notes, melodic: level === 1 && r() < 0.5 });
     },
   },
   {

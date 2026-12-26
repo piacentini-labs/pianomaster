@@ -48,6 +48,22 @@ export function chordTones(rootIdx, typeId) {
   });
 }
 
+/**
+ * Orthographe d'un accord joué : classe de hauteur → note orthographiée (Do mineur = Do – Mi♭ – Sol, jamais Ré♯).
+ * La note la plus grave est essayée d'abord comme fondamentale, puis les autres (renversements). `null` si les notes
+ * ne forment pas un accord connu : on garde alors les noms habituels des touches.
+ */
+export function chordSpelling(pitches) {
+  const pcs = [...new Set([...pitches].sort((a, b) => a - b).map((p) => ((p % 12) + 12) % 12))];
+  for (const root of pcs) {
+    for (const t of EXPLORER_TYPES) {
+      if (t.intervals.length !== pcs.length || !t.intervals.every((iv) => pcs.includes((root + iv) % 12))) continue;
+      return new Map(chordTones(EXPLORER_ROOTS.findIndex(([l, a]) => LETTER_PC[l] + a === root), t.id).map((n) => [n.pc, n]));
+    }
+  }
+  return null;
+}
+
 /** Nom de l'accord (« Do majeur », « Ré♭ m7 ») et symbole anglo-saxon (« C », « D♭m7 »). */
 export function chordLabel(rootIdx, typeId) {
   const [letter, acc] = EXPLORER_ROOTS[rootIdx] || EXPLORER_ROOTS[0];

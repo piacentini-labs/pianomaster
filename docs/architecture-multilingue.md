@@ -98,13 +98,13 @@ langue ; un défi commencé garde ses textes.
 ## 6. Reste à faire
 
 1. Les six langues à l'essai : relecture complète par une personne qui enseigne le piano dans la langue, puis `available: true`.
-2. Écoute et accords : les réponses nomment toujours les touches noires en dièses (*Do – Ré♯ – Sol* pour Do mineur), dans
-   toutes les langues ; l'écriture exacte serait *Mi♭*. À décider avant de modifier le français.
-3. Manuels, voix du professeur et site : à traduire séparément.
+2. Manuels, voix du professeur et site : à traduire séparément.
 
 ## 7. Contrôles automatiques
 
 - `langues-essai-2-2` : 10 000 contenus comparés entre le français et chaque langue à l'essai (étapes, notes, nombre de choix, place de la
   bonne réponse) ; aucun choix en double ; catalogue complet, mêmes balises et variables.
+- `accords-ecriture-2-3` : notes des accords écrites en tierces (*Do – Mi♭ – Sol* pour Do mineur, *C – Es – G* en allemand) dans
+  les leçons d'écoute, le défi des accords et les messages après une erreur.
 - `langue-morceaux-2-2` : genre, tonalité et anciens défis enregistrés de la même façon dans les deux langues.
 - `tests/Automatisation/fenetre/langue-*.mjs` : application réelle en anglais, en néerlandais, en allemand, en espagnol, en italien ou en portugais (`en`, `nl`, `de`, `es`, `it`, `pt` en second paramètre), recherche de français restant.

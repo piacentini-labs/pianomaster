@@ -7,7 +7,7 @@ import { generateExercise, EXERCISE_TYPES, sightViolations, sightRulesFor } from
 import { melodyViolations, barViolations, largestLeap, SIGHT_RULES } from '../../src/Learning/Exercises/music-rules.js';
 import { chooseVariant, familyOf } from '../../src/Learning/Exercises/variants.js';
 import { GAMES, gameRounds } from '../../src/Learning/Games/games.js';
-import { setNotation } from '../../src/Learning/Course/course.js';
+import { setNotation, chordNoteNames, pitchLabel } from '../../src/Learning/Course/course.js';
 import { exerciseCompetency } from '../../src/Learning/Progression/evidence.js';
 import { LEVELS } from '../../src/Learning/Progression/levels.js';
 
@@ -20,9 +20,20 @@ test('moteur 1 et jeux : sorties IDENTIQUES à la 2.0.1 (empreintes figées avan
     h.update(JSON.stringify([t.id, key, hands, level, seed, ex.notes, ex.bpm, ex.keySignature, ex.mode]));
   }
   assert.equal(h.digest('hex'), '32b2c0e4ace103a03b76eb6d3cf5df13a14c439782e3c08c2dbf41fdadcf215b', 'exercices du moteur 1');
+  // 2.3 : seule différence voulue, l'écriture des accords expliqués (Do – Mi♭ – Sol au lieu de Do – Ré♯ – Sol). On remet
+  // ici l'ancienne écriture sur ces explications, et sur elles seules : tout le reste doit donner l'empreinte d'origine.
+  let respelled = 0;
+  const asBefore = (round) => {
+    const notes = round.type === 'chord' ? round.notes : round.listen;
+    if (!round.explain || !notes || round.explain !== chordNoteNames(notes)) return round;
+    const explain = notes.map((p) => pitchLabel(p % 12)).join(' – ');
+    if (explain !== round.explain) respelled++;
+    return { ...round, explain };
+  };
   const g = createHash('sha256');
-  for (const game of GAMES) for (let level = 1; level <= 5; level++) for (let seed = 1; seed <= 8; seed++) g.update(JSON.stringify([game.id, level, seed, gameRounds(game, level, seed)]));
+  for (const game of GAMES) for (let level = 1; level <= 5; level++) for (let seed = 1; seed <= 8; seed++) g.update(JSON.stringify([game.id, level, seed, gameRounds(game, level, seed).map(asBefore)]));
   assert.equal(g.digest('hex'), '357f95e4079a121f4d69f90b31a3e2535b58c2573c02d26f57e3def76b1e69c7', 'manches des 20 jeux');
+  assert.ok(respelled > 0, 'accords réécrits');
 });
 
 test('règles musicales : chaque violation est détectée et expliquée', () => {

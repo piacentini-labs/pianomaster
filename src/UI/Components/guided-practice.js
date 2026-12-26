@@ -11,7 +11,8 @@ import { KeyboardView } from './keyboard.js';
 import { createPlayback } from './playback.js';
 import { createSequenceTrainer, starsFor } from '../../Learning/Exercises/sequence-trainer.js';
 import { explainNote, LANDMARKS } from '../../Learning/Course/course.js';
-import { noteName, keyboardNotation, textNotation } from '../../Piano/Notes/notes.js';
+import { noteName, keyboardNotation, textNotation, spelledName } from '../../Piano/Notes/notes.js';
+import { chordSpelling } from '../../Piano/Chords/explorer.js';
 
 export const TEMPO_MIN = 40;
 export const TEMPO_MAX = 160;
@@ -116,9 +117,11 @@ export function createGuidedPractice(host, ctx, o) {
       kb.press(p, 'wrong');
       lastWrong = p;
       const exp = r.expected;
+      const spelled = chordSpelling(trainer.current().pitches); // Do mineur : Mi♭, pas Ré♯
+      const chordName = (x) => { const n = spelled?.get(((x % 12) + 12) % 12); return n ? spelledName(n, textNotation(s().general.noteNames)) : nn(x); };
       const text = r.reason === 'bass'
-        ? tx`Les bonnes notes, mais la plus grave doit être ${nn(trainer.current().bass)} : c'est elle qui donne le renversement.`
-        : exp.length === 1 ? explainNote(exp[0], p, { exact: !o.anyOctave }) : tx`${nn(p)} ne fait pas partie de l'accord (${exp.map((x) => nn(x)).join(' – ')}).`;
+        ? tx`Les bonnes notes, mais la plus grave doit être ${chordName(trainer.current().bass)} : c'est elle qui donne le renversement.`
+        : exp.length === 1 ? explainNote(exp[0], p, { exact: !o.anyOctave }) : tx`${nn(p)} ne fait pas partie de l'accord (${exp.map((x) => chordName(x)).join(' – ')}).`;
       feedback(o.messages?.wrong ? o.messages.wrong(r.stepErrors, text) : r.needHint ? tx`${text} Regardez la touche qui clignote.` : text, 'bad');
       if (r.needHint) { revealed = trainer.index; renderMarks(); for (const x of trainer.pending()) later(() => kb.flash(x, 'demo', 500), 200); }
       // mode enfant : après trois erreurs sur la même note, on la fait entendre (aide, jamais une sanction)

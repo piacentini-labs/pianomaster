@@ -5,7 +5,8 @@
 // Ce module est pur (aucune dépendance à l'interface) : il est testé automatiquement.
 
 import { lower, tx, txc } from '../../Core/I18n/i18n.js';
-import { isBlack, pitchClassName, noteName, TEXT_NOTATION, LETTER_NOTATION, solfege } from '../../Piano/Notes/notes.js';
+import { isBlack, pitchClassName, noteName, TEXT_NOTATION, LETTER_NOTATION, solfege, spelledName, octaveNumber } from '../../Piano/Notes/notes.js';
+import { chordSpelling } from '../../Piano/Chords/explorer.js';
 
 // ——— Aides musicales ———
 export const NATURALS = [0, 2, 4, 5, 7, 9, 11];
@@ -41,6 +42,18 @@ export function setNotation({ lang = TEXT_NOTATION, octaveStyle = 'intl' } = {})
 }
 const nm = (p, octave = false) => noteName(p, { lang: NOTATION.lang, octave, octaveStyle: NOTATION.octaveStyle });
 const pcn = (pc) => pitchClassName(pc, { lang: NOTATION.lang });
+
+/** Nom des notes d'un accord, avec leur orthographe exacte (Do mineur : Do – Mi♭ – Sol) : fonction (note, avec octave ?). */
+export function chordNoteNamer(notes) {
+  const spelled = chordSpelling(notes);
+  return (p, octave = false) => {
+    const n = spelled?.get(pcOf(p));
+    if (!n) return nm(p, octave);
+    return `${spelledName(n, NOTATION.lang)}${octave ? octaveNumber(p - n.acc, NOTATION.octaveStyle) : ''}`;
+  };
+}
+/** « Do – Mi♭ – Sol » : notes d'un accord, dans l'ordre donné. */
+export const chordNoteNames = (notes, separator = ' – ') => notes.map((p) => chordNoteNamer(notes)(p)).join(separator);
 
 /** Explication d'une erreur de note (attendue : classe de hauteur ou hauteur exacte). */
 export function explainNote(expected, played, { exact = false } = {}) {
@@ -153,7 +166,8 @@ export function checkChord(step, held) {
   const missing = [...want].filter((x) => !have.has(x));
   const extra = [...have].filter((x) => !want.has(x));
   if (!missing.length && !extra.length) return { ok: true, complete: true, message: tx('Accord juste !') };
-  const name = (x) => (step.anyOctave ? pcn(x) : nm(x, true));
+  const spelled = chordNoteNamer(step.notes); // « Il manque : Mi♭ » pour Do mineur, pas Ré♯
+  const name = (x) => spelled(x, !step.anyOctave);
   return { ok: false, complete: false, missing, extra, message: `${missing.length ? `${tx`Il manque : ${missing.map(name).join(', ')}.`} ` : ''}${extra.length ? tx`En trop : ${extra.map(name).join(', ')}.` : ''}`.trim() };
 }
 
