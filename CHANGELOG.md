@@ -2,18 +2,12 @@
 
 Les versions suivent la [gestion sémantique](https://semver.org/lang/fr/).
 
-## 2.3.0 — en développement, non publiée
+## 2.3.0 — 27 décembre 2026
 
-- **Néerlandais à l'essai**, à choisir dans les Paramètres : traduction complète, sans relecture par une personne
-  néerlandophone.
-- **Allemand à l'essai**, à choisir dans les Paramètres : traduction complète et notation allemande (H pour Si, B pour Si♭,
-  Cis, Es, C-Dur, a-Moll), sans relecture par une personne germanophone.
-- **Espagnol à l'essai**, à choisir dans les Paramètres : traduction complète (Do, Re, Mi), sans relecture par une personne
-  hispanophone.
-- **Italien à l'essai**, à choisir dans les Paramètres : traduction complète (Do, Re, Mi), sans relecture par une personne
-  italophone.
-- **Portugais à l'essai** (portugais du Portugal), à choisir dans les Paramètres : traduction complète (Dó, Ré, Mi, Fá, Sol,
-  Lá, Si), sans relecture par une personne lusophone.
+- **Cinq nouvelles langues** à choisir dans les Paramètres : néerlandais, allemand, espagnol, italien et portugais (du
+  Portugal). Interface, leçons, jeux et lexique sont traduits. L'allemand emploie sa propre notation (H pour Si, B pour Si♭).
+- Les six traductions : relecture, corrections et vocabulaire harmonisé. La mention
+  « essai » disparaît des Paramètres. État des traductions, pour les contributeurs : [TRANSLATIONS.md](TRANSLATIONS.md).
 - Accords : les notes sont écrites avec leur orthographe exacte dans les leçons d'écoute, les jeux et les messages après une
   erreur, dans toutes les langues. Do mineur se lit Do – Mi♭ – Sol, et non plus Do – Ré♯ – Sol.
 - Accord reconnu pendant le jeu, dans le lecteur et la page des appareils : Si♭ majeur au lieu de La♯ majeur. L'écriture

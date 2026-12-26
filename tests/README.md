@@ -40,7 +40,7 @@ PIANOMASTER_EXE="<chemin de PianoMaster.exe ou de pianomaster>" node tests/Autom
 ## Distributions
 
 ```bash
-node tests/Distribution/verifier-artefacts.mjs distributions/2.2.0
+node tests/Distribution/verifier-artefacts.mjs distributions/2.3.0
 ```
 
-Les essais d'installation, de désinstallation et de déplacement sont décrits dans `docs/rapport-de-tests-2.2.0.md`.
+Les essais d'installation, de désinstallation et de déplacement sont décrits dans `docs/rapport-de-tests-2.3.0.md`.

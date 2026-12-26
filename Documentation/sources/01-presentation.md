@@ -1,6 +1,6 @@
 # Présentation de PianoMaster
 
-*Version 2.2.0*
+*Version 2.3.0*
 
 PianoMaster est un logiciel libre d'apprentissage et de pratique du piano, créé et conçu par **Jessy Piacentini** et édité par **Piacentini Labs**. Il s'adresse aux débutants comme aux personnes qui reprennent le piano ou travaillent un morceau précis.
 
@@ -30,8 +30,8 @@ Le principe est simple : le logiciel montre les notes, écoute votre clavier MID
 
 | Système | À installer | Portable |
 |---|---|---|
-| Windows | `PianoMaster-2.2.0-Windows-Installation.zip` | `PianoMaster-2.2.0-Windows-portable.zip` |
-| Linux | `PianoMaster-2.2.0-Linux-installation.deb` | `PianoMaster-2.2.0-Linux-portable.tar.gz` |
+| Windows | `PianoMaster-2.3.0-Windows-Installation.zip` | `PianoMaster-2.3.0-Windows-portable.zip` |
+| Linux | `PianoMaster-2.3.0-Linux-installation.deb` | `PianoMaster-2.3.0-Linux-portable.tar.gz` |
 
 Les quatre contiennent la même application. La version **portable** garde vos données à côté du programme : on peut déplacer le dossier entier.
 
@@ -46,7 +46,6 @@ Profils, résultats et bibliothèque restent sur votre ordinateur. PianoMaster n
 - PianoMaster reçoit des notes MIDI : il n'écoute pas un piano acoustique au micro.
 - Un clavier MIDI n'indique pas quel doigt joue : les doigtés sont conseillés, jamais notés.
 - La partition affichée est simplifiée ; elle ne remplace pas une édition imprimée.
-- Le français est la langue de référence. L'anglais est proposé **à l'essai** : la traduction est complète et a fait l'objet d'une revue linguistique, mais aucun professeur de piano anglophone ne l'a relue.
 - Les manuels sont en français.
 
 ## 6. Histoire du projet
@@ -66,9 +65,9 @@ En comparant l'existant à ses propres besoins, il a défini peu à peu les fonc
 
 ## 7. Langues
 
-PianoMaster s'ouvre en français. L'anglais se choisit dans **Paramètres › Affichage du piano › Langue**, puis l'application redémarre ; le nom des notes se règle séparément. Cette traduction est à l'essai : signalez une formulation inexacte sur <https://github.com/piacentini-labs/pianomaster/issues>.
+PianoMaster s'ouvre en français. Il existe aussi en anglais, néerlandais, allemand, espagnol, italien et portugais. La langue se choisit dans **Paramètres › Affichage du piano › Langue**, puis l'application redémarre ; le nom des notes se règle séparément.
 
-Autres langues envisagées, non disponibles et sans date annoncée : néerlandais, allemand, espagnol, italien et portugais.
+Une remarque sur un texte ? Écrivez-nous sur <https://github.com/piacentini-labs/pianomaster/issues>.
 
 ## 8. Licence
 

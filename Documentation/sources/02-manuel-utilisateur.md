@@ -1,6 +1,6 @@
 # Manuel de l'utilisateur
 
-*Version 2.2.0*
+*Version 2.3.0*
 
 Ce manuel accompagne vos premières séances, puis décrit chaque partie du logiciel. Pour l'installation, consultez le guide de votre système.
 

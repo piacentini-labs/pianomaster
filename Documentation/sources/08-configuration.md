@@ -1,6 +1,6 @@
 # Configuration
 
-*Version 2.2.0*
+*Version 2.3.0*
 
 Les réglages se trouvent dans **Paramètres**. Ils sont enregistrés aussitôt, séparément pour chaque profil.
 
@@ -11,7 +11,7 @@ Les réglages se trouvent dans **Paramètres**. Ils sont enregistrés aussitôt,
 | Réglage | Où | Conseil |
 |---|---|---|
 | Notation des notes | Affichage du piano | Do Ré Mi, C D E, ou les deux |
-| Langue | Affichage du piano | français par défaut ; anglais à l'essai, après redémarrage de l'application |
+| Langue | Affichage du piano | français par défaut ; six autres langues, après redémarrage de l'application |
 | Entendre mon clavier | Clavier MIDI et son | à désactiver si votre piano produit déjà le son |
 | Main travaillée par défaut | Apprentissage | main droite pour débuter |
 | Thème et taille des textes | Apparence et Accessibilité | selon votre confort |

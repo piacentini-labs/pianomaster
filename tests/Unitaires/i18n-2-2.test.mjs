@@ -20,6 +20,15 @@ test('langues : disponibles et à l\'essai ; aucune langue à l\'essai n\'est an
   for (const code of selectableLanguages()) assert.ok(fs.existsSync(path.join(DIR, code, 'interface.json')), code);
 });
 
+test('langues proposées : nom seul dans l\'interface ; l\'état des traductions figure dans TRANSLATIONS.md, en français et en anglais', () => {
+  const doc = fs.readFileSync('TRANSLATIONS.md', 'utf8');
+  for (const words of ['validation humaine complète', 'complete human validation']) assert.ok(doc.includes(words), words);
+  for (const code of selectableLanguages()) assert.ok(doc.includes(`| \`${code}\` |`), code);
+  const reference = Object.keys(JSON.parse(fs.readFileSync('traductions/reference-fr.json', 'utf8')).textes ?? JSON.parse(fs.readFileSync('traductions/reference-fr.json', 'utf8')));
+  assert.ok(reference.length > 100);
+  assert.deepEqual(reference.filter((t) => /validation humaine|traduction (?:à relire|automatique|non)|outils? (?:logiciels? )?de traduction/i.test(t)), []);
+});
+
 test('langue employée : réglage, puis système, puis français', () => {
   const two = ['fr', 'en'];
   assert.equal(resolveLanguage('auto', 'en-US', two), 'en');

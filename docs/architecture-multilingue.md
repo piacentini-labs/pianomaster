@@ -1,18 +1,20 @@
 # Architecture multilingue
 
-État au 25 décembre 2026, version en développement 2.3.0-dev (la 2.2.0 publiée propose le français et l'anglais) :
+État au 27 décembre 2026, version 2.3.0. Les 7 681 textes sont traduits et contrôlés automatiquement dans les six langues.
 
-| Langue | État |
-|---|---|
-| Français | référence, disponible |
-| Anglais (américain) | 7 682 textes sur 7 682 traduits et contrôlés automatiquement ; revue linguistique complète faite, **sans relecture par un professeur anglophone** ; proposé dans les Paramètres, signalé « essai », jamais choisi automatiquement |
-| Néerlandais | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne néerlandophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
-| Allemand | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, notation allemande, écrans vérifiés ; **sans relecture par une personne germanophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
-| Espagnol | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne hispanophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
-| Italien | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne italophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
-| Portugais (Portugal) | 7 682 textes sur 7 682 traduits et contrôlés automatiquement, écrans vérifiés ; **sans relecture par une personne lusophone** ; proposé dans les Paramètres de la version en développement, signalé « essai », jamais choisi automatiquement |
+| Langue | Variante | État |
+|---|---|---|
+| Français | France | référence, vérifiée ; choisie par défaut |
+| Anglais | États-Unis | proposée dans les Paramètres |
+| Néerlandais | Belgique | proposée dans les Paramètres |
+| Allemand | Allemagne, notation allemande | proposée dans les Paramètres |
+| Espagnol | Espagne | proposée dans les Paramètres |
+| Italien | Italie | proposée dans les Paramètres |
+| Portugais | Portugal | proposée dans les Paramètres |
 
-La version 2.1.0 est en français uniquement.
+Les six traductions n'ont pas encore reçu de validation humaine complète : [TRANSLATIONS.md](../TRANSLATIONS.md). Pour cette
+raison, elles ne sont jamais choisies d'après la langue du système. La 2.2.0 proposait le français et l'anglais ; la 2.1.0, le
+français seul.
 
 ## 1. Point de départ
 
@@ -68,7 +70,7 @@ Commandes : `node --expose-internals scripts/Langues/textes.mjs` contrôle les c
 corrections, puis `--ecrire` les applique ; une correction qui perd une variable ou une balise est refusée.
 
 **Ajouter une langue** : remplir `traductions/<code>.json` ; contrôler ; le placer dans `src/Resources/Langues/<code>/textes.json` ;
-déclarer `trial: true` ; faire relire ; ne passer à `available: true` qu'après la relecture.
+déclarer `trial: true` et l'ajouter à `TRANSLATIONS.md` ; ne passer à `available: true` qu'après une validation humaine complète.
 
 ## 4. Aucune logique ne dépend d'un texte affiché
 
@@ -97,12 +99,12 @@ langue ; un défi commencé garde ses textes.
 
 ## 6. Reste à faire
 
-1. Les six langues à l'essai : relecture complète par une personne qui enseigne le piano dans la langue, puis `available: true`.
+1. Les six traductions : validation humaine complète, puis `available: true`.
 2. Manuels, voix du professeur et site : à traduire séparément.
 
 ## 7. Contrôles automatiques
 
-- `langues-essai-2-2` : 10 000 contenus comparés entre le français et chaque langue à l'essai (étapes, notes, nombre de choix, place de la
+- `langues-essai-2-2` : 10 000 contenus comparés entre le français et chaque traduction (étapes, notes, nombre de choix, place de la
   bonne réponse) ; aucun choix en double ; catalogue complet, mêmes balises et variables.
 - `accords-ecriture-2-3` : notes des accords écrites en tierces (*Do – Mi♭ – Sol* pour Do mineur, *C – Es – G* en allemand) dans
   les leçons d'écoute, le défi des accords et les messages après une erreur ; nom de l'accord reconnu pendant le jeu

@@ -1,8 +1,8 @@
 # Fonctionnalités
 
-*Version 2.2.0*
+*Version 2.3.0*
 
-Liste des fonctions présentes dans PianoMaster 2.2.0. Rien de ce qui est seulement envisagé n'y figure.
+Liste des fonctions présentes dans PianoMaster 2.3.0. Rien de ce qui est seulement envisagé n'y figure.
 
 ## 1. Lecture et pratique
 
